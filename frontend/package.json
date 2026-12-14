@@ -1,7 +1,25 @@
 {
   "name": "schemeproof-frontend",
   "private": true,
-  "scripts": {"dev": "next dev", "build": "next build", "start": "next start"},
-  "dependencies": {"next": "16.5.1", "react": "19.3.1", "react-dom": "19.3.1"},
-  "devDependencies": {"typescript": "5.9.3", "@types/node": "22.15.0", "@types/react": "19.1.0", "tailwindcss": "4.3.5", "@tailwindcss/postcss": "4.3.5"}
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "22.15.0",
+    "@types/react": "19.1.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3"
+  }
 }
