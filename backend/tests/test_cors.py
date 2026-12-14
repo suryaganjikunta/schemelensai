@@ -49,3 +49,13 @@ def test_get_from_blocked_origin_has_no_cors_header(client):
 def test_preflight_for_disallowed_method_is_refused(client):
     res = preflight(client, ALLOWED, method="DELETE")
     assert res.status_code == 400
+
+
+def test_preflight_post_from_allowed_origin(client):
+    res = client.options(
+        "/api/v1/schemes/pm-kisan/eligibility",
+        headers={"Origin": ALLOWED, "Access-Control-Request-Method": "POST"},
+    )
+    assert res.status_code == 200
+    assert res.headers["access-control-allow-origin"] == ALLOWED
+    assert "access-control-allow-credentials" not in res.headers

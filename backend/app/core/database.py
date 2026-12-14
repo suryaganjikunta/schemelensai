@@ -10,6 +10,10 @@ from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
+
+class DatabaseUnavailableError(RuntimeError):
+    """Raised when the database is not configured or cannot be reached."""
+
 # Deterministic PostgreSQL constraint and index names for Alembic migrations.
 NAMING_CONVENTION: dict[str, str] = {
     "ix": "ix_%(column_0_label)s",
@@ -48,7 +52,7 @@ def get_db() -> Generator[Session, None, None]:
     """FastAPI dependency yielding a scoped database session."""
     factory = get_session_factory()
     if factory is None:
-        raise RuntimeError("DATABASE_URL is not configured")
+        raise DatabaseUnavailableError("Database is not configured")
     with factory() as session:
         yield session
 

@@ -130,6 +130,45 @@ Located in `backend/app/eligibility/`, the engine deterministically evaluates ap
 }
 ```
 
+## REST API Endpoints (M4)
+All routes live under `/api/v1` and return `{"success": true, "data": ...}` or `{"success": false, "error": {"code", "message", "details"}}`.
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/v1/health` | API and database health check (`200` up, `503` DB down) |
+| `GET` | `/api/v1/categories` | List scheme categories (`en`/`te`) with scheme counts |
+| `GET` | `/api/v1/schemes` | List schemes with filters (`category`, `government_level`, `state_code`, `verification_status`, `active_only`, `search`, `limit`, `offset`) |
+| `GET` | `/api/v1/schemes/{slug}` | Full scheme details, `required_fields`, official `sources`, `eligibility_rules`, and `required_documents` |
+| `POST` | `/api/v1/schemes/{slug}/eligibility` | Deterministic eligibility evaluation (`Cache-Control: no-store`, sanitized explanations, no raw `applicant_value` exposed) |
+
+### API Error Status Codes
+- `404` (`not_found`): unknown route or unknown scheme `slug`
+- `405` (`method_not_allowed`): unsupported HTTP method
+- `422` (`validation_error`): invalid query/body schema or applicant domain validation error (no raw input echoed)
+- `503` (`service_unavailable`): database unconfigured or unavailable (connection failure)
+- `500` (`internal_error`): unexpected internal or database query error (generic message only)
+
+### PowerShell API Example
+```powershell
+Invoke-RestMethod -Method Get -Uri "http://localhost:8000/api/v1/schemes?government_level=CENTRAL"
+$body = @{
+  fields = @{
+    landholding_farmer_family = $true
+    aadhaar_ekyc_completed = $true
+    aadhaar_seeded_bank_account = $true
+    is_institutional_landholder = $false
+    holds_constitutional_or_elected_post = $false
+    is_government_or_psu_employee = $false
+    monthly_pension_inr = 0
+    paid_income_tax_last_ay = $false
+    is_registered_practicing_professional = $false
+    is_nri = $false
+  }
+  language = "en"
+} | ConvertTo-Json -Depth 4
+Invoke-RestMethod -Method Post -Uri "http://localhost:8000/api/v1/schemes/pm-kisan/eligibility" -ContentType "application/json" -Body $body
+```
+
 ## Database migrations and seed data
 Requires `DATABASE_URL` pointing to a running PostgreSQL database (set in `backend/.env` or environment).
 
@@ -169,5 +208,5 @@ macOS/Linux:
 - Docker Compose and the Dockerfiles have not been run (Docker is not installed on the development machine).
 - `alembic` installation (`test_migrations.py`), live PostgreSQL migration (`alembic upgrade head`), and live DB seeding (`python -m app.db.seed`) have not been run yet (PyPI unavailable on hostel Wi-Fi; no local PostgreSQL server).
 - Docker images use Python 3.12 and Node 22; local development has been tested with Python 3.14 and Node 24.
-- Scheme API endpoints and Gemini explanation integration are planned for later milestones.
+- Gemini explanation layer and full frontend scheme UI are planned for later milestones.
 - Vitest, Postman and k6 are not set up yet.
