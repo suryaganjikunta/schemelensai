@@ -1,0 +1,314 @@
+{
+  "slug": "ap-post-matric-scholarship-rtf-mtf",
+  "category_slug": "education-scholarships",
+  "government_level": "STATE",
+  "state_code": "AP",
+  "department": {
+    "en": "Social Welfare, BC Welfare, Tribal Welfare, EBC & Minority Welfare Departments, Government of Andhra Pradesh (via Jnanabhumi)",
+    "te": null
+  },
+  "name": {
+    "en": "Andhra Pradesh Post-Matric Scholarships (RTF / MTF)",
+    "te": "ఆంధ్రప్రదేశ్ పోస్ట్-మెట్రిక్ స్కాలర్‌షిప్‌లు (RTF / MTF)"
+  },
+  "short_description": {
+    "en": "Andhra Pradesh state post-matric scholarship program providing Reimbursement of Tuition Fee (RTF) and Maintenance Charges (MTF) for eligible students through the Jnanabhumi portal.",
+    "te": null
+  },
+  "benefit_summary": {
+    "en": "RTF covers eligible tuition, special, and examination fees. MTF provides annual maintenance assistance (historically ₹10,000 for ITI, ₹15,000 for Polytechnic, ₹20,000 for Degree/PG/Professional courses). Exact current academic-year G.O. amounts and disbursement mode require direct G.O. confirmation (NEEDS_REVIEW).",
+    "te": null
+  },
+  "official_url": "https://jnanabhumi.ap.gov.in/",
+  "verification_status": "PARTIALLY_VERIFIED",
+  "last_verified_at": "2026-12-14T00:00:00+00:00",
+  "is_active": true,
+  "sources": [
+    {
+      "source_key": "jnanabhumi-portal",
+      "title": "Jnanabhumi — Andhra Pradesh Post-Matric Scholarships Portal",
+      "url": "https://jnanabhumi.ap.gov.in/",
+      "authority": "Government of Andhra Pradesh (APCFSS / Welfare Departments)",
+      "document_type": "PORTAL",
+      "published_date": null,
+      "accessed_at": "2026-12-14",
+      "notes": "Official AP Government scholarship portal. Direct verification of the latest academic-year G.O.Ms.No. PDFs is required before promoting NEEDS_REVIEW rules to VERIFIED."
+    },
+    {
+      "source_key": "vikaspedia-ap-pms",
+      "title": "Vikaspedia — Andhra Pradesh Post-Matric Scholarships (RTF / MTF)",
+      "url": "https://vikaspedia.in/",
+      "authority": "Vikaspedia (MeitY / C-DAC, Government of India)",
+      "document_type": "GUIDELINES",
+      "published_date": null,
+      "accessed_at": "2026-12-14",
+      "notes": "Government-backed knowledge portal summarizing AP Post-Matric Scholarship RTF/MTF income, land, vehicle, urban property, and attendance criteria. Cross-check against latest AP G.O.Ms.No."
+    }
+  ],
+  "eligibility_rules": [
+    {
+      "rule_key": "domicile-andhra-pradesh",
+      "source_key": "jnanabhumi-portal",
+      "field_name": "domicile_state",
+      "operator": "EQ",
+      "rule_value": {
+        "state_code": "AP"
+      },
+      "description": {
+        "en": "Applicant must be a resident/domicile of Andhra Pradesh.",
+        "te": null
+      },
+      "is_mandatory": true,
+      "is_exclusion": false,
+      "review_status": "VERIFIED",
+      "source_excerpt": "State scholarship scheme administered by the Government of Andhra Pradesh for eligible AP students via Jnanabhumi."
+    },
+    {
+      "rule_key": "eligible-social-categories",
+      "source_key": "jnanabhumi-portal",
+      "field_name": "social_category",
+      "operator": "IN",
+      "rule_value": {
+        "allowed": [
+          "SC",
+          "ST",
+          "BC",
+          "EBC",
+          "Kapu",
+          "Minority",
+          "PwD"
+        ]
+      },
+      "description": {
+        "en": "Students belonging to SC, ST, BC, EBC, Kapu, Minority, and Differently Abled (PwD) categories. Exact sub-scheme coverage under the latest AP G.O. requires confirmation.",
+        "te": null
+      },
+      "is_mandatory": true,
+      "is_exclusion": false,
+      "review_status": "NEEDS_REVIEW",
+      "source_excerpt": "NEEDS_REVIEW: Verify exact category list and sub-scheme rules against the latest AP Social Welfare / BC Welfare G.O.Ms.No."
+    },
+    {
+      "rule_key": "post-matric-convener-quota",
+      "source_key": "vikaspedia-ap-pms",
+      "field_name": "admission_quota",
+      "operator": "EQ",
+      "rule_value": {
+        "quota": "CONVENER",
+        "course_levels": [
+          "ITI",
+          "Polytechnic",
+          "UG",
+          "PG",
+          "PhD"
+        ]
+      },
+      "description": {
+        "en": "Must be enrolled in a recognized post-matric course (ITI, Polytechnic, UG, PG, PhD) under Convener Quota in Government, Aided, or affiliated Private colleges in AP.",
+        "te": null
+      },
+      "is_mandatory": true,
+      "is_exclusion": false,
+      "review_status": "NEEDS_REVIEW",
+      "source_excerpt": "NEEDS_REVIEW: Confirm latest AP G.O. rules for private/aided colleges and PG course eligibility."
+    },
+    {
+      "rule_key": "annual-family-income-limit",
+      "source_key": "vikaspedia-ap-pms",
+      "field_name": "annual_family_income_inr",
+      "operator": "LTE",
+      "rule_value": {
+        "amount_inr": 250000
+      },
+      "description": {
+        "en": "Total annual family income must not exceed ₹2,50,000 (₹2.50 lakh).",
+        "te": null
+      },
+      "is_mandatory": true,
+      "is_exclusion": false,
+      "review_status": "NEEDS_REVIEW",
+      "source_excerpt": "NEEDS_REVIEW: ₹2,50,000 limit cited in scheme guidelines; verify whether any newer AP G.O. revised this ceiling."
+    },
+    {
+      "rule_key": "minimum-attendance",
+      "source_key": "jnanabhumi-portal",
+      "field_name": "attendance_percentage",
+      "operator": "GTE",
+      "rule_value": {
+        "percent": 75
+      },
+      "description": {
+        "en": "Student must maintain at least 75% aggregate attendance (verified via biometric attendance) for scholarship release.",
+        "te": null
+      },
+      "is_mandatory": true,
+      "is_exclusion": false,
+      "review_status": "NEEDS_REVIEW",
+      "source_excerpt": "NEEDS_REVIEW: Confirm 75% attendance rule and any exemptions in the current academic-year Jnanabhumi G.O."
+    },
+    {
+      "rule_key": "family-land-holding-limit",
+      "source_key": "vikaspedia-ap-pms",
+      "field_name": "family_land_acres",
+      "operator": "CUSTOM",
+      "rule_value": {
+        "max_wet_acres": 10,
+        "max_dry_acres": 25,
+        "max_combined_acres": 25
+      },
+      "description": {
+        "en": "Family agricultural landholding must be below 10 acres of wet land, 25 acres of dry land, or 25 acres combined.",
+        "te": null
+      },
+      "is_mandatory": true,
+      "is_exclusion": false,
+      "review_status": "NEEDS_REVIEW",
+      "source_excerpt": "NEEDS_REVIEW: Verify landholding ceilings against the latest AP G.O.Ms.No."
+    },
+    {
+      "rule_key": "exclude-urban-property-over-1500-sqft",
+      "source_key": "vikaspedia-ap-pms",
+      "field_name": "urban_property_sqft",
+      "operator": "GT",
+      "rule_value": {
+        "sqft": 1500
+      },
+      "description": {
+        "en": "Families owning built-up residential or commercial property exceeding 1,500 sq. ft. in urban areas are excluded.",
+        "te": null
+      },
+      "is_mandatory": true,
+      "is_exclusion": true,
+      "review_status": "NEEDS_REVIEW",
+      "source_excerpt": "NEEDS_REVIEW: Verify 1,500 sq. ft. urban property threshold in current AP G.O."
+    },
+    {
+      "rule_key": "exclude-govt-employees-and-taxpayers",
+      "source_key": "vikaspedia-ap-pms",
+      "field_name": "family_has_govt_employee_or_taxpayer",
+      "operator": "EQ",
+      "rule_value": {
+        "excluded_if": true,
+        "exempt_categories": [
+          "Sanitary workers"
+        ]
+      },
+      "description": {
+        "en": "Families with a regular government employee, government pensioner, or income tax payee are excluded (sanitary workers exempted).",
+        "te": null
+      },
+      "is_mandatory": true,
+      "is_exclusion": true,
+      "review_status": "NEEDS_REVIEW",
+      "source_excerpt": "NEEDS_REVIEW: Verify government employee, pensioner, taxpayer exclusions and sanitary worker exemption in current AP G.O."
+    },
+    {
+      "rule_key": "exclude-four-wheeler-ownership",
+      "source_key": "vikaspedia-ap-pms",
+      "field_name": "family_owns_four_wheeler",
+      "operator": "EQ",
+      "rule_value": {
+        "excluded_if": true,
+        "exempt_vehicles": [
+          "Taxi",
+          "Tractor",
+          "Auto (livelihood)"
+        ]
+      },
+      "description": {
+        "en": "Families owning a four-wheeler are excluded (taxis, tractors, and autos used for livelihood exempted).",
+        "te": null
+      },
+      "is_mandatory": true,
+      "is_exclusion": true,
+      "review_status": "NEEDS_REVIEW",
+      "source_excerpt": "NEEDS_REVIEW: Verify vehicle exclusion and livelihood exemptions in current AP G.O."
+    }
+  ],
+  "required_documents": [
+    {
+      "document_key": "aadhaar-card",
+      "source_key": "jnanabhumi-portal",
+      "name": {
+        "en": "Aadhaar Card (Student & Parent/Guardian)",
+        "te": "ఆధార్ కార్డు"
+      },
+      "description": {
+        "en": "Required for Jnanabhumi registration and biometric authentication.",
+        "te": null
+      },
+      "is_mandatory": true,
+      "review_status": "VERIFIED"
+    },
+    {
+      "document_key": "income-certificate",
+      "source_key": "jnanabhumi-portal",
+      "name": {
+        "en": "Income Certificate (MeeSeva / Village or Ward Secretariat)",
+        "te": null
+      },
+      "description": {
+        "en": "Competent authority certificate verifying annual family income.",
+        "te": null
+      },
+      "is_mandatory": true,
+      "review_status": "NEEDS_REVIEW"
+    },
+    {
+      "document_key": "caste-community-certificate",
+      "source_key": "jnanabhumi-portal",
+      "name": {
+        "en": "Caste / Community Certificate",
+        "te": null
+      },
+      "description": {
+        "en": "Issued by competent authority for SC/ST/BC/EBC/Kapu/Minority eligibility.",
+        "te": null
+      },
+      "is_mandatory": true,
+      "review_status": "NEEDS_REVIEW"
+    },
+    {
+      "document_key": "qualifying-marks-memos",
+      "source_key": "jnanabhumi-portal",
+      "name": {
+        "en": "Qualifying Examination Marks Memos & Study Certificates",
+        "te": null
+      },
+      "description": {
+        "en": "SSC/Intermediate/previous academic marks sheets and bonafide/study certificates.",
+        "te": null
+      },
+      "is_mandatory": true,
+      "review_status": "NEEDS_REVIEW"
+    },
+    {
+      "document_key": "convener-allotment-order",
+      "source_key": "jnanabhumi-portal",
+      "name": {
+        "en": "Convener Quota Admission Allotment Order",
+        "te": null
+      },
+      "description": {
+        "en": "CET counseling allotment order (e.g., EAPCET, POLYCET, ICET) where applicable.",
+        "te": null
+      },
+      "is_mandatory": true,
+      "review_status": "NEEDS_REVIEW"
+    },
+    {
+      "document_key": "aadhaar-linked-bank-passbook",
+      "source_key": "jnanabhumi-portal",
+      "name": {
+        "en": "Aadhaar-Linked Bank Account Passbook",
+        "te": null
+      },
+      "description": {
+        "en": "Mother's/guardian's or student's Aadhaar-linked bank passbook as specified by current AP G.O.",
+        "te": null
+      },
+      "is_mandatory": true,
+      "review_status": "NEEDS_REVIEW"
+    }
+  ]
+}

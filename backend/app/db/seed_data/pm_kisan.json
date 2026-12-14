@@ -1,0 +1,312 @@
+{
+  "slug": "pm-kisan",
+  "category_slug": "agriculture",
+  "government_level": "CENTRAL",
+  "state_code": null,
+  "department": {
+    "en": "Department of Agriculture & Farmers Welfare, Ministry of Agriculture & Farmers Welfare, Government of India",
+    "te": null
+  },
+  "name": {
+    "en": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+    "te": "ప్రధాన మంత్రి కిసాన్ సమ్మాన్ నిధి (PM-KISAN)"
+  },
+  "short_description": {
+    "en": "Central Sector income support scheme providing ₹6,000 per year to eligible landholding farmer families in three equal four-monthly installments via Direct Benefit Transfer (DBT).",
+    "te": null
+  },
+  "benefit_summary": {
+    "en": "₹6,000 per year disbursed in three equal installments of ₹2,000 every four months (April–July, August–November, December–March) directly into Aadhaar-seeded bank accounts.",
+    "te": null
+  },
+  "official_url": "https://pmkisan.gov.in/",
+  "verification_status": "VERIFIED",
+  "last_verified_at": "2026-12-14T00:00:00+00:00",
+  "is_active": true,
+  "sources": [
+    {
+      "source_key": "pmkisan-portal",
+      "title": "PM-KISAN Official Portal & Operational Guidelines",
+      "url": "https://pmkisan.gov.in/",
+      "authority": "Department of Agriculture & Farmers Welfare, Government of India",
+      "document_type": "PORTAL",
+      "published_date": null,
+      "accessed_at": "2026-12-14",
+      "notes": "Primary official portal for PM-KISAN scheme guidelines, beneficiary family definition, e-KYC, and installment details."
+    },
+    {
+      "source_key": "myscheme-pmkisan",
+      "title": "myScheme — Pradhan Mantri Kisan Samman Nidhi",
+      "url": "https://www.myscheme.gov.in/schemes/pm-kisan",
+      "authority": "National e-Governance Division (NeGD), MeitY, Government of India",
+      "document_type": "PORTAL",
+      "published_date": null,
+      "accessed_at": "2026-12-14",
+      "notes": "Official national scheme discovery listing summarizing PM-KISAN eligibility, exclusions, and required documents."
+    },
+    {
+      "source_key": "pib-pmkisan",
+      "title": "PIB Press Releases on PM-KISAN Exclusion Criteria & Implementation",
+      "url": "https://pib.gov.in/",
+      "authority": "Press Information Bureau, Government of India",
+      "document_type": "GUIDELINES",
+      "published_date": null,
+      "accessed_at": "2026-12-14",
+      "notes": "Official Government of India releases documenting higher economic status exclusion categories."
+    }
+  ],
+  "eligibility_rules": [
+    {
+      "rule_key": "landholding-farmer-family",
+      "source_key": "pmkisan-portal",
+      "field_name": "landholding_farmer_family",
+      "operator": "EQ",
+      "rule_value": {
+        "required": true,
+        "family_definition": "husband, wife, and minor children"
+      },
+      "description": {
+        "en": "Applicant must belong to a landholding farmer family (husband, wife, and minor children) owning cultivable land as per State/UT land records.",
+        "te": null
+      },
+      "is_mandatory": true,
+      "is_exclusion": false,
+      "review_status": "VERIFIED",
+      "source_excerpt": "All landholding farmer families having cultivable landholding in their names are eligible, subject to exclusion criteria."
+    },
+    {
+      "rule_key": "aadhaar-ekyc-completed",
+      "source_key": "pmkisan-portal",
+      "field_name": "aadhaar_ekyc_completed",
+      "operator": "EQ",
+      "rule_value": {
+        "required": true
+      },
+      "description": {
+        "en": "Beneficiary must complete Aadhaar-based e-KYC.",
+        "te": null
+      },
+      "is_mandatory": true,
+      "is_exclusion": false,
+      "review_status": "VERIFIED",
+      "source_excerpt": "e-KYC is mandatory for PM-KISAN registered farmers."
+    },
+    {
+      "rule_key": "aadhaar-seeded-bank-account",
+      "source_key": "pmkisan-portal",
+      "field_name": "aadhaar_seeded_bank_account",
+      "operator": "EQ",
+      "rule_value": {
+        "required": true
+      },
+      "description": {
+        "en": "Beneficiary must maintain an Aadhaar-seeded bank account for Direct Benefit Transfer (DBT).",
+        "te": null
+      },
+      "is_mandatory": true,
+      "is_exclusion": false,
+      "review_status": "VERIFIED",
+      "source_excerpt": "Benefits are transferred directly into Aadhaar-seeded bank accounts through DBT."
+    },
+    {
+      "rule_key": "exclude-institutional-landholders",
+      "source_key": "pmkisan-portal",
+      "field_name": "is_institutional_landholder",
+      "operator": "EQ",
+      "rule_value": {
+        "excluded_if": true
+      },
+      "description": {
+        "en": "Institutional landholders are excluded from PM-KISAN benefits.",
+        "te": null
+      },
+      "is_mandatory": true,
+      "is_exclusion": true,
+      "review_status": "VERIFIED",
+      "source_excerpt": "Exclusion category: All Institutional Land holders."
+    },
+    {
+      "rule_key": "exclude-constitutional-and-elected-officials",
+      "source_key": "pib-pmkisan",
+      "field_name": "holds_constitutional_or_elected_post",
+      "operator": "EQ",
+      "rule_value": {
+        "excluded_if": true,
+        "includes": [
+          "Former and present holders of constitutional posts",
+          "Former and present Ministers/State Ministers",
+          "Former and present Members of Lok Sabha, Rajya Sabha, State Legislative Assemblies, and State Legislative Councils",
+          "Former and present Mayors of Municipal Corporations",
+          "Former and present Chairpersons of District Panchayats"
+        ]
+      },
+      "description": {
+        "en": "Families in which any member is a former or present holder of constitutional posts or specified elected public offices are excluded.",
+        "te": null
+      },
+      "is_mandatory": true,
+      "is_exclusion": true,
+      "review_status": "VERIFIED",
+      "source_excerpt": "Exclusion category: Former and present holders of constitutional posts, Ministers, MPs, MLAs, MLCs, Mayors, and District Panchayat Chairpersons."
+    },
+    {
+      "rule_key": "exclude-government-employees",
+      "source_key": "pib-pmkisan",
+      "field_name": "is_government_or_psu_employee",
+      "operator": "EQ",
+      "rule_value": {
+        "excluded_if": true,
+        "exempt_categories": [
+          "Multi-Tasking Staff (MTS)",
+          "Class IV",
+          "Group D"
+        ]
+      },
+      "description": {
+        "en": "Serving or retired officers and employees of Central/State Government Ministries, Departments, PSUs, autonomous bodies, and regular local body employees are excluded (excluding MTS / Class IV / Group D staff).",
+        "te": null
+      },
+      "is_mandatory": true,
+      "is_exclusion": true,
+      "review_status": "VERIFIED",
+      "source_excerpt": "Exclusion applies to serving/retired government, PSU, autonomous institution, and regular local body employees, excluding MTS/Class IV/Group D."
+    },
+    {
+      "rule_key": "exclude-high-pensioners",
+      "source_key": "pib-pmkisan",
+      "field_name": "monthly_pension_inr",
+      "operator": "GTE",
+      "rule_value": {
+        "amount_inr": 10000,
+        "exempt_categories": [
+          "Multi-Tasking Staff (MTS)",
+          "Class IV",
+          "Group D"
+        ]
+      },
+      "description": {
+        "en": "Superannuated or retired pensioners drawing a monthly pension of ₹10,000 or more are excluded (excluding MTS / Class IV / Group D staff).",
+        "te": null
+      },
+      "is_mandatory": true,
+      "is_exclusion": true,
+      "review_status": "VERIFIED",
+      "source_excerpt": "All superannuated/retired pensioners whose monthly pension is Rs. 10,000/- or more (excluding MTS/Class IV/Group D)."
+    },
+    {
+      "rule_key": "exclude-income-tax-payers",
+      "source_key": "pib-pmkisan",
+      "field_name": "paid_income_tax_last_ay",
+      "operator": "EQ",
+      "rule_value": {
+        "excluded_if": true
+      },
+      "description": {
+        "en": "Persons who paid income tax in the last assessment year are excluded.",
+        "te": null
+      },
+      "is_mandatory": true,
+      "is_exclusion": true,
+      "review_status": "VERIFIED",
+      "source_excerpt": "All persons who paid Income Tax in last assessment year."
+    },
+    {
+      "rule_key": "exclude-registered-professionals",
+      "source_key": "pib-pmkisan",
+      "field_name": "is_registered_practicing_professional",
+      "operator": "IN",
+      "rule_value": {
+        "professions": [
+          "Doctor",
+          "Engineer",
+          "Lawyer",
+          "Chartered Accountant",
+          "Architect"
+        ]
+      },
+      "description": {
+        "en": "Professionals such as Doctors, Engineers, Lawyers, Chartered Accountants, and Architects registered with professional bodies and carrying out practice are excluded.",
+        "te": null
+      },
+      "is_mandatory": true,
+      "is_exclusion": true,
+      "review_status": "VERIFIED",
+      "source_excerpt": "Professionals like Doctors, Engineers, Lawyers, Chartered Accountants, and Architects registered with professional bodies and carrying out profession."
+    },
+    {
+      "rule_key": "exclude-nri",
+      "source_key": "myscheme-pmkisan",
+      "field_name": "is_nri",
+      "operator": "EQ",
+      "rule_value": {
+        "excluded_if": true
+      },
+      "description": {
+        "en": "Non-Resident Indians (NRIs) are excluded from PM-KISAN.",
+        "te": null
+      },
+      "is_mandatory": true,
+      "is_exclusion": true,
+      "review_status": "VERIFIED",
+      "source_excerpt": "Non-Resident Indians (NRIs) are not eligible under PM-KISAN."
+    }
+  ],
+  "required_documents": [
+    {
+      "document_key": "aadhaar-card",
+      "source_key": "myscheme-pmkisan",
+      "name": {
+        "en": "Aadhaar Card",
+        "te": "ఆధార్ కార్డు"
+      },
+      "description": {
+        "en": "Mandatory for identity verification and Aadhaar-based e-KYC.",
+        "te": null
+      },
+      "is_mandatory": true,
+      "review_status": "VERIFIED"
+    },
+    {
+      "document_key": "land-ownership-record",
+      "source_key": "myscheme-pmkisan",
+      "name": {
+        "en": "Land Ownership Record (Khata / Khatauni / Pattadar Passbook)",
+        "te": null
+      },
+      "description": {
+        "en": "Official state landholding record proving cultivable land in the farmer's name.",
+        "te": null
+      },
+      "is_mandatory": true,
+      "review_status": "VERIFIED"
+    },
+    {
+      "document_key": "aadhaar-seeded-bank-account",
+      "source_key": "pmkisan-portal",
+      "name": {
+        "en": "Aadhaar-Seeded Bank Account / Passbook",
+        "te": null
+      },
+      "description": {
+        "en": "Active bank account linked with Aadhaar for receiving DBT installments.",
+        "te": null
+      },
+      "is_mandatory": true,
+      "review_status": "VERIFIED"
+    },
+    {
+      "document_key": "aadhaar-linked-mobile",
+      "source_key": "myscheme-pmkisan",
+      "name": {
+        "en": "Aadhaar-Linked Mobile Number",
+        "te": null
+      },
+      "description": {
+        "en": "Required for OTP-based e-KYC and status notifications on the PM-KISAN portal.",
+        "te": null
+      },
+      "is_mandatory": true,
+      "review_status": "VERIFIED"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+[
+  {
+    "slug": "agriculture",
+    "name": {
+      "en": "Agriculture & Farmer Welfare",
+      "te": "వ్యవసాయం మరియు రైతు సంక్షేమం"
+    },
+    "description": {
+      "en": "Income support, crop insurance, and welfare schemes for farmers and agricultural households.",
+      "te": null
+    }
+  },
+  {
+    "slug": "education-scholarships",
+    "name": {
+      "en": "Education & Scholarships",
+      "te": "విద్య మరియు స్కాలర్‌షిప్‌లు"
+    },
+    "description": {
+      "en": "Tuition reimbursement, maintenance allowances, and educational scholarships for students.",
+      "te": null
+    }
+  }
+]
