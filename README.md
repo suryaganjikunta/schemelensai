@@ -189,6 +189,17 @@ macOS/Linux:
     alembic upgrade head
     python -m app.db.seed
 
+### Local development with SQLite (without PostgreSQL or Docker)
+SQLite is strictly limited to `APP_ENV=development` (SQLite URLs are rejected when `APP_ENV=production`). Production deployments continue to use PostgreSQL and Alembic.
+
+Windows PowerShell (from `backend/`):
+
+    .\.venv\Scripts\python.exe -m app.db.bootstrap_sqlite
+    $env:DATABASE_URL = "sqlite+pysqlite:///$($PWD.Path -replace '\\','/')/.local_dev.db"
+    .\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8000
+
+`app.db.bootstrap_sqlite` creates missing tables in the gitignored `backend/.local_dev.db` file and runs `app.db.seed` idempotently without overwriting existing records or altering verification statuses.
+
 ## Test and check
 Windows PowerShell (offline, excluding `test_migrations.py` until `alembic` is installed):
 

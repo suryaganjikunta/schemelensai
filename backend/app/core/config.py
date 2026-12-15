@@ -28,5 +28,13 @@ class Settings(BaseSettings):
             raise ValueError("CORS_ORIGINS must list explicit origins in production, not '*'")
         return self
 
+    @model_validator(mode="after")
+    def reject_sqlite_in_production(self) -> "Settings":
+        if self.app_env == "production" and self.database_url is not None:
+            raw_url = self.database_url.get_secret_value().strip().lower()
+            if raw_url.startswith("sqlite"):
+                raise ValueError("SQLite DATABASE_URL is only permitted in development, not production")
+        return self
+
 
 settings = Settings()

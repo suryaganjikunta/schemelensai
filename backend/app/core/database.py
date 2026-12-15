@@ -1,10 +1,13 @@
 import logging
 from collections.abc import Generator
 from functools import lru_cache
+from typing import Any
 
-from sqlalchemy import Engine, MetaData, create_engine, text
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy import Engine, MetaData, create_engine, event, text
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError, SQLAlchemyError
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from app.core.config import settings
 
@@ -28,15 +31,63 @@ class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
 
 
+def is_sqlite_url(url: str) -> bool:
+    """Return True if the SQLAlchemy URL targets a SQLite backend."""
+    try:
+        return make_url(url).get_backend_name() == "sqlite"
+    except ArgumentError:
+        return url.strip().lower().startswith("sqlite")
+
+
+def _attach_sqlite_foreign_keys(engine: Engine) -> None:
+    """Ensure SQLite connections enforce foreign-key constraints."""
+
+    @event.listens_for(engine, "connect")
+    def _enable_sqlite_fks(dbapi_conn: Any, _record: Any) -> None:
+        cursor = dbapi_conn.cursor()
+        try:
+            cursor.execute("PRAGMA foreign_keys=ON")
+        finally:
+            cursor.close()
+
+
+def create_configured_engine(raw_url: str, *, app_env: str = "development") -> Engine:
+    """Create a dialect-aware SQLAlchemy Engine while preserving PostgreSQL defaults."""
+    if is_sqlite_url(raw_url):
+        if app_env == "production":
+            raise ValueError("SQLite DATABASE_URL is only permitted in development, not production")
+
+        engine_kwargs: dict[str, Any] = {
+            "pool_pre_ping": True,
+            "connect_args": {"check_same_thread": False, "timeout": 3},
+        }
+        try:
+            parsed = make_url(raw_url)
+            if parsed.database in (None, "", ":memory:"):
+                engine_kwargs["poolclass"] = StaticPool
+        except ArgumentError:
+            pass
+
+        engine = create_engine(raw_url, **engine_kwargs)
+        if isinstance(engine, Engine):
+            _attach_sqlite_foreign_keys(engine)
+        return engine
+
+    return create_engine(
+        raw_url,
+        pool_pre_ping=True,
+        connect_args={"connect_timeout": 3},
+    )
+
+
 @lru_cache(maxsize=1)
 def get_engine() -> Engine | None:
     """Create the engine on first use. Returns None when DATABASE_URL is not configured."""
     if settings.database_url is None:
         return None
-    return create_engine(
+    return create_configured_engine(
         settings.database_url.get_secret_value(),
-        pool_pre_ping=True,
-        connect_args={"connect_timeout": 3},
+        app_env=settings.app_env,
     )
 
 
