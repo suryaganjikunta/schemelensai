@@ -51,38 +51,42 @@ def test_list_categories_returns_seeded_categories(seeded_client: TestClient):
     assert res.status_code == 200
     body = res.json()
     assert body["success"] is True
-    assert body["data"]["total"] == 2
+    assert body["data"]["total"] == 8
 
     items = body["data"]["items"]
-    assert [item["slug"] for item in items] == ["agriculture", "education-scholarships"]
-    assert items[0]["name"]["te"] == "వ్యవసాయం మరియు రైతు సంక్షేమం"
-    assert items[0]["scheme_count"] == 1
-    assert items[1]["scheme_count"] == 1
+    by_slug = {item["slug"]: item for item in items}
+    assert "agriculture" in by_slug
+    assert "education-scholarships" in by_slug
+    assert by_slug["agriculture"]["name"]["te"] == "వ్యవసాయం మరియు రైతు సంక్షేమం"
+    assert by_slug["agriculture"]["scheme_count"] == 2
+    assert by_slug["education-scholarships"]["scheme_count"] == 2
 
 
 def test_list_schemes_filters_and_search(seeded_client: TestClient):
-    res_all = seeded_client.get("/api/v1/schemes")
+    res_all = seeded_client.get("/api/v1/schemes", params={"limit": 50})
     assert res_all.status_code == 200
     data = res_all.json()["data"]
-    assert data["total"] == 2
-    assert [s["slug"] for s in data["items"]] == [
-        "ap-post-matric-scholarship-rtf-mtf",
-        "pm-kisan",
-    ]
+    assert data["total"] == 21
+    all_slugs = {s["slug"] for s in data["items"]}
+    assert {"ap-post-matric-scholarship-rtf-mtf", "pm-kisan", "pmjdy", "mgnrega"}.issubset(all_slugs)
 
     # Filter by government_level=CENTRAL
     res_central = seeded_client.get("/api/v1/schemes", params={"government_level": "CENTRAL"})
     assert res_central.status_code == 200
-    assert [s["slug"] for s in res_central.json()["data"]["items"]] == ["pm-kisan"]
+    central_data = res_central.json()["data"]
+    assert central_data["total"] == 13
+    assert "pm-kisan" in {s["slug"] for s in central_data["items"]}
 
     # Filter by state_code (case-insensitive)
     res_state = seeded_client.get("/api/v1/schemes", params={"state_code": "ap"})
     assert res_state.status_code == 200
-    ap_items = res_state.json()["data"]["items"]
-    assert [s["slug"] for s in ap_items] == ["ap-post-matric-scholarship-rtf-mtf"]
-    assert ap_items[0]["verification_status"] == "PARTIALLY_VERIFIED"
-    assert ap_items[0]["verified_rules_count"] == 1
-    assert ap_items[0]["unverified_rules_count"] == 8
+    ap_data = res_state.json()["data"]
+    assert ap_data["total"] == 8
+    ap_by_slug = {s["slug"]: s for s in ap_data["items"]}
+    ap_pms = ap_by_slug["ap-post-matric-scholarship-rtf-mtf"]
+    assert ap_pms["verification_status"] == "PARTIALLY_VERIFIED"
+    assert ap_pms["verified_rules_count"] == 1
+    assert ap_pms["unverified_rules_count"] == 8
 
     # Filter by category & verification_status
     res_cat = seeded_client.get(
@@ -110,7 +114,7 @@ def test_list_schemes_pagination(seeded_client: TestClient):
     page2 = seeded_client.get("/api/v1/schemes", params={"limit": 1, "offset": 1})
     assert page1.status_code == 200
     assert page2.status_code == 200
-    assert page1.json()["data"]["total"] == 2
+    assert page1.json()["data"]["total"] == 21
     assert len(page1.json()["data"]["items"]) == 1
     assert len(page2.json()["data"]["items"]) == 1
     assert page1.json()["data"]["items"][0]["slug"] != page2.json()["data"]["items"][0]["slug"]

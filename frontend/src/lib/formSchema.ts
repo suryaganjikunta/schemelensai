@@ -24,23 +24,40 @@ export type DerivedEligibilityFormSpec = {
   unverifiedCount: number;
 };
 
-const NON_NEGATIVE_SUFFIXES = ["_inr", "_acres", "_sqft", "_percentage", "_pct"];
+const NON_NEGATIVE_SUFFIXES = ["_inr", "_acres", "_sqft", "_percentage", "_pct", "_years", "_accounts", "_in_family"];
 const PERCENTAGE_SUFFIXES = ["_percentage", "_pct"];
 const INCLUSION_EQ_KEYS = ["required", "value", "state_code", "quota", "expected"];
 const EXCLUSION_EQ_KEYS = ["excluded_if", "value", "expected", "required"];
 const COLLECTION_KEYS = ["allowed", "values", "professions", "items", "in"];
+
+const ACRONYM_LABELS: Record<string, string> = {
+  inr: "(INR)",
+  ekyc: "e-KYC",
+  psu: "PSU",
+  nri: "NRI",
+  ay: "Assessment Year",
+  sqft: "(sq. ft.)",
+  lpg: "LPG",
+  kyc: "KYC",
+  bpl: "BPL",
+  secc: "SECC",
+  huf: "HUF",
+  lor: "LoR",
+  ap: "AP",
+  go: "G.O.",
+  ssy: "SSY",
+  pmjdy: "PMJDY",
+  rtc: "RTC",
+  omc: "OMC",
+};
 
 function formatFieldLabel(fieldName: string): string {
   return fieldName
     .split("_")
     .filter(Boolean)
     .map((part) => {
-      if (part === "inr") return "(INR)";
-      if (part === "ekyc") return "e-KYC";
-      if (part === "psu") return "PSU";
-      if (part === "nri") return "NRI";
-      if (part === "ay") return "Assessment Year";
-      if (part === "sqft") return "(sq. ft.)";
+      const mapped = ACRONYM_LABELS[part];
+      if (mapped) return mapped;
       return part.charAt(0).toUpperCase() + part.slice(1);
     })
     .join(" ");

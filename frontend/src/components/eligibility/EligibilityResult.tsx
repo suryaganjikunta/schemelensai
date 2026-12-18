@@ -1,3 +1,4 @@
+import { TeluguSpeechControls } from "@/components/eligibility/TeluguSpeechControls";
 import {
   OutcomeBadge,
   ReviewStatusBadge,
@@ -5,9 +6,19 @@ import {
   VerificationBadge,
 } from "@/components/ui/Badges";
 import { AlertTriangleIcon, ExternalLinkIcon, ShieldCheckIcon } from "@/components/ui/Icons";
-import type { EligibilityAssessment } from "@/types/api";
+import { pickLocalized } from "@/lib/i18n";
+import type { EligibilityAssessment, Language } from "@/types/api";
 
-export function EligibilityResult({ assessment }: { assessment: EligibilityAssessment }) {
+export function EligibilityResult({
+  assessment,
+  lang = "en",
+}: {
+  assessment: EligibilityAssessment;
+  lang?: Language;
+}) {
+  const benefitText = pickLocalized(assessment.benefit_summary, lang);
+  const documents = assessment.required_documents ?? [];
+
   return (
     <section
       aria-live="polite"
@@ -45,9 +56,34 @@ export function EligibilityResult({ assessment }: { assessment: EligibilityAsses
           {assessment.unverified_rules_count} unverified rule
           {assessment.unverified_rules_count === 1 ? "" : "s"}
         </span>
+        {assessment.last_verified_at ? (
+          <span>Last verified: {assessment.last_verified_at.slice(0, 10)}</span>
+        ) : null}
+        {assessment.official_url ? (
+          <a
+            href={assessment.official_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-semibold text-[#1d4ed8] hover:underline"
+          >
+            Official Scheme Portal
+            <ExternalLinkIcon className="h-3 w-3" />
+          </a>
+        ) : null}
       </div>
 
       <p className="text-sm leading-relaxed text-slate-800">{assessment.summary}</p>
+
+      <TeluguSpeechControls assessment={assessment} lang={lang} />
+
+      {benefitText.text ? (
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-4 text-sm text-emerald-950">
+          <p className="font-semibold">
+            {lang === "te" ? "పథకం ప్రయోజనాలు (Verified Benefits)" : "Scheme Benefits"}
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-emerald-900">{benefitText.text}</p>
+        </div>
+      ) : null}
 
       {assessment.missing_fields.length > 0 ? (
         <div className="rounded-lg border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950">
@@ -129,6 +165,69 @@ export function EligibilityResult({ assessment }: { assessment: EligibilityAsses
           ))}
         </ul>
       </div>
+
+      {documents.length > 0 ? (
+        <div>
+          <h4 className="text-sm font-semibold text-[#0f2744]">
+            {lang === "te"
+              ? `అవసరమైన పత్రాలు (${documents.length})`
+              : `Required Documents (${documents.length})`}
+          </h4>
+          <ul className="mt-3 space-y-2.5">
+            {documents.map((doc) => {
+              const docName = pickLocalized(doc.name, lang);
+              const docDesc = pickLocalized(doc.description, lang);
+              return (
+                <li
+                  key={doc.document_key}
+                  className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold text-[#0f2744]">{docName.text}</span>
+                    <div className="flex items-center gap-2">
+                      <ReviewStatusBadge status={doc.review_status} />
+                      <span className="text-slate-500">
+                        {doc.is_mandatory ? "Mandatory" : "Optional"}
+                      </span>
+                    </div>
+                  </div>
+                  {docDesc.text ? <p className="mt-1 text-slate-600">{docDesc.text}</p> : null}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
+
+      {assessment.sources.length > 0 ? (
+        <div>
+          <h4 className="text-sm font-semibold text-[#0f2744]">
+            Official Government Sources ({assessment.sources.length})
+          </h4>
+          <ul className="mt-2.5 space-y-2 text-xs">
+            {assessment.sources.map((src) => (
+              <li
+                key={src.source_key}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50/50 px-3 py-2"
+              >
+                <div>
+                  <span className="font-medium text-slate-800">{src.title}</span>
+                  <span className="ml-2 text-slate-500">({src.authority})</span>
+                </div>
+                <a
+                  href={src.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-semibold text-[#1d4ed8] hover:underline"
+                >
+                  Open Source
+                  <ExternalLinkIcon className="h-3 w-3" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-600">
         <div className="flex items-start gap-2">

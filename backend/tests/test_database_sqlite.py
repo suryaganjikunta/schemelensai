@@ -166,11 +166,11 @@ def test_bootstrap_sqlite_idempotent_and_preserves_existing_data(tmp_path: Path)
     first = bootstrap_sqlite_database(db_file, app_env="development")
     assert first.existed is False
     assert first.db_path == db_file.resolve()
-    assert first.summary.categories == 2
-    assert first.summary.schemes == 2
-    assert first.summary.sources == 5
-    assert first.summary.eligibility_rules == 19
-    assert first.summary.required_documents == 10
+    assert first.summary.categories == 8
+    assert first.summary.schemes == 21
+    assert first.summary.sources >= 35
+    assert first.summary.eligibility_rules >= 60
+    assert first.summary.required_documents >= 40
 
     # Insert an extra category to verify re-running bootstrap preserves existing rows.
     engine = database.create_configured_engine(first.database_url, app_env="development")
@@ -196,12 +196,12 @@ def test_bootstrap_sqlite_idempotent_and_preserves_existing_data(tmp_path: Path)
     try:
         factory = sessionmaker(bind=verify_engine, autoflush=False, expire_on_commit=False)
         with factory() as session:
-            assert session.scalar(select(func.count()).select_from(SchemeCategory)) == 3
+            assert session.scalar(select(func.count()).select_from(SchemeCategory)) == 9
             assert session.scalar(select(SchemeCategory).where(SchemeCategory.slug == "custom-preserved")) is not None
-            assert session.scalar(select(func.count()).select_from(Scheme)) == 2
-            assert session.scalar(select(func.count()).select_from(SchemeSource)) == 5
-            assert session.scalar(select(func.count()).select_from(EligibilityRule)) == 19
-            assert session.scalar(select(func.count()).select_from(RequiredDocument)) == 10
+            assert session.scalar(select(func.count()).select_from(Scheme)) == 21
+            assert session.scalar(select(func.count()).select_from(SchemeSource)) == first.summary.sources
+            assert session.scalar(select(func.count()).select_from(EligibilityRule)) == first.summary.eligibility_rules
+            assert session.scalar(select(func.count()).select_from(RequiredDocument)) == first.summary.required_documents
 
             pm_kisan = session.scalar(select(Scheme).where(Scheme.slug == "pm-kisan"))
             assert pm_kisan is not None

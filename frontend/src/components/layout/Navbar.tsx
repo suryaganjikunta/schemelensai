@@ -36,6 +36,11 @@ export function Navbar() {
       label: copy.navSchemes,
       active: pathname.startsWith("/schemes"),
     },
+    {
+      href: withLang("/assistant", lang),
+      label: copy.navAssistant,
+      active: pathname.startsWith("/assistant"),
+    },
   ];
 
   return (

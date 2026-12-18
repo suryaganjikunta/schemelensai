@@ -1,0 +1,1565 @@
+[
+  {
+    "slug": "pmjdy",
+    "category_slug": "financial-inclusion",
+    "government_level": "CENTRAL",
+    "state_code": null,
+    "department": {
+      "en": "Department of Financial Services, Ministry of Finance",
+      "te": "ఆర్థిక సేవల విభాగం, కేంద్ర ఆర్థిక మంత్రిత్వ శాఖ"
+    },
+    "name": {
+      "en": "Pradhan Mantri Jan Dhan Yojana (PMJDY)",
+      "te": "ప్రధానమంత్రి జన్ ధన్ యోజన (PMJDY)"
+    },
+    "short_description": {
+      "en": "National mission for financial inclusion providing zero-balance Basic Savings Bank Deposit (BSBD) accounts with RuPay debit card and DBT access.",
+      "te": "జీరో-బ్యాలెన్స్ ప్రాథమిక పొదుపు బ్యాంకు ఖాతాలు, రూపే డెబిట్ కార్డు మరియు డీబీటీ సదుపాయం కల్పించే జాతీయ ఆర్థిక సమగ్రత పథకం."
+    },
+    "benefit_summary": {
+      "en": "Zero minimum balance BSBD account, interest on deposits, RuPay debit card, and ₹2 lakh accidental insurance cover (for accounts opened after August 28, 2018 subject to card usage conditions).",
+      "te": "కనీస బ్యాలెన్స్ అవసరం లేని ప్రాథమిక బ్యాంక్ ఖాతా, డిపాజిట్లపై వడ్డీ, రూపే డెబిట్ కార్డు మరియు నిబంధనలకు లోబడి ప్రమాద బీమా సదుపాయం."
+    },
+    "official_url": "https://pmjdy.gov.in/",
+    "verification_status": "VERIFIED",
+    "last_verified_at": "2026-12-18T00:00:00Z",
+    "is_active": true,
+    "sources": [
+      {
+        "source_key": "pmjdy-portal",
+        "title": "PMJDY Official Portal — Scheme Details & Guidelines",
+        "url": "https://pmjdy.gov.in/",
+        "authority": "Department of Financial Services, Government of India",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Official National Mission on Financial Inclusion portal."
+      },
+      {
+        "source_key": "myscheme-pmjdy",
+        "title": "MyScheme — Pradhan Mantri Jan Dhan Yojana",
+        "url": "https://www.myscheme.gov.in/schemes/pmjdy",
+        "authority": "National e-Governance Division (NeGD), Government of India",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Standardized eligibility criteria and required KYC documentation."
+      }
+    ],
+    "eligibility_rules": [
+      {
+        "rule_key": "pmjdy-indian-resident",
+        "source_key": "myscheme-pmjdy",
+        "field_name": "is_indian_resident",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Applicant must be a resident Indian citizen.",
+          "te": "దరఖాస్తుదారు భారతీయ నివాసి అయి ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Any individual who is an Indian resident can open a PMJDY BSBD account."
+      },
+      {
+        "rule_key": "pmjdy-min-age",
+        "source_key": "pmjdy-portal",
+        "field_name": "age",
+        "operator": "GTE",
+        "rule_value": { "years": 10 },
+        "description": {
+          "en": "Applicant must be at least 10 years old to open an individual account (minors aged 10+ may operate accounts as per RBI guidelines).",
+          "te": "వ్యక్తిగత ఖాతా తెరవడానికి కనీస వయస్సు 10 సంవత్సరాలు ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Minors above the age of 10 years are eligible to open a bank account under PMJDY."
+      },
+      {
+        "rule_key": "pmjdy-valid-kyc",
+        "source_key": "pmjdy-portal",
+        "field_name": "has_valid_kyc_document",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Applicant must possess an Officially Valid Document (Aadhaar, Voter ID, Passport, Driving Licence, PAN, or NREGA job card) or qualify for a Small Account.",
+          "te": "అధికారికంగా చెల్లుబాటు అయ్యే కేవైసీ పత్రం (ఆధార్, ఓటర్ ఐడీ మొదలైనవి) కలిగి ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Officially Valid Documents accepted under RBI KYC norms; Small Account permitted if OVDs are unavailable."
+      }
+    ],
+    "required_documents": [
+      {
+        "document_key": "pmjdy-ovd-id",
+        "source_key": "pmjdy-portal",
+        "name": {
+          "en": "Officially Valid KYC Identity & Address Proof (Aadhaar / Voter ID / PAN / Driving Licence)",
+          "te": "కేవైసీ గుర్తింపు మరియు చిరునామా పత్రం (ఆధార్ / ఓటర్ ఐడీ / పాన్)"
+        },
+        "description": {
+          "en": "Any RBI-approved OVD; Aadhaar e-KYC simplifies onboarding.",
+          "te": null
+        },
+        "is_mandatory": true,
+        "review_status": "VERIFIED"
+      },
+      {
+        "document_key": "pmjdy-photograph",
+        "source_key": "myscheme-pmjdy",
+        "name": {
+          "en": "Passport-size photograph & signed account opening form",
+          "te": "పాస్‌పోర్ట్ సైజు ఫోటో మరియు సంతకం చేసిన దరఖాస్తు ఫారం"
+        },
+        "description": {
+          "en": "Submitted at bank branch or Business Correspondent (Bank Mitra) outlet.",
+          "te": null
+        },
+        "is_mandatory": true,
+        "review_status": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "slug": "pmjjby",
+    "category_slug": "social-security-pensions",
+    "government_level": "CENTRAL",
+    "state_code": null,
+    "department": {
+      "en": "Department of Financial Services, Ministry of Finance",
+      "te": "ఆర్థిక సేవల విభాగం, కేంద్ర ఆర్థిక మంత్రిత్వ శాఖ"
+    },
+    "name": {
+      "en": "Pradhan Mantri Jeevan Jyoti Bima Yojana (PMJJBY)",
+      "te": "ప్రధానమంత్రి జీవన్ జ్యోతి బీమా యోజన (PMJJBY)"
+    },
+    "short_description": {
+      "en": "One-year renewable term life insurance scheme offering ₹2 lakh life cover due to any cause at ₹436 annual premium.",
+      "te": "వార్షిక ₹436 ప్రీమియంతో ఏ కారణంతోనైనా మరణానికి ₹2 లక్షల జీవిత బీమా కవరేజీ అందించే పథకం."
+    },
+    "benefit_summary": {
+      "en": "₹2,00,000 life insurance cover payable on death due to any cause during the annual cover period (June 1 to May 31) at ₹436/year via auto-debit.",
+      "te": "ఏటా జూన్ 1 నుండి మే 31 వరకు వర్తించే ₹2,00,000 జీవిత బీమా రక్షణ (వార్షిక ప్రీమియం ₹436 ఆటో-డెబిట్)."
+    },
+    "official_url": "https://jansuraksha.gov.in/",
+    "verification_status": "VERIFIED",
+    "last_verified_at": "2026-12-18T00:00:00Z",
+    "is_active": true,
+    "sources": [
+      {
+        "source_key": "jansuraksha-pmjjby",
+        "title": "Jan Suraksha Official Portal — PMJJBY Rules",
+        "url": "https://jansuraksha.gov.in/",
+        "authority": "Department of Financial Services, Government of India",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Official Jan Suraksha rules and claim procedures."
+      },
+      {
+        "source_key": "myscheme-pmjjby",
+        "title": "MyScheme — Pradhan Mantri Jeevan Jyoti Bima Yojana",
+        "url": "https://www.myscheme.gov.in/schemes/pmjjby",
+        "authority": "National e-Governance Division (NeGD), Government of India",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Verified entry age band (18–50 years) and account requirements."
+      }
+    ],
+    "eligibility_rules": [
+      {
+        "rule_key": "pmjjby-age-band",
+        "source_key": "jansuraksha-pmjjby",
+        "field_name": "age",
+        "operator": "BETWEEN",
+        "rule_value": { "min": 18, "max": 50, "inclusive": true },
+        "description": {
+          "en": "Applicant must be between 18 and 50 years of age at the time of enrollment (cover continues up to age 55 once enrolled).",
+          "te": "నమోదు సమయానికి వయస్సు 18 నుండి 50 సంవత్సరాల మధ్య ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Available to people in the age group of 18 to 50 years having a bank/post office account."
+      },
+      {
+        "rule_key": "pmjjby-bank-account",
+        "source_key": "myscheme-pmjjby",
+        "field_name": "has_savings_bank_or_post_office_account",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Applicant must hold an individual savings bank or post office account.",
+          "te": "వ్యక్తిగత సేవింగ్స్ బ్యాంక్ లేదా పోస్టాఫీసు ఖాతా కలిగి ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Individuals having a single or joint bank/post office savings account are eligible to join through one account."
+      },
+      {
+        "rule_key": "pmjjby-aadhaar-linked",
+        "source_key": "jansuraksha-pmjjby",
+        "field_name": "aadhaar_linked_bank_account",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Aadhaar should be linked to the savings bank account as primary KYC.",
+          "te": "బ్యాంక్ ఖాతాకు ఆధార్ ప్రాథమిక కేవైసీగా అనుసంధానించబడి ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Aadhaar would be the primary KYC for the bank account."
+      },
+      {
+        "rule_key": "pmjjby-auto-debit-consent",
+        "source_key": "jansuraksha-pmjjby",
+        "field_name": "consent_for_auto_debit",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Applicant must provide written/digital consent for annual auto-debit of the ₹436 premium.",
+          "te": "వార్షిక ₹436 ప్రీమియం ఆటో-డెబిట్ కోసం అంగీకారం ఇవ్వాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Subscribers must give consent to join and enable auto-debit from the designated account."
+      }
+    ],
+    "required_documents": [
+      {
+        "document_key": "pmjjby-aadhaar",
+        "source_key": "jansuraksha-pmjjby",
+        "name": {
+          "en": "Aadhaar Card linked to Bank/Post Office Savings Account",
+          "te": "బ్యాంక్/పోస్టాఫీసు ఖాతాకు అనుసంధానమైన ఆధార్ కార్డు"
+        },
+        "description": { "en": "Primary KYC proof.", "te": null },
+        "is_mandatory": true,
+        "review_status": "VERIFIED"
+      },
+      {
+        "document_key": "pmjjby-consent-form",
+        "source_key": "myscheme-pmjjby",
+        "name": {
+          "en": "PMJJBY Enrollment & Auto-Debit Consent Form with Nominee Details",
+          "te": "నామినీ వివరాలతో కూడిన PMJJBY ఆటో-డెబిట్ సమ్మతి పత్రం"
+        },
+        "description": { "en": "Submitted via bank branch, internet banking, or BC outlet.", "te": null },
+        "is_mandatory": true,
+        "review_status": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "slug": "pmsby",
+    "category_slug": "social-security-pensions",
+    "government_level": "CENTRAL",
+    "state_code": null,
+    "department": {
+      "en": "Department of Financial Services, Ministry of Finance",
+      "te": "ఆర్థిక సేవల విభాగం, కేంద్ర ఆర్థిక మంత్రిత్వ శాఖ"
+    },
+    "name": {
+      "en": "Pradhan Mantri Suraksha Bima Yojana (PMSBY)",
+      "te": "ప్రధానమంత్రి సురక్షా బీమా యోజన (PMSBY)"
+    },
+    "short_description": {
+      "en": "One-year accidental death and disability insurance cover of ₹2 lakh at ₹20 annual premium.",
+      "te": "వార్షిక ₹20 ప్రీమియంతో ₹2 లక్షల ప్రమాద మరణ మరియు అంగవైకల్య బీమా కవరేజీ అందించే పథకం."
+    },
+    "benefit_summary": {
+      "en": "₹2,00,000 for accidental death or total/irrecoverable disability and ₹1,00,000 for partial permanent disability at ₹20/year.",
+      "te": "ప్రమాద మరణం లేదా పూర్తి శాశ్వత అంగవైకల్యానికి ₹2,00,000, పాక్షిక శాశ్వత అంగవైకల్యానికి ₹1,00,000 (వార్షిక ప్రీమియం ₹20)."
+    },
+    "official_url": "https://jansuraksha.gov.in/",
+    "verification_status": "VERIFIED",
+    "last_verified_at": "2026-12-18T00:00:00Z",
+    "is_active": true,
+    "sources": [
+      {
+        "source_key": "jansuraksha-pmsby",
+        "title": "Jan Suraksha Official Portal — PMSBY Rules",
+        "url": "https://jansuraksha.gov.in/",
+        "authority": "Department of Financial Services, Government of India",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Verified age range (18–70) and accidental cover rules."
+      },
+      {
+        "source_key": "myscheme-pmsby",
+        "title": "MyScheme — Pradhan Mantri Suraksha Bima Yojana",
+        "url": "https://www.myscheme.gov.in/schemes/pmsby",
+        "authority": "National e-Governance Division (NeGD), Government of India",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Official MyScheme verification."
+      }
+    ],
+    "eligibility_rules": [
+      {
+        "rule_key": "pmsby-age-band",
+        "source_key": "jansuraksha-pmsby",
+        "field_name": "age",
+        "operator": "BETWEEN",
+        "rule_value": { "min": 18, "max": 70, "inclusive": true },
+        "description": {
+          "en": "Applicant must be between 18 and 70 years of age.",
+          "te": "దరఖాస్తుదారు వయస్సు 18 నుండి 70 సంవత్సరాల మధ్య ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Available to people in the age group 18 to 70 years with a savings bank or post office account."
+      },
+      {
+        "rule_key": "pmsby-bank-account",
+        "source_key": "myscheme-pmsby",
+        "field_name": "has_savings_bank_or_post_office_account",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Applicant must hold an individual savings bank or post office account.",
+          "te": "వ్యక్తిగత సేవింగ్స్ బ్యాంక్ లేదా పోస్టాఫీసు ఖాతా ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Applicant must hold a participating bank or post office savings account."
+      },
+      {
+        "rule_key": "pmsby-auto-debit-consent",
+        "source_key": "jansuraksha-pmsby",
+        "field_name": "consent_for_auto_debit",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Applicant must consent to annual auto-debit of the ₹20 premium.",
+          "te": "వార్షిక ₹20 ప్రీమియం ఆటో-డెబిట్ కోసం అంగీకారం ఇవ్వాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Joining requires consent for auto-debit of ₹20 per annum from one designated account."
+      }
+    ],
+    "required_documents": [
+      {
+        "document_key": "pmsby-aadhaar",
+        "source_key": "jansuraksha-pmsby",
+        "name": {
+          "en": "Aadhaar Card / Bank Account KYC",
+          "te": "ఆధార్ కార్డు / బ్యాంక్ ఖాతా కేవైసీ"
+        },
+        "description": { "en": "Linked to the designated savings account.", "te": null },
+        "is_mandatory": true,
+        "review_status": "VERIFIED"
+      },
+      {
+        "document_key": "pmsby-consent-form",
+        "source_key": "myscheme-pmsby",
+        "name": {
+          "en": "PMSBY Consent-cum-Declaration Form with Nominee Details",
+          "te": "నామినీ వివరాలతో కూడిన PMSBY సమ్మతి పత్రం"
+        },
+        "description": { "en": "Enrollment form submitted to the bank/post office.", "te": null },
+        "is_mandatory": true,
+        "review_status": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "slug": "atal-pension-yojana",
+    "category_slug": "social-security-pensions",
+    "government_level": "CENTRAL",
+    "state_code": null,
+    "department": {
+      "en": "Pension Fund Regulatory and Development Authority (PFRDA), Ministry of Finance",
+      "te": "పెన్షన్ ఫండ్ నియంత్రణ మరియు అభివృద్ధి ప్రాధికార సంస్థ (PFRDA)"
+    },
+    "name": {
+      "en": "Atal Pension Yojana (APY)",
+      "te": "అటల్ పెన్షన్ యోజన (APY)"
+    },
+    "short_description": {
+      "en": "Guaranteed minimum monthly pension scheme (₹1,000 to ₹5,000) after age 60 for citizens primarily in the unorganized sector.",
+      "te": "60 సంవత్సరాల తర్వాత నెలవారీ ₹1,000 నుండి ₹5,000 వరకు హామీ పెన్షన్ అందించే జాతీయ పథకం."
+    },
+    "benefit_summary": {
+      "en": "Guaranteed monthly pension of ₹1,000, ₹2,000, ₹3,000, ₹4,000, or ₹5,000 starting at age 60, with spouse continuation and corpus return to nominee.",
+      "te": "60 ఏళ్ల తర్వాత నెలకు ₹1,000 నుండి ₹5,000 వరకు హామీ పెన్షన్, జీవిత భాగస్వామికి పెన్షన్ కొనసాగింపు మరియు నామినీకి కార్పస్ వాపసు."
+    },
+    "official_url": "https://npscra.nsdl.co.in/scheme-details.php",
+    "verification_status": "VERIFIED",
+    "last_verified_at": "2026-12-18T00:00:00Z",
+    "is_active": true,
+    "sources": [
+      {
+        "source_key": "npscra-apy",
+        "title": "NPSCRA / PFRDA — Atal Pension Yojana Scheme Details",
+        "url": "https://npscra.nsdl.co.in/scheme-details.php",
+        "authority": "PFRDA, Ministry of Finance, Government of India",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Verified age limits (18–40) and income tax exclusion effective October 1, 2022."
+      },
+      {
+        "source_key": "myscheme-apy",
+        "title": "MyScheme — Atal Pension Yojana",
+        "url": "https://www.myscheme.gov.in/schemes/apy",
+        "authority": "National e-Governance Division (NeGD), Government of India",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Verified citizen eligibility rules."
+      }
+    ],
+    "eligibility_rules": [
+      {
+        "rule_key": "apy-indian-citizen",
+        "source_key": "npscra-apy",
+        "field_name": "is_indian_citizen",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Applicant must be a citizen of India.",
+          "te": "దరఖాస్తుదారు భారత పౌరుడై ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "APY is open to all citizens of India meeting the prescribed age and account criteria."
+      },
+      {
+        "rule_key": "apy-age-band",
+        "source_key": "npscra-apy",
+        "field_name": "age",
+        "operator": "BETWEEN",
+        "rule_value": { "min": 18, "max": 40, "inclusive": true },
+        "description": {
+          "en": "Joining age must be between 18 and 40 years.",
+          "te": "చేరే సమయానికి వయస్సు 18 నుండి 40 సంవత్సరాల మధ్య ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "The age of joining APY is between 18 years and 40 years."
+      },
+      {
+        "rule_key": "apy-savings-account",
+        "source_key": "myscheme-apy",
+        "field_name": "has_savings_bank_or_post_office_account",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Applicant must hold a savings bank account or post office savings account.",
+          "te": "సేవింగ్స్ బ్యాంక్ లేదా పోస్టాఫీసు పొదుపు ఖాతా కలిగి ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Subscriber must have a savings bank account / post office savings bank account."
+      },
+      {
+        "rule_key": "apy-exclude-taxpayer",
+        "source_key": "npscra-apy",
+        "field_name": "is_income_tax_payer",
+        "operator": "EQ",
+        "rule_value": { "excluded_if": true },
+        "description": {
+          "en": "Any citizen who is or has been an income-tax payer is not eligible to join APY (effective October 1, 2022).",
+          "te": "ఆదాయపు పన్ను చెల్లించేవారు లేదా చెల్లించిన వారు APY లో చేరడానికి అనర్హులు."
+        },
+        "is_mandatory": true,
+        "is_exclusion": true,
+        "review_status": "VERIFIED",
+        "source_excerpt": "From 1st October 2022, any citizen who is or has been an income-tax payer shall not be eligible to join APY."
+      }
+    ],
+    "required_documents": [
+      {
+        "document_key": "apy-aadhaar",
+        "source_key": "npscra-apy",
+        "name": {
+          "en": "Aadhaar Card & Active Mobile Number",
+          "te": "ఆధార్ కార్డు మరియు యాక్టివ్ మొబైల్ నంబర్"
+        },
+        "description": { "en": "Used for KYC and periodic SMS contribution alerts.", "te": null },
+        "is_mandatory": true,
+        "review_status": "VERIFIED"
+      },
+      {
+        "document_key": "apy-subscriber-form",
+        "source_key": "myscheme-apy",
+        "name": {
+          "en": "APY Subscriber Registration Form & Nominee/Spouse Details",
+          "te": "APY నమోదు ఫారం మరియు నామినీ/జీవిత భాగస్వామి వివరాలు"
+        },
+        "description": { "en": "Submitted to bank or post office for monthly/quarterly/half-yearly contribution auto-debit.", "te": null },
+        "is_mandatory": true,
+        "review_status": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "slug": "sukanya-samriddhi-yojana",
+    "category_slug": "women-child-welfare",
+    "government_level": "CENTRAL",
+    "state_code": null,
+    "department": {
+      "en": "Department of Economic Affairs, Ministry of Finance",
+      "te": "ఆర్థిక వ్యవహారాల విభాగం, కేంద్ర ఆర్థిక మంత్రిత్వ శాఖ"
+    },
+    "name": {
+      "en": "Sukanya Samriddhi Yojana (SSY)",
+      "te": "సుకన్య సమృద్ధి యోజన (SSY)"
+    },
+    "short_description": {
+      "en": "Small savings scheme for the girl child offering tax-exempt returns for education and marriage expenses.",
+      "te": "ఆడపిల్లల విద్య మరియు భవిష్యత్తు అవసరాల కోసం పన్ను మినహాయింపుతో కూడిన ప్రభుత్వ పొదుపు పథకం."
+    },
+    "benefit_summary": {
+      "en": "High-interest government small savings account for a girl child (deposits ₹250 to ₹1,50,000 per financial year) with EEE income-tax exemption under Section 80C and partial withdrawal for higher education at age 18.",
+      "te": "ఆడపిల్లల కోసం వార్షికంగా ₹250 నుండి ₹1,50,000 వరకు పొదుపు చేయగల ప్రభుత్వ పథకం, పన్ను మినహాయింపు మరియు 18 ఏళ్ల తర్వాత ఉన్నత విద్య కోసం పాక్షిక ఉపసంహరణ."
+    },
+    "official_url": "https://www.nsiindia.gov.in/",
+    "verification_status": "VERIFIED",
+    "last_verified_at": "2026-12-18T00:00:00Z",
+    "is_active": true,
+    "sources": [
+      {
+        "source_key": "nsi-ssy",
+        "title": "National Savings Institute (NSI) — Sukanya Samriddhi Account Rules",
+        "url": "https://www.nsiindia.gov.in/",
+        "authority": "National Savings Institute, Ministry of Finance, Government of India",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Official Small Savings statutory rules."
+      },
+      {
+        "source_key": "myscheme-ssy",
+        "title": "MyScheme — Sukanya Samriddhi Account",
+        "url": "https://www.myscheme.gov.in/schemes/ssy",
+        "authority": "National e-Governance Division (NeGD), Government of India",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Official MyScheme verification."
+      }
+    ],
+    "eligibility_rules": [
+      {
+        "rule_key": "ssy-indian-resident",
+        "source_key": "nsi-ssy",
+        "field_name": "is_indian_resident",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "The girl child and guardian opening the account must be resident Indians at account opening.",
+          "te": "ఖాతా తెరిచే సమయానికి ఆడపిల్ల మరియు సంరక్షకులు భారతీయ నివాసులై ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Only a resident Indian girl child is eligible; NRIs are not eligible to open an SSY account."
+      },
+      {
+        "rule_key": "ssy-girl-child",
+        "source_key": "nsi-ssy",
+        "field_name": "beneficiary_is_girl_child",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "The account beneficiary must be a girl child (opened by natural or legal guardian).",
+          "te": "ఖాతా లబ్ధిదారు ఆడపిల్ల అయి ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Account may be opened by the guardian in the name of a girl child."
+      },
+      {
+        "rule_key": "ssy-age-below-10",
+        "source_key": "nsi-ssy",
+        "field_name": "girl_child_age_years",
+        "operator": "LT",
+        "rule_value": { "years": 10 },
+        "description": {
+          "en": "Girl child must be below 10 years of age at the time of opening the account.",
+          "te": "ఖాతా తెరిచే సమయానికి ఆడపిల్ల వయస్సు 10 సంవత్సరాల కంటే తక్కువగా ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "The account can be opened from birth of the girl child till she attains the age of 10 years."
+      },
+      {
+        "rule_key": "ssy-family-account-limit",
+        "source_key": "myscheme-ssy",
+        "field_name": "existing_ssy_accounts_in_family",
+        "operator": "LT",
+        "rule_value": {
+          "value": 2,
+          "note": "Up to 2 accounts per family; more than 2 permitted only in cases of twins/triplets on second birth or triplets on first birth"
+        },
+        "description": {
+          "en": "Fewer than 2 existing SSY accounts in the family (maximum 2 girl children normally; exception exists for multiple births).",
+          "te": "కుటుంబంలో ఇప్పటికే ఉన్న SSY ఖాతాలు 2 కంటే తక్కువ ఉండాలి (కవలలకు మినహాయింపు ఉంది)."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "A maximum of two accounts can be opened in a family for two girl children (excluding twin/triplet exceptions)."
+      }
+    ],
+    "required_documents": [
+      {
+        "document_key": "ssy-birth-certificate",
+        "source_key": "nsi-ssy",
+        "name": {
+          "en": "Birth Certificate of the Girl Child",
+          "te": "ఆడపిల్ల జనన ధృవీకరణ పత్రం"
+        },
+        "description": { "en": "Proof of age below 10 years.", "te": null },
+        "is_mandatory": true,
+        "review_status": "VERIFIED"
+      },
+      {
+        "document_key": "ssy-guardian-kyc",
+        "source_key": "myscheme-ssy",
+        "name": {
+          "en": "Guardian KYC (Aadhaar / PAN / Passport) & Address Proof",
+          "te": "తల్లిదండ్రుల/సంరక్షకుల కేవైసీ (ఆధార్ / పాన్) మరియు చిరునామా పత్రం"
+        },
+        "description": { "en": "Submitted at post office or authorized bank branch with opening form.", "te": null },
+        "is_mandatory": true,
+        "review_status": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "slug": "pm-ujjwala-yojana",
+    "category_slug": "housing-energy-sanitation",
+    "government_level": "CENTRAL",
+    "state_code": null,
+    "department": {
+      "en": "Ministry of Petroleum and Natural Gas",
+      "te": "కేంద్ర పెట్రోలియం మరియు సహజ వాయువు మంత్రిత్వ శాఖ"
+    },
+    "name": {
+      "en": "Pradhan Mantri Ujjwala Yojana (PMUY — Ujjwala 2.0)",
+      "te": "ప్రధానమంత్రి ఉజ్వల యోజన (PMUY — ఉజ్వల 2.0)"
+    },
+    "short_description": {
+      "en": "Clean cooking LPG connection support for adult women from economically weaker and SECC-eligible households without an existing LPG connection.",
+      "te": "గ్యాస్ కనెక్షన్ లేని అర్హులైన పేద కుటుంబాలలోని వయోజన మహిళలకు ఉచిత ఎల్పీజీ కనెక్షన్ సహాయ పథకం."
+    },
+    "benefit_summary": {
+      "en": "Deposit-free LPG connection with financial assistance toward cylinder security deposit, pressure regulator, hose, DGCC book, and installation charges; targeted refill subsidy as notified by GoI.",
+      "te": "డిపాజిట్ లేకుండా ఎల్పీజీ గ్యాస్ కనెక్షన్, రెగ్యులేటర్ మరియు సంస్థాపన సహాయం (కేంద్ర ప్రభుత్వ నోటిఫికేషన్ ప్రకారం రీఫిల్ సబ్సిడీ)."
+    },
+    "official_url": "https://www.pmuy.gov.in/",
+    "verification_status": "PARTIALLY_VERIFIED",
+    "last_verified_at": "2026-12-18T00:00:00Z",
+    "is_active": true,
+    "sources": [
+      {
+        "source_key": "pmuy-portal",
+        "title": "PMUY Official Portal — Ujjwala 2.0 Eligibility Criteria",
+        "url": "https://www.pmuy.gov.in/",
+        "authority": "Ministry of Petroleum and Natural Gas, Government of India",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Age, gender, and no-existing-LPG rules verified; household BPL/SECC category mapping depends on sub-category lists and official OMC verification."
+      },
+      {
+        "source_key": "myscheme-pmuy",
+        "title": "MyScheme — Pradhan Mantri Ujjwala Yojana",
+        "url": "https://www.myscheme.gov.in/schemes/pmuy",
+        "authority": "National e-Governance Division (NeGD), Government of India",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Official MyScheme verification."
+      }
+    ],
+    "eligibility_rules": [
+      {
+        "rule_key": "pmuy-adult-woman",
+        "source_key": "pmuy-portal",
+        "field_name": "is_adult_woman",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Applicant must be an adult woman.",
+          "te": "దరఖాస్తుదారు వయోజన మహిళ అయి ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "An adult woman belonging to any eligible category may apply for PMUY 2.0."
+      },
+      {
+        "rule_key": "pmuy-min-age-18",
+        "source_key": "pmuy-portal",
+        "field_name": "age",
+        "operator": "GTE",
+        "rule_value": { "years": 18 },
+        "description": {
+          "en": "Applicant must have attained 18 years of age.",
+          "te": "దరఖాస్తుదారు వయస్సు కనీసం 18 సంవత్సరాలు ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Applicant woman must have attained 18 years of age."
+      },
+      {
+        "rule_key": "pmuy-no-existing-lpg",
+        "source_key": "pmuy-portal",
+        "field_name": "household_has_existing_lpg_connection",
+        "operator": "EQ",
+        "rule_value": { "excluded_if": true },
+        "description": {
+          "en": "There must not be any other LPG connection from any OMC in the same household.",
+          "te": "ఒకే కుటుంబంలో ఇప్పటికే మరే ఎల్పీజీ కనెక్షన్ ఉండకూడదు."
+        },
+        "is_mandatory": true,
+        "is_exclusion": true,
+        "review_status": "VERIFIED",
+        "source_excerpt": "There should not be any other LPG connections from any OMC in the same household."
+      },
+      {
+        "rule_key": "pmuy-bpl-secc-category",
+        "source_key": "pmuy-portal",
+        "field_name": "belongs_to_eligible_bpl_secc_category",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Household must fall under one of the notified eligible categories (SC/ST, PMAY-G, Antyodaya Anna Yojana, Forest Dwellers, Most Backward Classes, Tea/Ex-Tea Garden Tribes, River Islands, or SECC Poor) — requires distributor/SECC list verification.",
+          "te": "కుటుంబం నోటిఫై చేయబడిన బీపీఎల్/SECC అర్హత వర్గాలలో ఒకదానికి చెంది ఉండాలి (పత్రాల తనిఖీ అవసరం)."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "NEEDS_REVIEW",
+        "source_excerpt": "Sub-category qualification (SC/ST, AAY, SECC-2011, 14-point deprivation) requires OMC KYC & category validation."
+      }
+    ],
+    "required_documents": [
+      {
+        "document_key": "pmuy-ekyc-aadhaar",
+        "source_key": "pmuy-portal",
+        "name": {
+          "en": "Aadhaar Card (e-KYC) & Bank Account Details",
+          "te": "ఆధార్ కార్డు (e-KYC) మరియు బ్యాంకు ఖాతా వివరాలు"
+        },
+        "description": { "en": "Aadhaar and bank account of the adult woman applicant.", "te": null },
+        "is_mandatory": true,
+        "review_status": "VERIFIED"
+      },
+      {
+        "document_key": "pmuy-ration-card",
+        "source_key": "myscheme-pmuy",
+        "name": {
+          "en": "Ration Card / Migrant Self-Declaration for Family Composition",
+          "te": "రేషన్ కార్డు లేదా వలస కుటుంబాల స్వీయ ప్రకటన"
+        },
+        "description": { "en": "Used to verify household members and no-duplicate LPG rule.", "te": null },
+        "is_mandatory": true,
+        "review_status": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "slug": "pm-svanidhi",
+    "category_slug": "employment-livelihood",
+    "government_level": "CENTRAL",
+    "state_code": null,
+    "department": {
+      "en": "Ministry of Housing and Urban Affairs",
+      "te": "కేంద్ర గృహ మరియు పట్టణ వ్యవహారాల మంత్రిత్వ శాఖ"
+    },
+    "name": {
+      "en": "PM Street Vendor's AtmaNirbhar Nidhi (PM SVANidhi)",
+      "te": "పీఎం స్వనిధి — వీధి వ్యాపారుల ఆత్మనిర్భర్ నిధి"
+    },
+    "short_description": {
+      "en": "Collateral-free micro-credit working capital loan facility for urban street vendors with interest subsidy and digital cashback incentives.",
+      "te": "పట్టణ వీధి వ్యాపారులకు హామీ లేని వర్కింగ్ క్యాపిటల్ రుణం మరియు వడ్డీ సబ్సిడీ అందించే కేంద్ర పథకం."
+    },
+    "benefit_summary": {
+      "en": "Collateral-free working capital loans in progressive tranches (₹10,000, ₹20,000, ₹50,000), 7% annual interest subsidy, and digital payment cashback incentives.",
+      "te": "₹10,000 / ₹20,000 / ₹50,000 దశలవారీగా హామీ లేని వ్యాపార రుణాలు, 7% వడ్డీ సబ్సిడీ మరియు డిజిటల్ చెల్లింపుల క్యాష్‌బ్యాక్."
+    },
+    "official_url": "https://pmsvanidhi.mohua.gov.in/",
+    "verification_status": "VERIFIED",
+    "last_verified_at": "2026-12-18T00:00:00Z",
+    "is_active": true,
+    "sources": [
+      {
+        "source_key": "pmsvanidhi-portal",
+        "title": "PM SVANidhi Official Portal — Eligibility & Guidelines",
+        "url": "https://pmsvanidhi.mohua.gov.in/",
+        "authority": "Ministry of Housing and Urban Affairs, Government of India",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Official MoHUA portal."
+      },
+      {
+        "source_key": "myscheme-pmsvanidhi",
+        "title": "MyScheme — PM SVANidhi",
+        "url": "https://www.myscheme.gov.in/schemes/pmsvanidhi",
+        "authority": "National e-Governance Division (NeGD), Government of India",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Official MyScheme verification."
+      }
+    ],
+    "eligibility_rules": [
+      {
+        "rule_key": "svanidhi-urban-vendor",
+        "source_key": "pmsvanidhi-portal",
+        "field_name": "is_urban_street_vendor",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Applicant must be a street vendor engaged in vending in urban areas (or surrounding peri-urban/rural areas included under ULB survey/LoR).",
+          "te": "దరఖాస్తుదారు పట్టణ ప్రాంతంలో వీధి వ్యాపారం చేసేవారై ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Scheme is available for all street vendors engaged in vending in urban areas."
+      },
+      {
+        "rule_key": "svanidhi-cov-or-lor",
+        "source_key": "pmsvanidhi-portal",
+        "field_name": "has_vending_certificate_or_lor",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Applicant must possess a Certificate of Vending (CoV), Identity Card issued by ULB, or a Letter of Recommendation (LoR) from the ULB/Town Vending Committee.",
+          "te": "యూఎల్బీ/టౌన్ వెండింగ్ కమిటీ జారీ చేసిన వెండింగ్ సర్టిఫికెట్ లేదా సిఫార్సు లేఖ (LoR) కలిగి ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Vendors possessing CoV/ID card or identified in ULB survey or holding an LoR from ULB/TVC are eligible."
+      },
+      {
+        "rule_key": "svanidhi-aadhaar-bank",
+        "source_key": "myscheme-pmsvanidhi",
+        "field_name": "has_aadhaar_linked_bank_account",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Applicant must have an Aadhaar-linked savings bank account and mobile number for e-KYC.",
+          "te": "ఆధార్ అనుసంధానమైన బ్యాంక్ ఖాతా మరియు మొబైల్ నంబర్ ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Aadhaar and linked bank account are required for digital onboarding and interest subsidy credit."
+      }
+    ],
+    "required_documents": [
+      {
+        "document_key": "svanidhi-cov-lor",
+        "source_key": "pmsvanidhi-portal",
+        "name": {
+          "en": "Certificate of Vending (CoV) / ULB Vendor ID / Letter of Recommendation (LoR)",
+          "te": "వెండింగ్ సర్టిఫికెట్ (CoV) లేదా యూఎల్బీ సిఫార్సు లేఖ (LoR)"
+        },
+        "description": { "en": "Proof of urban street vending status.", "te": null },
+        "is_mandatory": true,
+        "review_status": "VERIFIED"
+      },
+      {
+        "document_key": "svanidhi-kyc",
+        "source_key": "myscheme-pmsvanidhi",
+        "name": {
+          "en": "Aadhaar Card, Voter ID (optional KYC), & Bank Passbook",
+          "te": "ఆధార్ కార్డు మరియు బ్యాంక్ పాస్‌బుక్"
+        },
+        "description": { "en": "For loan disbursement and DBT interest subsidy.", "te": null },
+        "is_mandatory": true,
+        "review_status": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "slug": "pm-vishwakarma",
+    "category_slug": "employment-livelihood",
+    "government_level": "CENTRAL",
+    "state_code": null,
+    "department": {
+      "en": "Ministry of Micro, Small and Medium Enterprises (MSME)",
+      "te": "కేంద్ర సూక్ష్మ, చిన్న మరియు మధ్యతరహా పరిశ్రమల మంత్రిత్వ శాఖ (MSME)"
+    },
+    "name": {
+      "en": "PM Vishwakarma Scheme",
+      "te": "పీఎం విశ్వకర్మ పథకం"
+    },
+    "short_description": {
+      "en": "End-to-end recognition, skill upgradation, toolkit incentive, and collateral-free enterprise credit for traditional artisans and craftspeople in 18 notified trades.",
+      "te": "18 సంప్రదాయ వృత్తుల హస్తకళాకారులు మరియు చేతివృత్తిదారులకు గుర్తింపు, శిక్షణ, టూల్‌కిట్ ప్రోత్సాహకం మరియు రాయితీ రుణ పథకం."
+    },
+    "benefit_summary": {
+      "en": "PM Vishwakarma Certificate & ID Card, ₹500/day skill training stipend, up to ₹15,000 toolkit e-voucher, and collateral-free credit up to ₹3 lakh (₹1 lakh + ₹2 lakh tranches) at 5% concessional interest.",
+      "te": "విశ్వకర్మ ఐడీ కార్డు, శిక్షణ సమయంలో రోజుకు ₹500 స్టైపెండ్, ₹15,000 వరకు టూల్‌కిట్ ఈ-వోచర్ మరియు 5% వడ్డీతో ₹3 లక్షల వరకు హామీ లేని రుణం."
+    },
+    "official_url": "https://pmvishwakarma.gov.in/",
+    "verification_status": "VERIFIED",
+    "last_verified_at": "2026-12-18T00:00:00Z",
+    "is_active": true,
+    "sources": [
+      {
+        "source_key": "pmvishwakarma-portal",
+        "title": "PM Vishwakarma Official Portal — Scheme Guidelines",
+        "url": "https://pmvishwakarma.gov.in/",
+        "authority": "Ministry of MSME, Government of India",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Official MoMSME guidelines."
+      },
+      {
+        "source_key": "myscheme-vishwakarma",
+        "title": "MyScheme — PM Vishwakarma",
+        "url": "https://www.myscheme.gov.in/schemes/pm-vishwakarma",
+        "authority": "National e-Governance Division (NeGD), Government of India",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Verified eligibility and family exclusion rules."
+      }
+    ],
+    "eligibility_rules": [
+      {
+        "rule_key": "vishwakarma-artisan",
+        "source_key": "pmvishwakarma-portal",
+        "field_name": "is_traditional_artisan_or_craftsperson",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Applicant must be a self-employed traditional artisan or craftsperson working with hands and tools in one of the 18 notified unorganized-sector trades.",
+          "te": "దరఖాస్తుదారు నోటిఫై చేసిన 18 సంప్రదాయ చేతివృత్తులలో స్వయం ఉపాధి పొందుతున్న హస్తకళాకారుడై ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Artisan or craftsperson working with hands and tools in one of the 18 family-based traditional trades in the unorganized sector."
+      },
+      {
+        "rule_key": "vishwakarma-min-age",
+        "source_key": "pmvishwakarma-portal",
+        "field_name": "age",
+        "operator": "GTE",
+        "rule_value": { "years": 18 },
+        "description": {
+          "en": "Minimum age of the beneficiary must be 18 years on the date of registration.",
+          "te": "నమోదు నాటికి దరఖాస్తుదారు కనీస వయస్సు 18 సంవత్సరాలు ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "The minimum age of the beneficiary should be 18 years on the date of registration."
+      },
+      {
+        "rule_key": "vishwakarma-exclude-govt-employee",
+        "source_key": "myscheme-vishwakarma",
+        "field_name": "is_government_employee",
+        "operator": "EQ",
+        "rule_value": { "excluded_if": true },
+        "description": {
+          "en": "Government employees and their immediate family members are excluded.",
+          "te": "ప్రభుత్వ ఉద్యోగులు మరియు వారి కుటుంబ సభ్యులు ఈ పథకానికి అనర్హులు."
+        },
+        "is_mandatory": true,
+        "is_exclusion": true,
+        "review_status": "VERIFIED",
+        "source_excerpt": "A person in government service and their family members shall not be eligible under the scheme."
+      },
+      {
+        "rule_key": "vishwakarma-exclude-prior-credit",
+        "source_key": "pmvishwakarma-portal",
+        "field_name": "availed_similar_central_credit_scheme_last_5_years",
+        "operator": "EQ",
+        "rule_value": { "excluded_if": true },
+        "description": {
+          "en": "Beneficiary must not have availed loans under similar Central/State self-employment credit schemes (PMEGP, PM SVANidhi, MUDRA) in the past 5 years.",
+          "te": "గత 5 సంవత్సరాలలో సమానమైన కేంద్ర స్వయం ఉపాధి రుణ పథకాల (PMEGP, SVANidhi, MUDRA) ద్వారా రుణం పొంది ఉండకూడదు."
+        },
+        "is_mandatory": true,
+        "is_exclusion": true,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Beneficiary should not have availed loans under similar credit-based schemes of Central/State Government in the past 5 years."
+      }
+    ],
+    "required_documents": [
+      {
+        "document_key": "vishwakarma-aadhaar-bank",
+        "source_key": "pmvishwakarma-portal",
+        "name": {
+          "en": "Aadhaar Card (biometric e-KYC) & Bank Account Details",
+          "te": "ఆధార్ కార్డు మరియు బ్యాంకు ఖాతా వివరాలు"
+        },
+        "description": { "en": "Required at CSC registration.", "te": null },
+        "is_mandatory": true,
+        "review_status": "VERIFIED"
+      },
+      {
+        "document_key": "vishwakarma-ration-card",
+        "source_key": "myscheme-vishwakarma",
+        "name": {
+          "en": "Ration Card (for family unit verification; Aadhaar of family members if unavailable)",
+          "te": "రేషన్ కార్డు (కుటుంబ యూనిట్ ధృవీకరణ కోసం)"
+        },
+        "description": { "en": "Used to verify one-member-per-family registration rule.", "te": null },
+        "is_mandatory": true,
+        "review_status": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "slug": "pm-mudra-yojana",
+    "category_slug": "employment-livelihood",
+    "government_level": "CENTRAL",
+    "state_code": null,
+    "department": {
+      "en": "Department of Financial Services, Ministry of Finance",
+      "te": "ఆర్థిక సేవల విభాగం, కేంద్ర ఆర్థిక మంత్రిత్వ శాఖ"
+    },
+    "name": {
+      "en": "Pradhan Mantri MUDRA Yojana (PMMY)",
+      "te": "ప్రధానమంత్రి ముద్రా యోజన (PMMY)"
+    },
+    "short_description": {
+      "en": "Collateral-free institutional credit up to ₹20 lakh for non-corporate, non-farm micro and small enterprises under Shishu, Kishor, Tarun, and Tarun Plus categories.",
+      "te": "వ్యవసాయేతర సూక్ష్మ మరియు చిన్న వ్యాపారాలకు హామీ లేకుండా ₹20 లక్షల వరకు వ్యాపార రుణాలు అందించే పథకం."
+    },
+    "benefit_summary": {
+      "en": "Business loans up to ₹20 lakh across Shishu (up to ₹50,000), Kishor (₹50,001–₹5 lakh), Tarun (₹5–₹10 lakh), and Tarun Plus (₹10–₹20 lakh for previous Tarun repayers) without collateral.",
+      "te": "శిశు (₹50,000 వరకు), కిశోర్ (₹5 లక్షల వరకు), తరుణ్ (₹10 లక్షల వరకు), తరుణ్ ప్లస్ (₹20 లక్షల వరకు) విభాగాలలో హామీ లేని వ్యాపార రుణాలు."
+    },
+    "official_url": "https://www.mudra.org.in/",
+    "verification_status": "VERIFIED",
+    "last_verified_at": "2026-12-18T00:00:00Z",
+    "is_active": true,
+    "sources": [
+      {
+        "source_key": "mudra-portal",
+        "title": "MUDRA Official Portal — PMMY Offerings & Categories",
+        "url": "https://www.mudra.org.in/",
+        "authority": "Micro Units Development & Refinance Agency (MUDRA), GoI",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Includes Union Budget 2024–25 limit enhancement up to ₹20 lakh (Tarun Plus)."
+      },
+      {
+        "source_key": "myscheme-pmmy",
+        "title": "MyScheme — Pradhan Mantri MUDRA Yojana",
+        "url": "https://www.myscheme.gov.in/schemes/pmmy",
+        "authority": "National e-Governance Division (NeGD), Government of India",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Verified eligibility rules."
+      }
+    ],
+    "eligibility_rules": [
+      {
+        "rule_key": "mudra-indian-citizen",
+        "source_key": "myscheme-pmmy",
+        "field_name": "is_indian_citizen",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Applicant must be an Indian citizen / eligible Indian enterprise.",
+          "te": "దరఖాస్తుదారు భారత పౌరుడై ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Any Indian Citizen who has a business plan for a non-farm sector income generating activity is eligible."
+      },
+      {
+        "rule_key": "mudra-non-farm-enterprise",
+        "source_key": "mudra-portal",
+        "field_name": "is_non_farm_micro_or_small_enterprise",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Credit must be sought for an income-generating non-corporate, non-farm small/micro business (manufacturing, trading, services, or allied agri activities).",
+          "te": "వ్యాపారం వ్యవసాయేతర ఆదాయ ఉత్పత్తి చేసే సూక్ష్మ లేదా చిన్న సంస్థ అయి ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Loans extended to non-corporate, non-farm small/micro enterprises."
+      },
+      {
+        "rule_key": "mudra-max-credit-20l",
+        "source_key": "mudra-portal",
+        "field_name": "credit_requirement_inr",
+        "operator": "LTE",
+        "rule_value": {
+          "amount_inr": 2000000,
+          "note": "₹10 lakh–₹20 lakh Tarun Plus tranche applies only to borrowers who previously availed and repaid Tarun loans"
+        },
+        "description": {
+          "en": "Total credit requirement must not exceed ₹20,00,000 (₹20 lakh).",
+          "te": "అవసరమైన రుణ మొత్తం ₹20,00,000 (₹20 లక్షలు) మించకూడదు."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "MUDRA loans up to ₹20 lakh (₹10 lakh standard ceiling; ₹20 lakh under Tarun Plus for prior Tarun repayers)."
+      },
+      {
+        "rule_key": "mudra-exclude-defaulter",
+        "source_key": "myscheme-pmmy",
+        "field_name": "is_bank_loan_defaulter",
+        "operator": "EQ",
+        "rule_value": { "excluded_if": true },
+        "description": {
+          "en": "Applicant must not be a wilful defaulter with any bank or financial institution.",
+          "te": "దరఖాస్తుదారు ఏ బ్యాంక్ లేదా ఆర్థిక సంస్థలోనూ రుణ బకాయిదారు (డిఫాల్టర్) కాకూడదు."
+        },
+        "is_mandatory": true,
+        "is_exclusion": true,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Applicant should not be a defaulter to any bank or financial institution and must have a satisfactory credit track record."
+      }
+    ],
+    "required_documents": [
+      {
+        "document_key": "mudra-kyc",
+        "source_key": "myscheme-pmmy",
+        "name": {
+          "en": "Identity & Address Proof (Aadhaar / PAN / Voter ID)",
+          "te": "గుర్తింపు మరియు చిరునామా పత్రం (ఆధార్ / పాన్ / ఓటర్ ఐడీ)"
+        },
+        "description": { "en": "KYC documentation of proprietor/partners.", "te": null },
+        "is_mandatory": true,
+        "review_status": "VERIFIED"
+      },
+      {
+        "document_key": "mudra-business-proof",
+        "source_key": "mudra-portal",
+        "name": {
+          "en": "Business Plan / Machinery Quotation & Enterprise Registration (if applicable)",
+          "te": "వ్యాపార ప్రణాళిక / యంత్రాల కొటేషన్ మరియు వ్యాపార ఆధార పత్రాలు"
+        },
+        "description": { "en": "Submitted to participating commercial bank, RRB, SFB, or NBFC-MFI.", "te": null },
+        "is_mandatory": true,
+        "review_status": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "slug": "pm-surya-ghar",
+    "category_slug": "housing-energy-sanitation",
+    "government_level": "CENTRAL",
+    "state_code": null,
+    "department": {
+      "en": "Ministry of New and Renewable Energy (MNRE)",
+      "te": "కేంద్ర నూతన మరియు పునరుత్పాదక ఇంధన మంత్రిత్వ శాఖ (MNRE)"
+    },
+    "name": {
+      "en": "PM Surya Ghar: Muft Bijli Yojana",
+      "te": "పీఎం సూర్య ఘర్: ఉచిత విద్యుత్ పథకం"
+    },
+    "short_description": {
+      "en": "Central residential rooftop solar subsidy scheme offering up to ₹78,000 DBT subsidy and up to 300 units of free electricity per month.",
+      "te": "ఇంటి పైకప్పులపై సౌర విద్యుత్ ఏర్పాటుకు ₹78,000 వరకు సబ్సిడీ మరియు నెలవారీ 300 యూనిట్ల వరకు ఉచిత విద్యుత్ అందించే పథకం."
+    },
+    "benefit_summary": {
+      "en": "CFA subsidy of ₹30,000/kW up to 2 kW and ₹18,000 for the 3rd kW (capped at ₹78,000 for systems >= 3 kW) credited via DBT to residential households.",
+      "te": "2 కిలోవాట్ల వరకు ₹30,000/కిలోవాట్, 3వ కిలోవాట్‌కు ₹18,000 (గరిష్టంగా ₹78,000) డీబీటీ ద్వారా సబ్సిడీ."
+    },
+    "official_url": "https://pmsuryaghar.gov.in/",
+    "verification_status": "VERIFIED",
+    "last_verified_at": "2026-12-18T00:00:00Z",
+    "is_active": true,
+    "sources": [
+      {
+        "source_key": "pmsuryaghar-portal",
+        "title": "PM Surya Ghar National Portal — CFA Subsidy & Eligibility",
+        "url": "https://pmsuryaghar.gov.in/",
+        "authority": "Ministry of New and Renewable Energy, Government of India",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Verified residential rooftop eligibility and subsidy structure."
+      },
+      {
+        "source_key": "myscheme-suryaghar",
+        "title": "MyScheme — PM Surya Ghar: Muft Bijli Yojana",
+        "url": "https://www.myscheme.gov.in/schemes/pmsgmby",
+        "authority": "National e-Governance Division (NeGD), Government of India",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Verified national eligibility rules."
+      }
+    ],
+    "eligibility_rules": [
+      {
+        "rule_key": "suryaghar-indian-resident",
+        "source_key": "myscheme-suryaghar",
+        "field_name": "is_indian_resident",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Applicant household must be resident in India.",
+          "te": "దరఖాస్తుదారు కుటుంబం భారతదేశ నివాసి అయి ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "The applicant must be an Indian citizen residing in India."
+      },
+      {
+        "rule_key": "suryaghar-owns-house-roof",
+        "source_key": "pmsuryaghar-portal",
+        "field_name": "owns_residential_house_with_suitable_roof",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Applicant must own a residential house with a roof suitable for installing solar panels.",
+          "te": "సౌర పలకలు అమర్చడానికి అనువైన పైకప్పు ఉన్న సొంత నివాస గృహం కలిగి ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "The household must own a house with a roof that is suitable for installing solar panels."
+      },
+      {
+        "rule_key": "suryaghar-valid-electricity-conn",
+        "source_key": "pmsuryaghar-portal",
+        "field_name": "has_valid_residential_electricity_connection",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Household must have a valid residential electricity connection from a local DISCOM.",
+          "te": "స్థానిక డిస్కామ్ నుండి చెల్లుబాటు అయ్యే గృహ విద్యుత్ కనెక్షన్ ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "The household must have a valid residential electricity connection."
+      },
+      {
+        "rule_key": "suryaghar-no-prior-subsidy",
+        "source_key": "myscheme-suryaghar",
+        "field_name": "previously_availed_solar_rooftop_subsidy",
+        "operator": "EQ",
+        "rule_value": { "excluded_if": true },
+        "description": {
+          "en": "Household must not have already availed any other Central rooftop solar subsidy for the connection.",
+          "te": "కుటుంబం గతంలో మరే ఇతర సౌర రూఫ్‌టాప్ సబ్సిడీని పొంది ఉండకూడదు."
+        },
+        "is_mandatory": true,
+        "is_exclusion": true,
+        "review_status": "VERIFIED",
+        "source_excerpt": "The household must not have availed of any other subsidy for solar panels previously."
+      }
+    ],
+    "required_documents": [
+      {
+        "document_key": "suryaghar-electricity-bill",
+        "source_key": "pmsuryaghar-portal",
+        "name": {
+          "en": "Latest Residential Electricity Bill with Consumer Number",
+          "te": "వినియోగదారు నంబర్ గల తాజా గృహ విద్యుత్ బిల్లు"
+        },
+        "description": { "en": "Used for DISCOM technical feasibility verification.", "te": null },
+        "is_mandatory": true,
+        "review_status": "VERIFIED"
+      },
+      {
+        "document_key": "suryaghar-bank-aadhaar",
+        "source_key": "pmsuryaghar-portal",
+        "name": {
+          "en": "Cancelled Cheque / Bank Passbook & Identity Proof",
+          "te": "బ్యాంక్ పాస్‌బుక్ / క్యాన్సిల్డ్ చెక్ మరియు గుర్తింపు పత్రం"
+        },
+        "description": { "en": "For DBT subsidy transfer post-commissioning inspection.", "te": null },
+        "is_mandatory": true,
+        "review_status": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "slug": "mgnrega",
+    "category_slug": "employment-livelihood",
+    "government_level": "CENTRAL",
+    "state_code": null,
+    "department": {
+      "en": "Ministry of Rural Development",
+      "te": "కేంద్ర గ్రామీణాభివృద్ధి మంత్రిత్వ శాఖ"
+    },
+    "name": {
+      "en": "Mahatma Gandhi National Rural Employment Guarantee Act (MGNREGA)",
+      "te": "మహాత్మా గాంధీ జాతీయ గ్రామీణ ఉపాధి హామీ చట్టం (MGNREGA)"
+    },
+    "short_description": {
+      "en": "Statutory right-based rural wage employment guarantee providing at least 100 days of unskilled manual work per rural household in a financial year.",
+      "te": "గ్రామీణ కుటుంబాలకు ఆర్థిక సంవత్సరంలో కనీసం 100 రోజుల నైపుణ్యరహిత వేతన ఉపాధికి చట్టపరమైన హామీ కల్పించే పథకం."
+    },
+    "benefit_summary": {
+      "en": "Legal guarantee of at least 100 days of unskilled wage employment per rural household per year at state-notified wage rates, with unemployment allowance if work is not allotted within 15 days.",
+      "te": "ప్రతి గ్రామీణ కుటుంబానికి ఏడాదికి కనీసం 100 రోజుల ఉపాధి హామీ, రాష్ట్ర నోటిఫైడ్ వేతనం మరియు 15 రోజుల్లో పని చూపని పక్షంలో నిరుద్యోగ భృతి."
+    },
+    "official_url": "https://nrega.nic.in/",
+    "verification_status": "VERIFIED",
+    "last_verified_at": "2026-12-18T00:00:00Z",
+    "is_active": true,
+    "sources": [
+      {
+        "source_key": "nrega-portal",
+        "title": "MGNREGA Official Portal — Operational Guidelines",
+        "url": "https://nrega.nic.in/",
+        "authority": "Ministry of Rural Development, Government of India",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Statutory rules under the MGNREGA Act, 2005."
+      },
+      {
+        "source_key": "myscheme-mgnrega",
+        "title": "MyScheme — MGNREGA",
+        "url": "https://www.myscheme.gov.in/schemes/mgnrega",
+        "authority": "National e-Governance Division (NeGD), Government of India",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Verified core eligibility criteria."
+      }
+    ],
+    "eligibility_rules": [
+      {
+        "rule_key": "mgnrega-indian-citizen",
+        "source_key": "myscheme-mgnrega",
+        "field_name": "is_indian_citizen",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Applicant must be a citizen of India.",
+          "te": "దరఖాస్తుదారు భారత పౌరుడై ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Must be a citizen of India eligible to register for a rural Job Card."
+      },
+      {
+        "rule_key": "mgnrega-rural-household",
+        "source_key": "nrega-portal",
+        "field_name": "is_rural_household_member",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Applicant must reside in a rural area and apply through the local Gram Panchayat.",
+          "te": "దరఖాస్తుదారు గ్రామీణ ప్రాంతంలో నివసించే కుటుంబ సభ్యుడై ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Adult members of a rural household may register with the local Gram Panchayat for a Job Card."
+      },
+      {
+        "rule_key": "mgnrega-min-age-18",
+        "source_key": "nrega-portal",
+        "field_name": "age",
+        "operator": "GTE",
+        "rule_value": { "years": 18 },
+        "description": {
+          "en": "Applicant must be at least 18 years old at the time of application.",
+          "te": "దరఖాస్తు సమయానికి వయస్సు కనీసం 18 సంవత్సరాలు ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Any person above 18 years of age residing in a rural area is entitled to apply for work."
+      },
+      {
+        "rule_key": "mgnrega-unskilled-work",
+        "source_key": "nrega-portal",
+        "field_name": "willing_to_do_unskilled_manual_work",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Adult household members must volunteer to do unskilled manual work.",
+          "te": "నైపుణ్యరహిత శారీరక శ్రమ చేయడానికి సిద్ధంగా ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Adult members of every household who volunteer to do unskilled manual work."
+      }
+    ],
+    "required_documents": [
+      {
+        "document_key": "mgnrega-age-residence",
+        "source_key": "myscheme-mgnrega",
+        "name": {
+          "en": "Age & Rural Residence Proof (Aadhaar / Voter ID / Ration Card)",
+          "te": "వయస్సు మరియు గ్రామీణ నివాస ఆధార పత్రం (ఆధార్ / ఓటర్ ఐడీ / రేషన్ కార్డు)"
+        },
+        "description": { "en": "Submitted to the Gram Panchayat for Job Card issuance.", "te": null },
+        "is_mandatory": true,
+        "review_status": "VERIFIED"
+      },
+      {
+        "document_key": "mgnrega-bank-account",
+        "source_key": "nrega-portal",
+        "name": {
+          "en": "Aadhaar-Seeded Bank or Post Office Account Details",
+          "te": "ఆధార్ అనుసంధానమైన బ్యాంకు లేదా పోస్టాఫీసు ఖాతా వివరాలు"
+        },
+        "description": { "en": "Required for direct DBT wage payment.", "te": null },
+        "is_mandatory": true,
+        "review_status": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "slug": "senior-citizen-savings-scheme",
+    "category_slug": "social-security-pensions",
+    "government_level": "CENTRAL",
+    "state_code": null,
+    "department": {
+      "en": "Department of Economic Affairs, Ministry of Finance",
+      "te": "ఆర్థిక వ్యవహారాల విభాగం, కేంద్ర ఆర్థిక మంత్రిత్వ శాఖ"
+    },
+    "name": {
+      "en": "Senior Citizen Savings Scheme (SCSS)",
+      "te": "సీనియర్ సిటిజన్ సేవింగ్స్ స్కీమ్ (SCSS)"
+    },
+    "short_description": {
+      "en": "Government-backed retirement savings scheme offering quarterly interest payouts up to ₹30 lakh deposit limit for senior citizens.",
+      "te": "సీనియర్ సిటిజన్లకు ₹30 లక్షల వరకు డిపాజిట్‌పై త్రైమాసిక వడ్డీ చెల్లించే కేంద్ర ప్రభుత్వ పొదుపు పథకం."
+    },
+    "benefit_summary": {
+      "en": "Quarterly government-guaranteed interest payouts on deposits from ₹1,000 up to ₹30,00,000 with 5-year tenure (extendable by 3 years) and Section 80C tax benefit.",
+      "te": "₹1,000 నుండి ₹30,00,000 వరకు డిపాజిట్‌పై ప్రభుత్వ హామీతో త్రైమాసిక వడ్డీ, 5 ఏళ్ల కాలపరిమితి మరియు సెక్షన్ 80C పన్ను ప్రయోజనం."
+    },
+    "official_url": "https://www.nsiindia.gov.in/",
+    "verification_status": "VERIFIED",
+    "last_verified_at": "2026-12-18T00:00:00Z",
+    "is_active": true,
+    "sources": [
+      {
+        "source_key": "nsi-scss",
+        "title": "National Savings Institute (NSI) — Senior Citizen Savings Scheme Rules",
+        "url": "https://www.nsiindia.gov.in/",
+        "authority": "National Savings Institute, Ministry of Finance, Government of India",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Verified statutory age threshold and ₹30 lakh cap."
+      },
+      {
+        "source_key": "myscheme-scss",
+        "title": "MyScheme — Senior Citizen Savings Scheme",
+        "url": "https://www.myscheme.gov.in/schemes/scss",
+        "authority": "National e-Governance Division (NeGD), Government of India",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Official MyScheme verification."
+      }
+    ],
+    "eligibility_rules": [
+      {
+        "rule_key": "scss-indian-resident",
+        "source_key": "nsi-scss",
+        "field_name": "is_indian_resident",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Depositor must be a resident Indian individual.",
+          "te": "ఖాతాదారు భారతీయ నివాసి అయి ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Available to resident individuals meeting age criteria."
+      },
+      {
+        "rule_key": "scss-age-60",
+        "source_key": "nsi-scss",
+        "field_name": "age",
+        "operator": "GTE",
+        "rule_value": {
+          "years": 60,
+          "note": "Retired civilian employees aged 55-60 (investing retirement benefits within 3 months) and retired defence personnel aged 50-60 also qualify under statutory exceptions"
+        },
+        "description": {
+          "en": "Standard eligibility begins at 60 years of age (early-retirement provisions exist at 55+ for retired civilians and 50+ for retired defence personnel).",
+          "te": "సాధారణ అర్హత వయస్సు 60 సంవత్సరాలు (పదవీ విరమణ చేసిన ఉద్యోగులు/రక్షణ సిబ్బందికి చట్టపరమైన సడలింపులు ఉన్నాయి)."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "An individual who has attained the age of 60 years on the date of opening of the account (55+/50+ for eligible retirees)."
+      },
+      {
+        "rule_key": "scss-exclude-nri-huf",
+        "source_key": "nsi-scss",
+        "field_name": "is_nri_or_huf",
+        "operator": "EQ",
+        "rule_value": { "excluded_if": true },
+        "description": {
+          "en": "Non-Resident Indians (NRIs) and Hindu Undivided Families (HUFs) are not eligible to open an SCSS account.",
+          "te": "ప్రవాస భారతీయులు (NRI) మరియు హిందూ అవిభక్త కుటుంబాలు (HUF) అనర్హులు."
+        },
+        "is_mandatory": true,
+        "is_exclusion": true,
+        "review_status": "VERIFIED",
+        "source_excerpt": "NRIs and HUFs are not eligible to open an account under SCSS."
+      }
+    ],
+    "required_documents": [
+      {
+        "document_key": "scss-age-kyc",
+        "source_key": "nsi-scss",
+        "name": {
+          "en": "Age Proof, Aadhaar Card, & PAN Card",
+          "te": "వయస్సు ధృవీకరణ పత్రం, ఆధార్ కార్డు మరియు పాన్ కార్డు"
+        },
+        "description": { "en": "Required at bank branch or post office.", "te": null },
+        "is_mandatory": true,
+        "review_status": "VERIFIED"
+      },
+      {
+        "document_key": "scss-retirement-proof",
+        "source_key": "myscheme-scss",
+        "name": {
+          "en": "Retirement Certificate & Disbursal Proof (only if applying below age 60 under retiree exception)",
+          "te": "పదవీ విరమణ పత్రం (60 ఏళ్ల లోపు రిటైర్డ్ ఉద్యోగుల మినహాయింపుకు మాత్రమే)"
+        },
+        "description": { "en": "Needed only for civilian retirees aged 55–59 or defence retirees aged 50–59.", "te": null },
+        "is_mandatory": false,
+        "review_status": "VERIFIED"
+      }
+    ]
+  }
+]

@@ -1,10 +1,16 @@
 import Link from "next/link";
 
 import { SchemeCard } from "@/components/schemes/SchemeCard";
-import { ArrowRightIcon, FileTextIcon, HelpCircleIcon, ShieldCheckIcon } from "@/components/ui/Icons";
+import {
+  ArrowRightIcon,
+  FileTextIcon,
+  HelpCircleIcon,
+  MessageSquareIcon,
+  ShieldCheckIcon,
+} from "@/components/ui/Icons";
 import { StateBanner } from "@/components/ui/StateBanner";
 import { parseLanguage, pickLocalized, UI_COPY, withLang } from "@/lib/i18n";
-import { getCategories, getHealth, getSchemes } from "@/services/api";
+import { getAssistantStatus, getCategories, getHealth, getSchemes } from "@/services/api";
 
 export const dynamic = "force-dynamic";
 
@@ -17,11 +23,18 @@ export default async function Home({
   const lang = parseLanguage(params.lang);
   const copy = UI_COPY[lang];
 
-  const [health, categoriesResult, schemesResult] = await Promise.all([
+  const [health, categoriesResult, schemesResult, assistantStatusResult] = await Promise.all([
     getHealth(),
     getCategories(),
     getSchemes({ limit: 4 }),
+    getAssistantStatus(),
   ]);
+
+  const assistantState = assistantStatusResult.ok
+    ? assistantStatusResult.data.llm_enabled
+      ? `Running (${assistantStatusResult.data.configured_provider} + fallback)`
+      : "Running (Grounded Offline Fallback)"
+    : "Unavailable";
 
   const services = [
     ["API", health.api],
@@ -69,6 +82,13 @@ export default async function Home({
           >
             {copy.exploreSchemes}
             <ArrowRightIcon className="h-4 w-4" />
+          </Link>
+          <Link
+            href={withLang("/assistant", lang)}
+            className="inline-flex items-center gap-2 rounded-md border border-[#0f2744] bg-white px-4 py-2.5 text-sm font-semibold text-[#0f2744] transition-colors hover:bg-slate-50"
+          >
+            <MessageSquareIcon className="h-4 w-4 text-[#1d4ed8]" />
+            {copy.askAssistantBtn}
           </Link>
           <a
             href="#how-verification-works"
@@ -213,6 +233,22 @@ export default async function Home({
               </span>
             </li>
           ))}
+          <li className="flex items-center justify-between p-4 text-sm">
+            <span className="font-medium text-slate-800">AI Assistant</span>
+            <span
+              className={`inline-flex items-center gap-1.5 font-semibold ${
+                assistantStatusResult.ok ? "text-emerald-700" : "text-rose-700"
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`h-2 w-2 rounded-full ${
+                  assistantStatusResult.ok ? "bg-emerald-600" : "bg-rose-600"
+                }`}
+              />
+              {assistantState}
+            </span>
+          </li>
         </ul>
       </section>
     </div>

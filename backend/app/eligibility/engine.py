@@ -232,6 +232,8 @@ class EligibilityEngine:
             government_level=loaded_scheme.government_level,
             state_code=loaded_scheme.state_code,
             scheme_verification_status=loaded_scheme.verification_status,
+            last_verified_at=loaded_scheme.last_verified_at,
+            official_url=loaded_scheme.official_url,
             outcome=outcome,
             is_definitive=is_definitive,
             summary=summary,

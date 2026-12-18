@@ -1,0 +1,515 @@
+{
+  "version": "1.0.0",
+  "description": "Synthetic citizen benchmark profiles for evaluating SchemeProof AI deterministic eligibility engine across Central and Andhra Pradesh schemes and all five EligibilityOutcome values.",
+  "profiles": [
+    {
+      "id": "CP-01",
+      "title": "Smallholder farmer eligible for PM-KISAN",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "pm-kisan",
+      "applicant_payload": {
+        "fields": {
+          "landholding_farmer_family": true,
+          "aadhaar_ekyc_completed": true,
+          "aadhaar_seeded_bank_account": true,
+          "is_institutional_landholder": false,
+          "holds_constitutional_or_elected_post": false,
+          "is_government_or_psu_employee": false,
+          "monthly_pension_inr": 0,
+          "paid_income_tax_last_ay": false,
+          "is_registered_practicing_professional": false,
+          "is_nri": false
+        },
+        "language": "en"
+      },
+      "expected_outcome": "ELIGIBLE",
+      "expected_is_definitive": true,
+      "rationale": "Satisfies all 10 verified PM-KISAN inclusion and exclusion rules.",
+      "limitations_note": "Synthetic test profile; government sanction still requires official land/NPCI verification."
+    },
+    {
+      "id": "CP-02",
+      "title": "Resident adult eligible for PMJDY",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "pmjdy",
+      "applicant_payload": {
+        "fields": {
+          "is_indian_resident": true,
+          "age": 28,
+          "has_valid_kyc_document": true
+        },
+        "language": "en"
+      },
+      "expected_outcome": "ELIGIBLE",
+      "expected_is_definitive": true,
+      "rationale": "Resident Indian aged >= 10 with valid OVD KYC meets all verified PMJDY rules.",
+      "limitations_note": "Synthetic test profile."
+    },
+    {
+      "id": "CP-03",
+      "title": "Bank account holder eligible for PMJJBY",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "pmjjby",
+      "applicant_payload": {
+        "fields": {
+          "age": 34,
+          "has_savings_bank_or_post_office_account": true,
+          "aadhaar_linked_bank_account": true,
+          "consent_for_auto_debit": true
+        },
+        "language": "en"
+      },
+      "expected_outcome": "ELIGIBLE",
+      "expected_is_definitive": true,
+      "rationale": "Age 34 is within 18–50 years and Aadhaar-linked account plus auto-debit consent are provided.",
+      "limitations_note": "Synthetic test profile."
+    },
+    {
+      "id": "CP-04",
+      "title": "Worker aged 52 eligible for PMSBY",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "pmsby",
+      "applicant_payload": {
+        "fields": {
+          "age": 52,
+          "has_savings_bank_or_post_office_account": true,
+          "consent_for_auto_debit": true
+        },
+        "language": "en"
+      },
+      "expected_outcome": "ELIGIBLE",
+      "expected_is_definitive": true,
+      "rationale": "Age 52 falls within 18–70 years and savings account + ₹20 auto-debit consent are satisfied.",
+      "limitations_note": "Synthetic test profile."
+    },
+    {
+      "id": "CP-05",
+      "title": "Non-taxpayer youth eligible for Atal Pension Yojana",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "atal-pension-yojana",
+      "applicant_payload": {
+        "fields": {
+          "is_indian_citizen": true,
+          "age": 29,
+          "has_savings_bank_or_post_office_account": true,
+          "is_income_tax_payer": false
+        },
+        "language": "en"
+      },
+      "expected_outcome": "ELIGIBLE",
+      "expected_is_definitive": true,
+      "rationale": "Indian citizen aged 18–40 with savings account and non-taxpayer status satisfies all APY rules.",
+      "limitations_note": "Synthetic test profile."
+    },
+    {
+      "id": "CP-06",
+      "title": "First girl child aged 6 eligible for Sukanya Samriddhi Yojana",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "sukanya-samriddhi-yojana",
+      "applicant_payload": {
+        "fields": {
+          "is_indian_resident": true,
+          "beneficiary_is_girl_child": true,
+          "girl_child_age_years": 6,
+          "existing_ssy_accounts_in_family": 0
+        },
+        "language": "en"
+      },
+      "expected_outcome": "ELIGIBLE",
+      "expected_is_definitive": true,
+      "rationale": "Girl child < 10 years old in a resident Indian family with < 2 existing SSY accounts.",
+      "limitations_note": "Synthetic test profile."
+    },
+    {
+      "id": "CP-07",
+      "title": "Urban street vendor eligible for PM SVANidhi",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "pm-svanidhi",
+      "applicant_payload": {
+        "fields": {
+          "is_urban_street_vendor": true,
+          "has_vending_certificate_or_lor": true,
+          "has_aadhaar_linked_bank_account": true
+        },
+        "language": "en"
+      },
+      "expected_outcome": "ELIGIBLE",
+      "expected_is_definitive": true,
+      "rationale": "Holds ULB CoV/LoR and Aadhaar-linked bank account as an urban vendor.",
+      "limitations_note": "Synthetic test profile."
+    },
+    {
+      "id": "CP-08",
+      "title": "Traditional carpenter eligible for PM Vishwakarma",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "pm-vishwakarma",
+      "applicant_payload": {
+        "fields": {
+          "is_traditional_artisan_or_craftsperson": true,
+          "age": 38,
+          "is_government_employee": false,
+          "availed_similar_central_credit_scheme_last_5_years": false
+        },
+        "language": "en"
+      },
+      "expected_outcome": "ELIGIBLE",
+      "expected_is_definitive": true,
+      "rationale": "Adult artisan >= 18 without government employment or prior 5-year central credit.",
+      "limitations_note": "Synthetic test profile."
+    },
+    {
+      "id": "CP-09",
+      "title": "Tailoring shop owner eligible for PM MUDRA Yojana",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "pm-mudra-yojana",
+      "applicant_payload": {
+        "fields": {
+          "is_indian_citizen": true,
+          "is_non_farm_micro_or_small_enterprise": true,
+          "credit_requirement_inr": 500000,
+          "is_bank_loan_defaulter": false
+        },
+        "language": "en"
+      },
+      "expected_outcome": "ELIGIBLE",
+      "expected_is_definitive": true,
+      "rationale": "Non-farm micro business seeking ₹5,00,000 <= ₹20,00,000 without loan default history.",
+      "limitations_note": "Synthetic test profile."
+    },
+    {
+      "id": "CP-10",
+      "title": "Homeowner eligible for PM Surya Ghar rooftop solar subsidy",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "pm-surya-ghar",
+      "applicant_payload": {
+        "fields": {
+          "is_indian_resident": true,
+          "owns_residential_house_with_suitable_roof": true,
+          "has_valid_residential_electricity_connection": true,
+          "previously_availed_solar_rooftop_subsidy": false
+        },
+        "language": "en"
+      },
+      "expected_outcome": "ELIGIBLE",
+      "expected_is_definitive": true,
+      "rationale": "Resident homeowner with valid electricity connection and no prior rooftop solar subsidy.",
+      "limitations_note": "Synthetic test profile."
+    },
+    {
+      "id": "CP-11",
+      "title": "Income taxpayer excluded from PM-KISAN",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "pm-kisan",
+      "applicant_payload": {
+        "fields": {
+          "landholding_farmer_family": true,
+          "aadhaar_ekyc_completed": true,
+          "aadhaar_seeded_bank_account": true,
+          "is_institutional_landholder": false,
+          "holds_constitutional_or_elected_post": false,
+          "is_government_or_psu_employee": false,
+          "monthly_pension_inr": 0,
+          "paid_income_tax_last_ay": true,
+          "is_registered_practicing_professional": false,
+          "is_nri": false
+        },
+        "language": "en"
+      },
+      "expected_outcome": "NOT_ELIGIBLE",
+      "expected_is_definitive": true,
+      "rationale": "Fails mandatory verified PM-KISAN income-tax exclusion rule.",
+      "limitations_note": "Synthetic test profile."
+    },
+    {
+      "id": "CP-12",
+      "title": "Applicant aged 55 exceeds PMJJBY entry age ceiling (50)",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "pmjjby",
+      "applicant_payload": {
+        "fields": {
+          "age": 55,
+          "has_savings_bank_or_post_office_account": true,
+          "aadhaar_linked_bank_account": true,
+          "consent_for_auto_debit": true
+        },
+        "language": "en"
+      },
+      "expected_outcome": "NOT_ELIGIBLE",
+      "expected_is_definitive": true,
+      "rationale": "Age 55 is outside verified PMJJBY joining range of 18–50 years.",
+      "limitations_note": "Synthetic test profile."
+    },
+    {
+      "id": "CP-13",
+      "title": "Taxpayer excluded from Atal Pension Yojana",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "atal-pension-yojana",
+      "applicant_payload": {
+        "fields": {
+          "is_indian_citizen": true,
+          "age": 31,
+          "has_savings_bank_or_post_office_account": true,
+          "is_income_tax_payer": true
+        },
+        "language": "en"
+      },
+      "expected_outcome": "NOT_ELIGIBLE",
+      "expected_is_definitive": true,
+      "rationale": "Fails verified Oct 2022 PFRDA exclusion for income-tax payers.",
+      "limitations_note": "Synthetic test profile."
+    },
+    {
+      "id": "CP-14",
+      "title": "Girl child aged 12 above SSY opening limit (< 10 years)",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "sukanya-samriddhi-yojana",
+      "applicant_payload": {
+        "fields": {
+          "is_indian_resident": true,
+          "beneficiary_is_girl_child": true,
+          "girl_child_age_years": 12,
+          "existing_ssy_accounts_in_family": 0
+        },
+        "language": "en"
+      },
+      "expected_outcome": "NOT_ELIGIBLE",
+      "expected_is_definitive": true,
+      "rationale": "Age 12 fails strict < 10 years rule for new Sukanya Samriddhi accounts.",
+      "limitations_note": "Synthetic test profile."
+    },
+    {
+      "id": "CP-15",
+      "title": "Non-AP domicile student excluded from AP Post-Matric Scholarship",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "ap-post-matric-scholarship-rtf-mtf",
+      "applicant_payload": {
+        "fields": {
+          "domicile_state": "TS"
+        },
+        "language": "en"
+      },
+      "expected_outcome": "NOT_ELIGIBLE",
+      "expected_is_definitive": true,
+      "rationale": "Fails verified Andhra Pradesh domicile rule even though 8 additional rules are NEEDS_REVIEW.",
+      "limitations_note": "Synthetic test profile."
+    },
+    {
+      "id": "CP-16",
+      "title": "Bank loan defaulter excluded from PM MUDRA Yojana",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "pm-mudra-yojana",
+      "applicant_payload": {
+        "fields": {
+          "is_indian_citizen": true,
+          "is_non_farm_micro_or_small_enterprise": true,
+          "credit_requirement_inr": 250000,
+          "is_bank_loan_defaulter": true
+        },
+        "language": "en"
+      },
+      "expected_outcome": "NOT_ELIGIBLE",
+      "expected_is_definitive": true,
+      "rationale": "Fails verified bank defaulter exclusion rule.",
+      "limitations_note": "Synthetic test profile."
+    },
+    {
+      "id": "CP-17",
+      "title": "AP resident student for AP Post-Matric Scholarship (NEEDS_REVIEW rules)",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "ap-post-matric-scholarship-rtf-mtf",
+      "applicant_payload": {
+        "fields": {
+          "domicile_state": "AP"
+        },
+        "language": "en"
+      },
+      "expected_outcome": "POTENTIALLY_ELIGIBLE",
+      "expected_is_definitive": false,
+      "rationale": "Passes verified AP domicile rule, while 8 remaining income/attendance/G.O. rules remain NEEDS_REVIEW.",
+      "limitations_note": "Cannot reach definitive ELIGIBLE until state G.O.s are uploaded and verified."
+    },
+    {
+      "id": "CP-18",
+      "title": "Adult woman without LPG applying for PM Ujjwala Yojana",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "pm-ujjwala-yojana",
+      "applicant_payload": {
+        "fields": {
+          "is_adult_woman": true,
+          "age": 32,
+          "household_has_existing_lpg_connection": false
+        },
+        "language": "en"
+      },
+      "expected_outcome": "POTENTIALLY_ELIGIBLE",
+      "expected_is_definitive": false,
+      "rationale": "Meets 3 verified PMUY criteria; BPL/SECC sub-category validation remains NEEDS_REVIEW.",
+      "limitations_note": "Requires OMC SECC/BPL sub-category verification."
+    },
+    {
+      "id": "CP-19",
+      "title": "AP household with active LPG applying for AP Deepam 2.0",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "ap-deepam-2-free-lpg",
+      "applicant_payload": {
+        "fields": {
+          "domicile_state": "AP",
+          "has_active_domestic_lpg_connection": true
+        },
+        "language": "en"
+      },
+      "expected_outcome": "POTENTIALLY_ELIGIBLE",
+      "expected_is_definitive": false,
+      "rationale": "Meets AP domicile and active LPG connection rules; AP Rice Card/e-KYC G.O. rule is NEEDS_REVIEW.",
+      "limitations_note": "Subject to AP Civil Supplies G.O. verification."
+    },
+    {
+      "id": "CP-20",
+      "title": "AP resident checking AP NTR Bharosa Social Security Pension",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "ap-ntr-bharosa-pension",
+      "applicant_payload": {
+        "fields": {
+          "domicile_state": "AP"
+        },
+        "language": "en"
+      },
+      "expected_outcome": "POTENTIALLY_ELIGIBLE",
+      "expected_is_definitive": false,
+      "rationale": "Passes AP domicile rule; SERP household BPL/asset thresholds remain NEEDS_REVIEW.",
+      "limitations_note": "Requires SERP G.O. confirmation for category/income rules."
+    },
+    {
+      "id": "CP-21",
+      "title": "PM-KISAN partial input missing bank seeding and pension",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "pm-kisan",
+      "applicant_payload": {
+        "fields": {
+          "landholding_farmer_family": true,
+          "aadhaar_ekyc_completed": true,
+          "is_institutional_landholder": false,
+          "holds_constitutional_or_elected_post": false,
+          "is_government_or_psu_employee": false,
+          "paid_income_tax_last_ay": false,
+          "is_registered_practicing_professional": false,
+          "is_nri": false
+        },
+        "language": "en"
+      },
+      "expected_outcome": "INSUFFICIENT_INFORMATION",
+      "expected_is_definitive": false,
+      "rationale": "Engine never guesses missing mandatory fields (aadhaar_seeded_bank_account, monthly_pension_inr).",
+      "limitations_note": "Synthetic test profile."
+    },
+    {
+      "id": "CP-22",
+      "title": "PMJJBY application missing auto-debit consent",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "pmjjby",
+      "applicant_payload": {
+        "fields": {
+          "age": 30,
+          "has_savings_bank_or_post_office_account": true,
+          "aadhaar_linked_bank_account": true
+        },
+        "language": "en"
+      },
+      "expected_outcome": "INSUFFICIENT_INFORMATION",
+      "expected_is_definitive": false,
+      "rationale": "Missing mandatory consent_for_auto_debit triggers INSUFFICIENT_INFORMATION.",
+      "limitations_note": "Synthetic test profile."
+    },
+    {
+      "id": "CP-23",
+      "title": "Senior Citizen Savings Scheme check missing age",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "senior-citizen-savings-scheme",
+      "applicant_payload": {
+        "fields": {
+          "is_indian_resident": true,
+          "is_nri_or_huf": false
+        },
+        "language": "en"
+      },
+      "expected_outcome": "INSUFFICIENT_INFORMATION",
+      "expected_is_definitive": false,
+      "rationale": "Missing mandatory age prevents definitive SCSS eligibility decision.",
+      "limitations_note": "Synthetic test profile."
+    },
+    {
+      "id": "CP-24",
+      "title": "PM-KISAN pensioner declaring MTS exemption without documentary proof",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "pm-kisan",
+      "applicant_payload": {
+        "fields": {
+          "landholding_farmer_family": true,
+          "aadhaar_ekyc_completed": true,
+          "aadhaar_seeded_bank_account": true,
+          "is_institutional_landholder": false,
+          "holds_constitutional_or_elected_post": false,
+          "is_government_or_psu_employee": false,
+          "monthly_pension_inr": 12000,
+          "paid_income_tax_last_ay": false,
+          "is_registered_practicing_professional": false,
+          "is_nri": false
+        },
+        "exemptions": ["MTS"],
+        "verified_exemptions": [],
+        "language": "en"
+      },
+      "expected_outcome": "MANUAL_REVIEW",
+      "expected_is_definitive": false,
+      "rationale": "Self-declared exemption routes pension > ₹10,000 exclusion to MANUAL_REVIEW instead of granting ELIGIBLE.",
+      "limitations_note": "Synthetic test profile."
+    },
+    {
+      "id": "CP-25",
+      "title": "Conflicting pension values between self-declared and document fields",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "pm-kisan",
+      "applicant_payload": {
+        "fields": {
+          "landholding_farmer_family": true,
+          "aadhaar_ekyc_completed": true,
+          "aadhaar_seeded_bank_account": true,
+          "is_institutional_landholder": false,
+          "holds_constitutional_or_elected_post": false,
+          "is_government_or_psu_employee": false,
+          "is_pensioner": false,
+          "monthly_pension_inr": 15000,
+          "paid_income_tax_last_ay": false,
+          "is_registered_practicing_professional": false,
+          "is_nri": false
+        },
+        "document_fields": {
+          "monthly_pension_inr": 18000
+        },
+        "language": "en"
+      },
+      "expected_outcome": "MANUAL_REVIEW",
+      "expected_is_definitive": false,
+      "rationale": "Detected contradiction routes PM-KISAN evaluation to MANUAL_REVIEW with sensitive pension figures redacted.",
+      "limitations_note": "Synthetic test profile."
+    },
+    {
+      "id": "CP-26",
+      "title": "PMJDY invalid string age rejected to MANUAL_REVIEW",
+      "provenance": "SYNTHETIC_CITIZEN_PROFILE",
+      "scheme_slug": "pmjdy",
+      "applicant_payload": {
+        "fields": {
+          "is_indian_resident": true,
+          "age": "thirty",
+          "has_valid_kyc_document": true
+        },
+        "language": "en"
+      },
+      "expected_outcome": "MANUAL_REVIEW",
+      "expected_is_definitive": false,
+      "rationale": "Non-numeric age triggers INVALID_DATA rule status and MANUAL_REVIEW rather than guessing.",
+      "limitations_note": "Synthetic test profile."
+    }
+  ]
+}

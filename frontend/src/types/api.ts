@@ -156,6 +156,10 @@ export type EligibilityAssessment = {
   government_level: GovernmentLevel;
   state_code: string | null;
   scheme_verification_status: VerificationStatus;
+  last_verified_at?: string | null;
+  official_url?: string | null;
+  benefit_summary?: LocalizedText | null;
+  required_documents?: RequiredDocument[];
   outcome: EligibilityOutcome;
   is_definitive: boolean;
   summary: string;
@@ -194,3 +198,66 @@ export type ApiResult<T> =
       message: string;
       details?: ApiErrorDetail[] | null;
     };
+
+export type AssistantMode =
+  | "AI_GENERATED"
+  | "GROUNDED_FALLBACK"
+  | "ELIGIBILITY_REDIRECT";
+
+export type ExplanationFocus = "overview" | "benefits" | "documents" | "rules";
+
+export type AssistantStatus = {
+  available: boolean;
+  configured_provider: "fallback" | "ollama" | "openai_compatible" | "gemini";
+  llm_enabled: boolean;
+  fallback_only: boolean;
+  supported_languages: Language[];
+};
+
+export type SchemeExplainRequest = {
+  language: Language;
+  focus: ExplanationFocus;
+};
+
+export type SchemeExplanation = {
+  scheme_slug: string;
+  scheme_name: string;
+  verification_status: VerificationStatus;
+  language: Language;
+  mode: AssistantMode;
+  simple_summary: string;
+  key_benefits: string[];
+  verified_requirements: string[];
+  unverified_items: string[];
+  required_documents: RequiredDocument[];
+  sources: SourceReference[];
+  eligibility_checker_path: string;
+  disclaimer: string;
+  fallback_notice: string | null;
+};
+
+export type AssistantAskRequest = {
+  question: string;
+  scheme_slug?: string | null;
+  language: Language;
+};
+
+export type MatchedSchemeSummary = {
+  slug: string;
+  name: LocalizedText;
+  verification_status: VerificationStatus;
+};
+
+export type AssistantAnswer = {
+  answer: string;
+  mode: AssistantMode;
+  language: Language;
+  matched_schemes: MatchedSchemeSummary[];
+  redirect_to_eligibility_checker: boolean;
+  eligibility_checker_paths: string[];
+  verified_facts_used: string[];
+  unverified_warnings: string[];
+  sources: SourceReference[];
+  disclaimer: string;
+  fallback_notice: string | null;
+};

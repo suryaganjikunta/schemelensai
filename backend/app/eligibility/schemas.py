@@ -95,6 +95,8 @@ class EligibilityEvaluationResult(BaseModel):
     government_level: GovernmentLevel
     state_code: str | None = None
     scheme_verification_status: VerificationStatus
+    last_verified_at: datetime | None = None
+    official_url: str | None = None
     outcome: EligibilityOutcome
     is_definitive: bool
     summary: str

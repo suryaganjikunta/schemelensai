@@ -37,8 +37,12 @@ def db_session():
 
 def test_seed_payloads_validate_strictly():
     categories, schemes = load_seed_payloads()
-    assert len(categories) == 2
-    assert {s.slug for s in schemes} == {"pm-kisan", "ap-post-matric-scholarship-rtf-mtf"}
+    assert len(categories) == 8
+    assert len(schemes) == 21
+    slugs = {s.slug for s in schemes}
+    assert {"pm-kisan", "ap-post-matric-scholarship-rtf-mtf"}.issubset(slugs)
+    assert sum(s.government_level == GovernmentLevel.CENTRAL for s in schemes) == 13
+    assert sum(s.government_level == GovernmentLevel.STATE and s.state_code == "AP" for s in schemes) == 8
 
     by_slug = {s.slug: s for s in schemes}
     pm_kisan = by_slug["pm-kisan"]
@@ -52,6 +56,8 @@ def test_seed_payloads_validate_strictly():
     assert ap_pms.state_code == "AP"
     assert ap_pms.verification_status == VerificationStatus.PARTIALLY_VERIFIED
     assert any(r.review_status == ReviewStatus.NEEDS_REVIEW for r in ap_pms.eligibility_rules)
+
+    assert all(s.url.startswith("https://") for scheme in schemes for s in scheme.sources)
 
 
 def test_seed_is_idempotent_across_repeated_runs(db_session: Session):

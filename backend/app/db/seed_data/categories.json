@@ -20,5 +20,71 @@
       "en": "Tuition reimbursement, maintenance allowances, and educational scholarships for students.",
       "te": null
     }
+  },
+  {
+    "slug": "financial-inclusion",
+    "name": {
+      "en": "Financial Inclusion & Banking",
+      "te": "ఆర్థిక సమగ్రత మరియు బ్యాంకింగ్"
+    },
+    "description": {
+      "en": "Zero-balance basic savings bank accounts, DBT access, and financial literacy initiatives.",
+      "te": "జీరో-బ్యాలెన్స్ ప్రాథమిక పొదుపు బ్యాంకు ఖాతాలు, డీబీటీ సదుపాయం మరియు ఆర్థిక అక్షరాస్యత పథకాలు."
+    }
+  },
+  {
+    "slug": "social-security-pensions",
+    "name": {
+      "en": "Social Security & Pensions",
+      "te": "సామాజిక భద్రత మరియు పెన్షన్లు"
+    },
+    "description": {
+      "en": "Life insurance, accidental cover, and old-age/social security pension schemes.",
+      "te": "జీవిత బీమా, ప్రమాద బీమా మరియు వృద్ధాప్య/సామాజిక భద్రత పెన్షన్ పథకాలు."
+    }
+  },
+  {
+    "slug": "health-nutrition",
+    "name": {
+      "en": "Health & Nutrition",
+      "te": "ఆరోగ్యం మరియు పోషకాహారం"
+    },
+    "description": {
+      "en": "Cashless medical care coverage, food security, and public health assistance programs.",
+      "te": "నగదు రహిత వైద్య సేవలు, ఆహార భద్రత మరియు ప్రజా ఆరోగ్య సహాయక పథకాలు."
+    }
+  },
+  {
+    "slug": "women-child-welfare",
+    "name": {
+      "en": "Women & Child Welfare",
+      "te": "మహిళా మరియు శిశు సంక్షేమం"
+    },
+    "description": {
+      "en": "Savings, mobility, and empowerment schemes supporting women and the girl child.",
+      "te": "మహిళలు మరియు ఆడపిల్లల సంక్షేమం, పొదుపు మరియు సాధికారత పథకాలు."
+    }
+  },
+  {
+    "slug": "employment-livelihood",
+    "name": {
+      "en": "Employment, Skills & Livelihood",
+      "te": "ఉపాధి, నైపుణ్యాలు మరియు జీవనోపాధి"
+    },
+    "description": {
+      "en": "Rural wage employment, micro-enterprise credit, artisan support, and vendor working capital.",
+      "te": "గ్రామీణ ఉపాధి హామీ, సూక్ష్మ పరిశ్రమల రుణాలు, హస్తకళాకారులు మరియు వీధి వ్యాపారుల సహాయ పథకాలు."
+    }
+  },
+  {
+    "slug": "housing-energy-sanitation",
+    "name": {
+      "en": "Energy, Sanitation & Civic Infrastructure",
+      "te": "ఇంధనం, పారిశుధ్యం మరియు మౌలిక సదుపాయాలు"
+    },
+    "description": {
+      "en": "Clean cooking fuel, rooftop solar subsidies, and household civic utility support.",
+      "te": "స్వచ్ఛమైన వంట గ్యాస్, రూఫ్‌టాప్ సౌర విద్యుత్ సబ్సిడీ మరియు గృహ అవసరాల సహాయ పథకాలు."
+    }
   }
 ]

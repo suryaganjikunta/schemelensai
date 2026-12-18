@@ -1,0 +1,670 @@
+[
+  {
+    "slug": "ap-ntr-bharosa-pension",
+    "category_slug": "social-security-pensions",
+    "government_level": "STATE",
+    "state_code": "AP",
+    "department": {
+      "en": "Society for Elimination of Rural Poverty (SERP) / Panchayat Raj & Rural Development, Government of Andhra Pradesh",
+      "te": "గ్రామీణ పేదరిక నిర్మూలన సంస్థ (SERP), ఆంధ్రప్రదేశ్ ప్రభుత్వం"
+    },
+    "name": {
+      "en": "AP NTR Bharosa Social Security Pension Scheme",
+      "te": "ఏపీ ఎన్టీఆర్ భరోసా సామాజిక భద్రత పెన్షన్ పథకం"
+    },
+    "short_description": {
+      "en": "Monthly social security pension assistance by the Government of Andhra Pradesh for senior citizens, widows, persons with disabilities, and vulnerable categories.",
+      "te": "ఆంధ్రప్రదేశ్ ప్రభుత్వం వృద్ధులు, వితంతువులు, దివ్యాంగులు మరియు బలహీన వర్గాలకు అందించే నెలవారీ సామాజిక భద్రత పెన్షన్ పథకం."
+    },
+    "benefit_summary": {
+      "en": "Monthly pension disbursements subject to category rates notified by AP Government Orders (for example, notified enhanced rates for old-age/widow and PwD categories must be confirmed against latest G.O. circulars).",
+      "te": "ఆంధ్రప్రదేశ్ ప్రభుత్వ ఉత్తర్వుల ప్రకారం వర్గాల వారీగా నెలవారీ పెన్షన్ పంపిణీ (తాజా ప్రభుత్వ జీవోల ద్వారా నిర్ధారించబడుతుంది)."
+    },
+    "official_url": "https://sspensions.ap.gov.in/",
+    "verification_status": "PARTIALLY_VERIFIED",
+    "last_verified_at": "2026-12-18T00:00:00Z",
+    "is_active": true,
+    "sources": [
+      {
+        "source_key": "ap-sspensions-portal",
+        "title": "AP Social Security Pensions (NTR Bharosa) Official Portal",
+        "url": "https://sspensions.ap.gov.in/",
+        "authority": "SERP, Government of Andhra Pradesh",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "AP domicile verified; granular household income, dry/wet landholding, four-wheeler, and electricity-unit thresholds require current SERP G.O. text verification."
+      },
+      {
+        "source_key": "ap-gov-portal",
+        "title": "Government of Andhra Pradesh Official Portal",
+        "url": "https://ap.gov.in/",
+        "authority": "Government of Andhra Pradesh",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "State portal reference."
+      }
+    ],
+    "eligibility_rules": [
+      {
+        "rule_key": "ap-ntr-pension-domicile",
+        "source_key": "ap-sspensions-portal",
+        "field_name": "domicile_state",
+        "operator": "EQ",
+        "rule_value": { "state_code": "AP" },
+        "description": {
+          "en": "Applicant must be a resident/domicile of Andhra Pradesh.",
+          "te": "దరఖాస్తుదారు ఆంధ్రప్రదేశ్ నివాసి అయి ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Administered by SERP solely for permanent residents/households of Andhra Pradesh."
+      },
+      {
+        "rule_key": "ap-ntr-pension-household-criteria",
+        "source_key": "ap-sspensions-portal",
+        "field_name": "meets_ap_serp_bpl_and_asset_limits",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Household income, landholding, government-employee, income-tax, and category-specific age/disability thresholds under AP SERP G.O.s require official verification.",
+          "te": "కుటుంబ ఆదాయం, భూమి, వయస్సు/దివ్యాంగ ధృవీకరణ మరియు మినహాయింపు నియమాలు తాజా ఏపీ జీవోల ప్రకారం తనిఖీ చేయబడతాయి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "NEEDS_REVIEW",
+        "source_excerpt": "Specific monthly income ceilings, land acreage thresholds, and category age limits are governed by active SERP Government Orders."
+      }
+    ],
+    "required_documents": [
+      {
+        "document_key": "ap-ntr-pension-aadhaar",
+        "source_key": "ap-sspensions-portal",
+        "name": {
+          "en": "Aadhaar Card & AP Household / Rice Card Details",
+          "te": "ఆధార్ కార్డు మరియు ఆంధ్రప్రదేశ్ రైస్ కార్డు వివరాలు"
+        },
+        "description": { "en": "Submitted through Grama / Ward Sachivalayam.", "te": null },
+        "is_mandatory": true,
+        "review_status": "NEEDS_REVIEW"
+      },
+      {
+        "document_key": "ap-ntr-pension-category-cert",
+        "source_key": "ap-sspensions-portal",
+        "name": {
+          "en": "Category Proof (SADAREM Certificate for PwD / Death Certificate for Widow / Age Proof)",
+          "te": "వర్గ ధృవీకరణ పత్రం (సదరం సర్టిఫికెట్ / వితంతు / వయస్సు ఆధారం)"
+        },
+        "description": { "en": "Depends on pension category under AP G.O.", "te": null },
+        "is_mandatory": false,
+        "review_status": "NEEDS_REVIEW"
+      }
+    ]
+  },
+  {
+    "slug": "ap-deepam-2-free-lpg",
+    "category_slug": "housing-energy-sanitation",
+    "government_level": "STATE",
+    "state_code": "AP",
+    "department": {
+      "en": "Consumer Affairs, Food & Civil Supplies Department, Government of Andhra Pradesh",
+      "te": "పౌరసరఫరాల శాఖ, ఆంధ్రప్రదేశ్ ప్రభుత్వం"
+    },
+    "name": {
+      "en": "AP Deepam 2.0 Free Gas Cylinder Scheme",
+      "te": "ఏపీ దీపం 2.0 ఉచిత గ్యాస్ సిలిండర్ పథకం"
+    },
+    "short_description": {
+      "en": "Andhra Pradesh state subsidy program supporting eligible domestic LPG households with subsidized refills subject to active AP Government Orders.",
+      "te": "ఆంధ్రప్రదేశ్ ప్రభుత్వ ఉత్తర్వులకు లోబడి అర్హులైన గృహ వినియోగదారులకు ఉచిత వంట గ్యాస్ సిలిండర్ రీఫిల్ సహాయం అందించే రాష్ట్ర పథకం."
+    },
+    "benefit_summary": {
+      "en": "State subsidy reimbursement toward domestic LPG cylinder refills for qualifying AP households (exact annual cylinder quota and DBT rules depend on current Civil Supplies G.O.).",
+      "te": "అర్హులైన ఏపీ కుటుంబాలకు వంట గ్యాస్ సిలిండర్ రీఫిల్ రాయితీ (నిర్దిష్ట వార్షిక సిలిండర్ల సంఖ్య మరియు నిబంధనలు పౌరసరఫరాల శాఖ జీవోపై ఆధారపడి ఉంటాయి)."
+    },
+    "official_url": "https://gramawardsachivalayam.ap.gov.in/",
+    "verification_status": "PARTIALLY_VERIFIED",
+    "last_verified_at": "2026-12-18T00:00:00Z",
+    "is_active": true,
+    "sources": [
+      {
+        "source_key": "ap-sachivalayam-portal",
+        "title": "AP Grama / Ward Sachivalayam Official Portal",
+        "url": "https://gramawardsachivalayam.ap.gov.in/",
+        "authority": "Department of Gram Volunteers / Ward Volunteers & Village / Ward Secretariats, GoAP",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "AP domicile and active domestic LPG connection rules verified; detailed Rice Card / e-KYC cutoffs require direct Civil Supplies G.O. upload."
+      },
+      {
+        "source_key": "ap-gov-deepam",
+        "title": "Government of Andhra Pradesh Official Portal",
+        "url": "https://ap.gov.in/",
+        "authority": "Government of Andhra Pradesh",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Official state government portal."
+      }
+    ],
+    "eligibility_rules": [
+      {
+        "rule_key": "ap-deepam-domicile",
+        "source_key": "ap-sachivalayam-portal",
+        "field_name": "domicile_state",
+        "operator": "EQ",
+        "rule_value": { "state_code": "AP" },
+        "description": {
+          "en": "Applicant household must be a resident of Andhra Pradesh.",
+          "te": "దరఖాస్తుదారు కుటుంబం ఆంధ్రప్రదేశ్ నివాసి అయి ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "State scheme restricted to eligible resident households of Andhra Pradesh."
+      },
+      {
+        "rule_key": "ap-deepam-active-lpg",
+        "source_key": "ap-sachivalayam-portal",
+        "field_name": "has_active_domestic_lpg_connection",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Household must hold an active domestic LPG connection.",
+          "te": "కుటుంబానికి చురుకైన గృహ ఎల్పీజీ గ్యాస్ కనెక్షన్ ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Refill subsidy requires an active domestic LPG connection with OMC."
+      },
+      {
+        "rule_key": "ap-deepam-rice-card-go",
+        "source_key": "ap-gov-deepam",
+        "field_name": "holds_eligible_ap_rice_card_and_ekyc",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "AP Rice Card validity, Aadhaar e-KYC linkage with OMC, and household exclusion criteria require confirmation against the active Civil Supplies Government Order.",
+          "te": "ఏపీ రైస్ కార్డు చెల్లుబాటు, ఎల్పీజీ ఆధార్ ఈ-కేవైసీ మరియు మినహాయింపు నియమాలు పౌరసరఫరాల జీవో ప్రకారం నిర్ధారించబడాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "NEEDS_REVIEW",
+        "source_excerpt": "Full Rice Card and LPG e-KYC eligibility criteria await direct Civil Supplies G.O. attachment."
+      }
+    ],
+    "required_documents": [
+      {
+        "document_key": "ap-deepam-lpg-book",
+        "source_key": "ap-sachivalayam-portal",
+        "name": {
+          "en": "Active Domestic LPG Consumer Number / Gas Passbook",
+          "te": "యాక్టివ్ గృహ ఎల్పీజీ వినియోగదారు సంఖ్య / గ్యాస్ పాస్‌బుక్"
+        },
+        "description": { "en": "Used to verify OMC consumer mapping.", "te": null },
+        "is_mandatory": true,
+        "review_status": "VERIFIED"
+      },
+      {
+        "document_key": "ap-deepam-rice-aadhaar",
+        "source_key": "ap-gov-deepam",
+        "name": {
+          "en": "AP Rice Card & Aadhaar-Linked Bank Account",
+          "te": "ఆంధ్రప్రదేశ్ రైస్ కార్డు మరియు ఆధార్ అనుసంధాన బ్యాంక్ ఖాతా"
+        },
+        "description": { "en": "Pending G.O.-level document verification list.", "te": null },
+        "is_mandatory": true,
+        "review_status": "NEEDS_REVIEW"
+      }
+    ]
+  },
+  {
+    "slug": "ap-talliki-vandanam",
+    "category_slug": "education-scholarships",
+    "government_level": "STATE",
+    "state_code": "AP",
+    "department": {
+      "en": "School Education Department, Government of Andhra Pradesh",
+      "te": "పాఠశాల విద్యాశాఖ, ఆంధ్రప్రదేశ్ ప్రభుత్వం"
+    },
+    "name": {
+      "en": "AP Talliki Vandanam School Education Financial Assistance",
+      "te": "ఏపీ తల్లికి వందనం పాఠశాల విద్యా ఆర్థిక సహాయ పథకం"
+    },
+    "short_description": {
+      "en": "Andhra Pradesh financial assistance initiative supporting mothers/guardians of school-going students enrolled in Classes 1 to 12 subject to official state G.O. norms.",
+      "te": "ఆంధ్రప్రదేశ్‌లో 1 నుండి 12వ తరగతి వరకు చదువుతున్న విద్యార్థుల తల్లులు/సంరక్షకులకు ఆర్థిక సహాయం అందించే రాష్ట్ర పథకం."
+    },
+    "benefit_summary": {
+      "en": "Annual financial assistance per eligible school-going child subject to official School Education Department Government Orders (exact attendance, income, and asset thresholds marked NEEDS_REVIEW).",
+      "te": "అధికారిక రాష్ట్ర ప్రభుత్వ జీవో నిబంధనలకు లోబడి అర్హులైన విద్యార్థులకు వార్షిక ఆర్థిక సహాయం (పూర్తి నియమాలు NEEDS_REVIEW స్థితిలో ఉన్నాయి)."
+    },
+    "official_url": "https://gramawardsachivalayam.ap.gov.in/",
+    "verification_status": "PARTIALLY_VERIFIED",
+    "last_verified_at": "2026-12-18T00:00:00Z",
+    "is_active": true,
+    "sources": [
+      {
+        "source_key": "ap-sachivalayam-education",
+        "title": "AP Grama / Ward Sachivalayam Official Portal",
+        "url": "https://gramawardsachivalayam.ap.gov.in/",
+        "authority": "Government of Andhra Pradesh",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "AP domicile verified; annual household income, attendance percentage, and household-cap rules require official School Education G.O. verification."
+      },
+      {
+        "source_key": "ap-gov-education",
+        "title": "Government of Andhra Pradesh Official Portal",
+        "url": "https://ap.gov.in/",
+        "authority": "Government of Andhra Pradesh",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Official state portal."
+      }
+    ],
+    "eligibility_rules": [
+      {
+        "rule_key": "ap-talliki-domicile",
+        "source_key": "ap-sachivalayam-education",
+        "field_name": "domicile_state",
+        "operator": "EQ",
+        "rule_value": { "state_code": "AP" },
+        "description": {
+          "en": "Student and mother/guardian family must be residents of Andhra Pradesh.",
+          "te": "విద్యార్థి మరియు తల్లి/సంరక్షకుల కుటుంబం ఆంధ్రప్రదేశ్ నివాసి అయి ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Administered by Government of Andhra Pradesh for resident families."
+      },
+      {
+        "rule_key": "ap-talliki-school-go-criteria",
+        "source_key": "ap-gov-education",
+        "field_name": "meets_ap_school_education_go_norms",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Minimum school attendance percentage, household income limit, land/asset exclusions, and UDISE enrollment rules must be verified from the official AP School Education G.O.",
+          "te": "కనీస హాజరు శాతం, కుటుంబ ఆదాయ పరిమితి మరియు ఆస్తి మినహాయింపు నియమాలు ఏపీ పాఠశాల విద్యాశాఖ జీవో ద్వారా నిర్ధారించబడాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "NEEDS_REVIEW",
+        "source_excerpt": "Detailed income, attendance, and asset exclusion norms require the published School Education G.O."
+      }
+    ],
+    "required_documents": [
+      {
+        "document_key": "ap-talliki-aadhaar-bank",
+        "source_key": "ap-sachivalayam-education",
+        "name": {
+          "en": "Mother/Guardian Aadhaar & Active Bank Account + Child UDISE / School Enrollment ID",
+          "te": "తల్లి/సంరక్షకుల ఆధార్, బ్యాంక్ ఖాతా మరియు విద్యార్థి పాఠశాల UDISE నమోదు వివరాలు"
+        },
+        "description": { "en": "Subject to annual AP School Education verification circular.", "te": null },
+        "is_mandatory": true,
+        "review_status": "NEEDS_REVIEW"
+      }
+    ]
+  },
+  {
+    "slug": "ap-stree-shakti-free-bus",
+    "category_slug": "women-child-welfare",
+    "government_level": "STATE",
+    "state_code": "AP",
+    "department": {
+      "en": "Transport, Roads & Buildings Department / APSRTC, Government of Andhra Pradesh",
+      "te": "రవాణా శాఖ / ఏపీఎస్ఆర్టీసీ, ఆంధ్రప్రదేశ్ ప్రభుత్వం"
+    },
+    "name": {
+      "en": "AP Stree Shakti Women Free Bus Travel Scheme",
+      "te": "ఏపీ స్త్రీ శక్తి మహిళా ఉచిత బస్సు ప్రయాణ పథకం"
+    },
+    "short_description": {
+      "en": "Zero-fare bus travel initiative for resident women and eligible passengers on notified APSRTC bus categories within Andhra Pradesh.",
+      "te": "ఆంధ్రప్రదేశ్ నివాస మహిళలకు నోటిఫై చేయబడిన ఏపీఎస్ఆర్టీసీ బస్సు సర్వీసులలో ఉచిత ప్రయాణ సదుపాయం కల్పించే పథకం."
+    },
+    "benefit_summary": {
+      "en": "Zero-ticket fare travel on eligible APSRTC bus services within Andhra Pradesh (exact eligible bus classes, ID cards, and corridor rules depend on Transport Department G.O.).",
+      "te": "ఆంధ్రప్రదేశ్ పరిధిలో అర్హత గల ఏపీఎస్ఆర్టీసీ బస్సుల్లో జీరో-టికెట్ ఉచిత ప్రయాణం (సర్వీసు రకాలు మరియు నిబంధనలు రవాణా శాఖ జీవోపై ఆధారపడి ఉంటాయి)."
+    },
+    "official_url": "https://apsrtc.ap.gov.in/",
+    "verification_status": "PARTIALLY_VERIFIED",
+    "last_verified_at": "2026-12-18T00:00:00Z",
+    "is_active": true,
+    "sources": [
+      {
+        "source_key": "apsrtc-portal",
+        "title": "APSRTC Official Portal",
+        "url": "https://apsrtc.ap.gov.in/",
+        "authority": "Andhra Pradesh State Road Transport Corporation (APSRTC)",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "AP domicile verified; permitted bus categories (Pallevelugu, Ultra Pallevelugu, Express, City Ordinary, Metro Express) and exact ID proofs require direct Transport G.O. check."
+      },
+      {
+        "source_key": "ap-gov-transport",
+        "title": "Government of Andhra Pradesh Official Portal",
+        "url": "https://ap.gov.in/",
+        "authority": "Government of Andhra Pradesh",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Official state portal."
+      }
+    ],
+    "eligibility_rules": [
+      {
+        "rule_key": "ap-stree-shakti-domicile",
+        "source_key": "apsrtc-portal",
+        "field_name": "domicile_state",
+        "operator": "EQ",
+        "rule_value": { "state_code": "AP" },
+        "description": {
+          "en": "Passenger must be a resident/domicile of Andhra Pradesh.",
+          "te": "ప్రయాణికులు ఆంధ్రప్రదేశ్ నివాసి అయి ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Available to women/eligible residents domiciled in Andhra Pradesh."
+      },
+      {
+        "rule_key": "ap-stree-shakti-category-and-bus-go",
+        "source_key": "ap-gov-transport",
+        "field_name": "is_eligible_woman_or_notified_passenger",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Passenger gender/category eligibility, accepted residence ID proofs, and eligible APSRTC bus service classes must be confirmed against the notified AP Transport G.O.",
+          "te": "ప్రయాణికుల వర్గం, గుర్తింపు పత్రాలు మరియు వర్తించే ఏపీఎస్ఆర్టీసీ బస్సు రకాలను రవాణా శాఖ జీవో ద్వారా నిర్ధారించాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "NEEDS_REVIEW",
+        "source_excerpt": "Specific covered bus categories, route limits, and identity proof specifications are defined in the AP Transport G.O."
+      }
+    ],
+    "required_documents": [
+      {
+        "document_key": "ap-stree-shakti-residence-id",
+        "source_key": "apsrtc-portal",
+        "name": {
+          "en": "Valid Government Identity Card showing AP Address (Aadhaar / Voter ID / Driving Licence)",
+          "te": "ఆంధ్రప్రదేశ్ చిరునామా గల ప్రభుత్వ గుర్తింపు పత్రం (ఆధార్ / ఓటర్ ఐడీ)"
+        },
+        "description": { "en": "Accepted IDs must be verified per APSRTC circular.", "te": null },
+        "is_mandatory": true,
+        "review_status": "NEEDS_REVIEW"
+      }
+    ]
+  },
+  {
+    "slug": "ap-annadata-sukhibhava",
+    "category_slug": "agriculture",
+    "government_level": "STATE",
+    "state_code": "AP",
+    "department": {
+      "en": "Department of Agriculture & Cooperation, Government of Andhra Pradesh",
+      "te": "వ్యవసాయ మరియు సహకార శాఖ, ఆంధ్రప్రదేశ్ ప్రభుత్వం"
+    },
+    "name": {
+      "en": "AP Annadata Sukhibhava Farmer Input Support Scheme",
+      "te": "ఏపీ అన్నదాత సుఖీభవ రైతు పెట్టుబడి సహాయ పథకం"
+    },
+    "short_description": {
+      "en": "Andhra Pradesh state agricultural investment assistance program supporting landholding farmers in coordination with AP Revenue Webland and e-Crop records.",
+      "te": "ఆంధ్రప్రదేశ్ వెబ్‌ల్యాండ్ మరియు ఈ-క్రాప్ రికార్డుల ఆధారంగా రాష్ట్ర రైతులకు పెట్టుబడి సహాయం అందించే రాష్ట్ర పథకం."
+    },
+    "benefit_summary": {
+      "en": "State-level annual financial investment assistance to eligible AP agricultural households (exact state share, installment schedule, and tenant-cultivator coverage require official AP Agriculture G.O. verification).",
+      "te": "అర్హులైన ఆంధ్రప్రదేశ్ రైతు కుటుంబాలకు రాష్ట్ర ప్రభుత్వ పెట్టుబడి సహాయం (నిర్దిష్ట వాయిదాలు మరియు కౌలు రైతుల నియమాలు వ్యవసాయ శాఖ జీవోపై ఆధారపడి ఉంటాయి)."
+    },
+    "official_url": "https://annadatasukhibhava.ap.gov.in/",
+    "verification_status": "PARTIALLY_VERIFIED",
+    "last_verified_at": "2026-12-18T00:00:00Z",
+    "is_active": true,
+    "sources": [
+      {
+        "source_key": "ap-annadata-portal",
+        "title": "AP Annadata Sukhibhava Official Portal",
+        "url": "https://annadatasukhibhava.ap.gov.in/",
+        "authority": "Department of Agriculture, Government of Andhra Pradesh",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "AP domicile and cultivable agricultural holding verified; state top-up exclusions and tenant-farmer rules remain NEEDS_REVIEW pending direct G.O. upload."
+      },
+      {
+        "source_key": "ap-gov-agri",
+        "title": "Government of Andhra Pradesh Official Portal",
+        "url": "https://ap.gov.in/",
+        "authority": "Government of Andhra Pradesh",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "Official state portal."
+      }
+    ],
+    "eligibility_rules": [
+      {
+        "rule_key": "ap-annadata-domicile",
+        "source_key": "ap-annadata-portal",
+        "field_name": "domicile_state",
+        "operator": "EQ",
+        "rule_value": { "state_code": "AP" },
+        "description": {
+          "en": "Farmer household must be domiciled in Andhra Pradesh with AP land/cultivator records.",
+          "te": "రైతు కుటుంబం ఆంధ్రప్రదేశ్ నివాసి అయి ఉండి రాష్ట్ర భూమి/సాగు రికార్డులు కలిగి ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "AP state farmer support scheme linked to Andhra Pradesh Webland and RBK records."
+      },
+      {
+        "rule_key": "ap-annadata-webland-go",
+        "source_key": "ap-annadata-portal",
+        "field_name": "meets_ap_agriculture_webland_and_exclusion_go",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Webland cultivable extent verification, e-KYC status, tenant cultivator rules (CCRC), and statutory income-tax/employee exclusions require AP Agriculture G.O. confirmation.",
+          "te": "వెబ్‌ల్యాండ్ రికార్డులు, సీసీఆర్సీ కౌలు రైతు నియమాలు మరియు ఆదాయపు పన్ను/ప్రభుత్వ ఉద్యోగ మినహాయింపులు ఏపీ వ్యవసాయ జీవో ద్వారా నిర్ధారించబడాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "NEEDS_REVIEW",
+        "source_excerpt": "Detailed tenant eligibility and state-top-up exclusions await AP Agriculture Department G.O. text."
+      }
+    ],
+    "required_documents": [
+      {
+        "document_key": "ap-annadata-pattadar",
+        "source_key": "ap-annadata-portal",
+        "name": {
+          "en": "Pattadar Passbook / AP Webland Record (or CCRC Card for Tenant Farmers) & Aadhaar",
+          "te": "పట్టాదార్ పాస్‌బుక్ / ఏపీ వెబ్‌ల్యాండ్ రికార్డు మరియు ఆధార్"
+        },
+        "description": { "en": "Subject to RBK / Agriculture Department G.O. norms.", "te": null },
+        "is_mandatory": true,
+        "review_status": "NEEDS_REVIEW"
+      }
+    ]
+  },
+  {
+    "slug": "ap-dr-ntr-vaidya-seva",
+    "category_slug": "health-nutrition",
+    "government_level": "STATE",
+    "state_code": "AP",
+    "department": {
+      "en": "Dr. NTR Vaidya Seva Trust, Health, Medical & Family Welfare Department, GoAP",
+      "te": "డా. ఎన్టీఆర్ వైద్య సేవ ట్రస్ట్, ఆంధ్రప్రదేశ్ ప్రభుత్వం"
+    },
+    "name": {
+      "en": "AP Dr. NTR Vaidya Seva Health Coverage Scheme",
+      "te": "ఏపీ డా. ఎన్టీఆర్ వైద్య సేవ ఆరోగ్య రక్షణ పథకం"
+    },
+    "short_description": {
+      "en": "Cashless tertiary and secondary medical care coverage at empanelled network hospitals for eligible families in Andhra Pradesh.",
+      "te": "ఆంధ్రప్రదేశ్‌లోని అర్హత గల కుటుంబాలకు నెట్‌వర్క్ ఆసుపత్రులలో నగదు రహిత వైద్య సేవలు అందించే రాష్ట్ర ఆరోగ్య పథకం."
+    },
+    "benefit_summary": {
+      "en": "Cashless inpatient hospitalization coverage across listed medical and surgical specialties at empanelled hospitals (exact annual family cover limit and income/card eligibility require current Trust G.O. confirmation).",
+      "te": "నమోదిత నెట్‌వర్క్ ఆసుపత్రులలో నగదు రహిత శస్త్రచికిత్స మరియు వైద్య సేవలు (వార్షిక పరిమితి మరియు ఆదాయ నియమాలు ట్రస్ట్ జీవో ద్వారా నిర్ధారించబడతాయి)."
+    },
+    "official_url": "https://drntrvaidyaseva.ap.gov.in/",
+    "verification_status": "PARTIALLY_VERIFIED",
+    "last_verified_at": "2026-12-18T00:00:00Z",
+    "is_active": true,
+    "sources": [
+      {
+        "source_key": "ap-vaidyaseva-portal",
+        "title": "Dr. NTR Vaidya Seva Trust Official Portal",
+        "url": "https://drntrvaidyaseva.ap.gov.in/",
+        "authority": "Dr. NTR Vaidya Seva Trust, Government of Andhra Pradesh",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "AP domicile verified; exact annual family income ceiling, land/tax/vehicle filters, and annual coverage cap require current Trust G.O. verification."
+      }
+    ],
+    "eligibility_rules": [
+      {
+        "rule_key": "ap-vaidyaseva-domicile",
+        "source_key": "ap-vaidyaseva-portal",
+        "field_name": "domicile_state",
+        "operator": "EQ",
+        "rule_value": { "state_code": "AP" },
+        "description": {
+          "en": "Beneficiary family must reside in Andhra Pradesh.",
+          "te": "లబ్ధిదారు కుటుంబం ఆంధ్రప్రదేశ్ నివాసి అయి ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Administered by Dr. NTR Vaidya Seva Trust for eligible families in Andhra Pradesh."
+      },
+      {
+        "rule_key": "ap-vaidyaseva-card-income-go",
+        "source_key": "ap-vaidyaseva-portal",
+        "field_name": "meets_ap_vaidya_seva_income_and_card_criteria",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "AP Rice Card / Vaidya Seva health card eligibility, annual household income cap, and land/tax exclusions require verification against the latest Trust Government Order.",
+          "te": "వైద్య సేవ హెల్త్ కార్డు / రైస్ కార్డు అర్హత, కుటుంబ ఆదాయ పరిమితి మరియు ఆస్తి నిబంధనలు తాజా ట్రస్ట్ జీవో ప్రకారం నిర్ధారించబడాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "NEEDS_REVIEW",
+        "source_excerpt": "Annual income limits, employee/tax exclusions, and coverage limit depend on current State Trust Government Orders."
+      }
+    ],
+    "required_documents": [
+      {
+        "document_key": "ap-vaidyaseva-card",
+        "source_key": "ap-vaidyaseva-portal",
+        "name": {
+          "en": "Dr. NTR Vaidya Seva Health Card / AP Rice Card & Aadhaar Card",
+          "te": "డా. ఎన్టీఆర్ వైద్య సేవ హెల్త్ కార్డు / ఏపీ రైస్ కార్డు మరియు ఆధార్ కార్డు"
+        },
+        "description": { "en": "Verified at Arogyamitra helpdesk in network hospitals.", "te": null },
+        "is_mandatory": true,
+        "review_status": "NEEDS_REVIEW"
+      }
+    ]
+  },
+  {
+    "slug": "ap-epds-rice-card",
+    "category_slug": "health-nutrition",
+    "government_level": "STATE",
+    "state_code": "AP",
+    "department": {
+      "en": "Consumer Affairs, Food & Civil Supplies Department, Government of Andhra Pradesh",
+      "te": "పౌరసరఫరాల శాఖ, ఆంధ్రప్రదేశ్ ప్రభుత్వం"
+    },
+    "name": {
+      "en": "AP EPDS Public Distribution System (Rice Card)",
+      "te": "ఆంధ్రప్రదేశ్ ప్రజా పంపిణీ వ్యవస్థ (రైస్ కార్డు)"
+    },
+    "short_description": {
+      "en": "Andhra Pradesh state food security and Fair Price Shop entitlement card enabling subsidized foodgrains and linkage to state welfare verification.",
+      "te": "ఆంధ్రప్రదేశ్‌లో సబ్సిడీ ఆహార ధాన్యాలు మరియు రాష్ట్ర సంక్షేమ పథకాల ధృవీకరణకు ఆధారమైన ప్రజా పంపిణీ రైస్ కార్డు."
+    },
+    "benefit_summary": {
+      "en": "Monthly subsidized foodgrains and essential commodities through AP Fair Price Shops per household unit (exact income, wet/dry land, vehicle, and electricity consumption criteria require active Civil Supplies G.O. check).",
+      "te": "చౌక ధరల దుకాణాల ద్వారా నెలవారీ సబ్సిడీ ఆహార ధాన్యాలు (నిర్దిష్ట ఆదాయ, భూమి మరియు వాహన పరిమితులు పౌరసరఫరాల శాఖ జీవో ద్వారా నిర్ధారించబడతాయి)."
+    },
+    "official_url": "https://epds1.ap.gov.in/",
+    "verification_status": "PARTIALLY_VERIFIED",
+    "last_verified_at": "2026-12-18T00:00:00Z",
+    "is_active": true,
+    "sources": [
+      {
+        "source_key": "ap-epds-portal",
+        "title": "AP EPDS (Electronic Public Distribution System) Official Portal",
+        "url": "https://epds1.ap.gov.in/",
+        "authority": "Civil Supplies Department, Government of Andhra Pradesh",
+        "document_type": "PORTAL",
+        "published_date": null,
+        "accessed_at": "2026-12-18",
+        "notes": "AP domicile verified; 6-step validation thresholds (monthly income, land acreage, four-wheeler, electricity units, municipal area) marked NEEDS_REVIEW pending latest G.O. citation."
+      }
+    ],
+    "eligibility_rules": [
+      {
+        "rule_key": "ap-epds-domicile",
+        "source_key": "ap-epds-portal",
+        "field_name": "domicile_state",
+        "operator": "EQ",
+        "rule_value": { "state_code": "AP" },
+        "description": {
+          "en": "Applicant household must reside in Andhra Pradesh.",
+          "te": "దరఖాస్తుదారు కుటుంబం ఆంధ్రప్రదేశ్ నివాసి అయి ఉండాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "VERIFIED",
+        "source_excerpt": "Issued solely to eligible resident households of Andhra Pradesh."
+      },
+      {
+        "rule_key": "ap-epds-6step-validation",
+        "source_key": "ap-epds-portal",
+        "field_name": "meets_ap_epds_income_and_asset_thresholds",
+        "operator": "EQ",
+        "rule_value": { "required": true },
+        "description": {
+          "en": "Rural/urban household monthly income ceiling, dry/wet land limits, four-wheeler exclusion, income-tax exclusion, and electricity-consumption thresholds must be verified against active AP Civil Supplies G.O.s.",
+          "te": "గ్రామీణ/పట్టణ ఆదాయ పరిమితి, భూమి పరిమితి, నాలుగు చక్రాల వాహనం మరియు విద్యుత్ వినియోగ నియమాలు ఏపీ పౌరసరఫరాల జీవో ప్రకారం నిర్ధారించబడాలి."
+        },
+        "is_mandatory": true,
+        "is_exclusion": false,
+        "review_status": "NEEDS_REVIEW",
+        "source_excerpt": "Exact income, acreage, and 6-step household verification thresholds are governed by Civil Supplies Department G.O.s."
+      }
+    ],
+    "required_documents": [
+      {
+        "document_key": "ap-epds-aadhaar-household",
+        "source_key": "ap-epds-portal",
+        "name": {
+          "en": "Aadhaar Cards of All Family Members & Residence Proof",
+          "te": "కుటుంబ సభ్యులందరి ఆధార్ కార్డులు మరియు నివాస ఆధారం"
+        },
+        "description": { "en": "Submitted via AP Grama / Ward Sachivalayam.", "te": null },
+        "is_mandatory": true,
+        "review_status": "NEEDS_REVIEW"
+      }
+    ]
+  }
+]

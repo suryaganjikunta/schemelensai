@@ -19,6 +19,9 @@ export function Footer() {
           <Link href="/schemes" className="hover:text-[#0f2744]">
             Schemes
           </Link>
+          <Link href="/assistant" className="hover:text-[#0f2744]">
+            AI Assistant
+          </Link>
         </div>
       </div>
     </footer>

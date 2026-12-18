@@ -1,6 +1,7 @@
 import type {
   ApiEnvelope,
   ApiResult,
+  AssistantStatus,
   CategoryList,
   GovernmentLevel,
   SchemeDetail,
@@ -163,4 +164,8 @@ export async function getSchemes(params: SchemeQueryParams = {}): Promise<ApiRes
 
 export async function getSchemeDetail(slug: string): Promise<ApiResult<SchemeDetail>> {
   return fetchEnvelope<SchemeDetail>(`/api/v1/schemes/${encodeURIComponent(slug)}`);
+}
+
+export async function getAssistantStatus(): Promise<ApiResult<AssistantStatus>> {
+  return fetchEnvelope<AssistantStatus>("/api/v1/assistant/status");
 }

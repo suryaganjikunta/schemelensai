@@ -31,6 +31,8 @@ CATEGORIES_FILE = SEED_DATA_DIR / "categories.json"
 SCHEME_FILES = (
     SEED_DATA_DIR / "pm_kisan.json",
     SEED_DATA_DIR / "ap_post_matric_scholarship.json",
+    SEED_DATA_DIR / "central_schemes_catalog.json",
+    SEED_DATA_DIR / "ap_state_schemes_catalog.json",
 )
 
 
@@ -53,14 +55,20 @@ def load_seed_payloads(
     category_slugs = {c.slug for c in categories}
 
     schemes: list[SchemeSeed] = []
+    seen_slugs: set[str] = set()
     for path in scheme_files:
-        raw_scheme = json.loads(path.read_text(encoding="utf-8"))
-        scheme = SchemeSeed.model_validate(raw_scheme)
-        if scheme.category_slug not in category_slugs:
-            raise ValueError(
-                f"Scheme '{scheme.slug}' references unknown category_slug '{scheme.category_slug}'"
-            )
-        schemes.append(scheme)
+        raw_payload = json.loads(path.read_text(encoding="utf-8"))
+        entries = raw_payload if isinstance(raw_payload, list) else [raw_payload]
+        for raw_scheme in entries:
+            scheme = SchemeSeed.model_validate(raw_scheme)
+            if scheme.slug in seen_slugs:
+                raise ValueError(f"Duplicate scheme slug '{scheme.slug}' detected in seed data")
+            seen_slugs.add(scheme.slug)
+            if scheme.category_slug not in category_slugs:
+                raise ValueError(
+                    f"Scheme '{scheme.slug}' references unknown category_slug '{scheme.category_slug}'"
+                )
+            schemes.append(scheme)
 
     return categories, schemes
 

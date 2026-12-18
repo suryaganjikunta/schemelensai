@@ -27,12 +27,32 @@ export function EligibilityChecker({
 
   const [values, setValues] = useState<Record<string, string>>({});
   const [declaredExemptions, setDeclaredExemptions] = useState<Record<string, boolean>>({});
+  const [wizardMode, setWizardMode] = useState<boolean>(() => formSpec.fields.length >= 2);
+  const [stepIndex, setStepIndex] = useState<number>(0);
   const [submitting, setSubmitting] = useState(false);
   const [errorState, setErrorState] = useState<{ title: string; description: string } | null>(null);
   const [assessment, setAssessment] = useState<EligibilityAssessment | null>(null);
 
+  const totalFields = formSpec.fields.length;
+  const clampedStep = totalFields > 0 ? Math.min(stepIndex, totalFields - 1) : 0;
+  const answeredCount = formSpec.fields.filter((f) => {
+    const val = values[f.fieldName];
+    return val !== undefined && val !== "" && val !== "unset";
+  }).length;
+  const isGuidedView = wizardMode && totalFields >= 2;
+  const visibleFields = isGuidedView ? [formSpec.fields[clampedStep]] : formSpec.fields;
+
   function updateField(fieldName: string, nextValue: string) {
     setValues((prev) => ({ ...prev, [fieldName]: nextValue }));
+  }
+
+  function handleSkipCurrentStep() {
+    if (!isGuidedView) return;
+    const field = formSpec.fields[clampedStep];
+    setValues((prev) => ({ ...prev, [field.fieldName]: "" }));
+    if (clampedStep < totalFields - 1) {
+      setStepIndex(clampedStep + 1);
+    }
   }
 
   function toggleDeclaredExemption(label: string, checked: boolean) {
@@ -139,6 +159,7 @@ export function EligibilityChecker({
   function handleReset() {
     setValues({});
     setDeclaredExemptions({});
+    setStepIndex(0);
     setErrorState(null);
     setAssessment(null);
   }
@@ -276,13 +297,94 @@ export function EligibilityChecker({
         aria-labelledby="checker-heading"
         className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6"
       >
-        <h2 id="checker-heading" className="text-xl font-bold text-[#0f2744]">
-          Check Eligibility (Deterministic Engine)
-        </h2>
-        <p className="mt-1.5 text-sm text-slate-600">
-          Questions below are generated directly from verified scheme rules. Leave any unknown field
-          as &quot;Not provided&quot;—missing inputs are never assumed.
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 id="checker-heading" className="text-xl font-bold text-[#0f2744]">
+              {lang === "te"
+                ? "అర్హత తనిఖీ సహాయకుడు (Deterministic Engine)"
+                : "Check Eligibility (Deterministic Engine)"}
+            </h2>
+            <p className="mt-1.5 text-sm text-slate-600">
+              {lang === "te"
+                ? "క్రింది ప్రశ్నలు ధృవీకరించబడిన పథక నిబంధనల నుండి రూపొందించబడ్డాయి. తెలియని వివరాలను 'Not provided' గా వదిలివేయండి."
+                : 'Questions below are generated directly from verified scheme rules. Leave any unknown field as "Not provided"—missing inputs are never assumed.'}
+            </p>
+          </div>
+
+          {totalFields >= 2 ? (
+            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 text-xs font-medium">
+              <button
+                type="button"
+                onClick={() => setWizardMode(true)}
+                className={`rounded-md px-3 py-1.5 transition-colors ${
+                  isGuidedView ? "bg-[#0f2744] text-white" : "text-slate-600 hover:text-[#0f2744]"
+                }`}
+              >
+                {lang === "te" ? "దశల వారీగా" : "Step-by-step"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setWizardMode(false)}
+                className={`rounded-md px-3 py-1.5 transition-colors ${
+                  !isGuidedView ? "bg-[#0f2744] text-white" : "text-slate-600 hover:text-[#0f2744]"
+                }`}
+              >
+                {lang === "te" ? "అన్ని ప్రశ్నలు" : "All questions"}
+              </button>
+            </div>
+          ) : null}
+        </div>
+
+        <p className="mt-3 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+          {lang === "te"
+            ? "గోప్యతా సూచన: ఆధార్, పాన్, బ్యాంక్ ఖాతా లేదా ఫోన్ నంబర్లు వంటి వ్యక్తిగత సున్నిత సమాచారాన్ని ఇక్కడ నమోదు చేయవద్దు."
+            : "Privacy safeguard: Do not enter Aadhaar, PAN, bank account numbers, or phone numbers. Answers are not stored."}
         </p>
+
+        {isGuidedView ? (
+          <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-[#0f2744]">
+              <span>
+                {lang === "te"
+                  ? `ప్రశ్న ${clampedStep + 1} / ${totalFields}`
+                  : `Question ${clampedStep + 1} of ${totalFields}`}
+              </span>
+              <span className="text-slate-600">
+                {answeredCount}/{totalFields} {lang === "te" ? "సమాధానాలు" : "answered"}
+              </span>
+            </div>
+            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200">
+              <div
+                className="h-full rounded-full bg-[#1d4ed8] transition-all"
+                style={{ width: `${Math.round(((clampedStep + 1) / totalFields) * 100)}%` }}
+              />
+            </div>
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              {formSpec.fields.map((field, idx) => {
+                const rawVal = values[field.fieldName];
+                const isAnswered = rawVal !== undefined && rawVal !== "" && rawVal !== "unset";
+                const isCurrent = idx === clampedStep;
+                return (
+                  <button
+                    key={field.fieldName}
+                    type="button"
+                    onClick={() => setStepIndex(idx)}
+                    aria-label={`Go to question ${idx + 1}: ${field.label}`}
+                    className={`rounded px-2 py-0.5 text-xs font-medium transition-colors ${
+                      isCurrent
+                        ? "bg-[#0f2744] text-white"
+                        : isAnswered
+                          ? "border border-emerald-300 bg-emerald-50 text-emerald-900"
+                          : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
+                    }`}
+                  >
+                    {idx + 1}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
 
         {formSpec.unverifiedCount > 0 ? (
           <div className="mt-4">
@@ -305,7 +407,40 @@ export function EligibilityChecker({
         ) : null}
 
         <form onSubmit={handleSubmit} aria-busy={submitting} className="mt-5 space-y-4">
-          {formSpec.fields.map(renderFieldControl)}
+          {visibleFields.map(renderFieldControl)}
+
+          {isGuidedView ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setStepIndex((prev) => Math.max(0, prev - 1))}
+                disabled={clampedStep === 0 || submitting}
+                className="rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {lang === "te" ? "వెనుకకు (Previous)" : "Previous"}
+              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleSkipCurrentStep}
+                  disabled={submitting}
+                  className="rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                >
+                  {lang === "te" ? "దాటవేయి (Skip)" : "Skip (Not provided)"}
+                </button>
+                {clampedStep < totalFields - 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => setStepIndex((prev) => Math.min(totalFields - 1, prev + 1))}
+                    disabled={submitting}
+                    className="rounded-md bg-[#0f2744] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1a3a5f]"
+                  >
+                    {lang === "te" ? "తదుపరి (Next)" : "Next Question"}
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
 
           {formSpec.exemptions.length > 0 ? (
             <details className="rounded-lg border border-slate-200 bg-slate-50/50 p-4">
@@ -372,7 +507,7 @@ export function EligibilityChecker({
         </form>
       </section>
 
-      {assessment ? <EligibilityResult assessment={assessment} /> : null}
+      {assessment ? <EligibilityResult assessment={assessment} lang={lang} /> : null}
     </div>
   );
 }

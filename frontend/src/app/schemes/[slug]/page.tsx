@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { SchemeAssistant } from "@/components/assistant/SchemeAssistant";
+import { SchemeExplainer } from "@/components/assistant/SchemeExplainer";
 import { EligibilityChecker } from "@/components/eligibility/EligibilityChecker";
 import { DocumentsList } from "@/components/schemes/DocumentsList";
 import { RulesList } from "@/components/schemes/RulesList";
@@ -134,10 +136,25 @@ export default async function SchemeDetailPage({
             </section>
           ) : null}
 
-          <EligibilityChecker
+          <SchemeExplainer
             schemeSlug={scheme.slug}
-            rules={scheme.eligibility_rules}
+            schemeName={title.text}
+            verificationStatus={scheme.verification_status}
             lang={lang}
+          />
+
+          <div id="eligibility-checker" className="scroll-mt-6">
+            <EligibilityChecker
+              schemeSlug={scheme.slug}
+              rules={scheme.eligibility_rules}
+              lang={lang}
+            />
+          </div>
+
+          <SchemeAssistant
+            lang={lang}
+            fixedSchemeSlug={scheme.slug}
+            fixedSchemeName={title.text}
           />
         </div>
 
