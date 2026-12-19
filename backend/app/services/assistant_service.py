@@ -80,7 +80,7 @@ def get_assistant_status(app_settings: Settings = settings) -> AssistantStatusRe
         configured_provider=provider,
         llm_enabled=llm_enabled,
         fallback_only=not llm_enabled,
-        supported_languages=["en", "te"],
+        supported_languages=["en", "te", "hi"],
     )
 
 

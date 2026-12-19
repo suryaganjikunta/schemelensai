@@ -68,7 +68,7 @@ def test_assistant_status_default_and_secret_safety():
             "configured_provider": "fallback",
             "llm_enabled": False,
             "fallback_only": True,
-            "supported_languages": ["en", "te"],
+            "supported_languages": ["en", "te", "hi"],
         },
     }
 

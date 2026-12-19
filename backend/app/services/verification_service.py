@@ -9,16 +9,34 @@ from app.models.enums import VerificationStatus
 from app.schemas.api import (
     ClaimCheckResponse,
     ClassifierAssessmentResponse,
+    EvidenceBreakdownResponse,
+    HighlightSpanResponse,
     LocalizedTextResponse,
     MatchedVerifiedSchemeResponse,
     MessageVerifyRequest,
     MessageVerifyResponse,
+    OcrExtractionMetadataResponse,
+    RiskBreakdownResponse,
+    ScreenshotVerifyResponse,
     SourceResponse,
     SuspiciousPhraseResponse,
+    TelegramWebhookReplyResponse,
     UrlCheckResponse,
     VerificationIndicatorResponse,
 )
-from app.verification import UrlFinding, verify_forwarded_message
+from app.verification import (
+    MessageChannel,
+    MessageVerificationResult,
+    OcrEngine,
+    UrlFinding,
+    handle_telegram_update,
+    preprocess_ocr_text,
+    redact_sensitive_text,
+    validate_uploaded_image,
+    verify_forwarded_message,
+)
+from app.verification.ocr_pipeline import DEFAULT_MAX_SCREENSHOT_BYTES
+from app.verification.types import VerificationLanguage
 
 
 def _to_source_response(src: GroundedSource) -> SourceResponse:
@@ -46,19 +64,7 @@ def _to_url_response(item: UrlFinding) -> UrlCheckResponse:
     )
 
 
-def verify_message(
-    session: Session,
-    payload: MessageVerifyRequest,
-) -> MessageVerifyResponse:
-    """Verify a forwarded scheme message deterministically against database records."""
-    result = verify_forwarded_message(
-        session,
-        payload.message,
-        channel=payload.channel,
-        language=payload.language,
-        scheme_slug=payload.scheme_slug,
-    )
-
+def _to_verify_response(result: MessageVerificationResult) -> MessageVerifyResponse:
     return MessageVerifyResponse(
         verdict=result.verdict,
         basis_note=result.basis_note,
@@ -118,8 +124,145 @@ def verify_message(
                 probabilities=dict(result.classifier_assessment.probabilities),
                 top_risk_terms=list(result.classifier_assessment.top_risk_terms),
                 train_sample_count=result.classifier_assessment.train_sample_count,
+                model_name=result.classifier_assessment.model_name,
+                calibration_note=result.classifier_assessment.calibration_note,
             )
             if result.classifier_assessment is not None
             else None
         ),
+        risk_score=result.risk_score,
+        confidence_level=result.confidence_level,
+        confidence_reason=result.confidence_reason,
+        risk_breakdown=(
+            RiskBreakdownResponse(
+                url_risk=result.risk_breakdown.url_risk,
+                phrase_risk=result.risk_breakdown.phrase_risk,
+                claim_risk=result.risk_breakdown.claim_risk,
+                classifier_risk=result.risk_breakdown.classifier_risk,
+                total_risk=result.risk_breakdown.total_risk,
+                note=result.risk_breakdown.note,
+            )
+            if result.risk_breakdown is not None
+            else None
+        ),
+        analyzed_text=result.analyzed_text,
+        span_reference=result.span_reference,
+        highlight_spans=[
+            HighlightSpanResponse(
+                start=sp.start,
+                end=sp.end,
+                text=sp.text,
+                code=sp.code,
+                category=sp.category,
+                severity=sp.severity,
+                reason=sp.reason,
+            )
+            for sp in result.highlight_spans
+        ],
+        evidence_breakdown=(
+            EvidenceBreakdownResponse(
+                detected_evidence=list(result.evidence_breakdown.detected_evidence),
+                inferred_risk=list(result.evidence_breakdown.inferred_risk),
+                missing_evidence=list(result.evidence_breakdown.missing_evidence),
+                uncertainty_notes=list(result.evidence_breakdown.uncertainty_notes),
+                score_interpretation=result.evidence_breakdown.score_interpretation,
+            )
+            if result.evidence_breakdown is not None
+            else None
+        ),
+    )
+
+
+def verify_message(
+    session: Session,
+    payload: MessageVerifyRequest,
+) -> MessageVerifyResponse:
+    """Verify a forwarded scheme message deterministically against database records."""
+    result = verify_forwarded_message(
+        session,
+        payload.message,
+        channel=payload.channel,
+        language=payload.language,
+        scheme_slug=payload.scheme_slug,
+    )
+    return _to_verify_response(result)
+
+
+def verify_screenshot_bytes(
+    session: Session,
+    image_bytes: bytes,
+    *,
+    ocr_engine: OcrEngine,
+    content_type: str | None = None,
+    filename: str | None = None,
+    language: VerificationLanguage = "en",
+    scheme_slug: str | None = None,
+    max_upload_bytes: int = DEFAULT_MAX_SCREENSHOT_BYTES,
+) -> ScreenshotVerifyResponse:
+    """Validate screenshot bytes, run OCR + noise cleanup, redact PII, and verify extracted text."""
+    validated = validate_uploaded_image(
+        image_bytes,
+        content_type=content_type,
+        filename=filename,
+        max_bytes=max_upload_bytes,
+    )
+    extraction = ocr_engine.extract_text(validated, language=language)
+    prep = preprocess_ocr_text(extraction.raw_text)
+
+    result = verify_forwarded_message(
+        session,
+        prep.normalized_ocr_text,
+        channel=MessageChannel.OCR_TEXT,
+        language=language,
+        scheme_slug=scheme_slug,
+    )
+
+    return ScreenshotVerifyResponse(
+        ocr=OcrExtractionMetadataResponse(
+            engine=extraction.engine_name,
+            image_media_type=validated.media_type,
+            image_width=validated.width,
+            image_height=validated.height,
+            image_size_bytes=validated.size_bytes,
+            raw_ocr_text=redact_sensitive_text(prep.raw_ocr_text),
+            normalized_ocr_text=redact_sensitive_text(prep.normalized_ocr_text),
+            removed_chrome_lines=[redact_sensitive_text(line) for line in prep.removed_chrome_lines],
+            repairs_applied=list(prep.repairs_applied),
+            warnings=list(extraction.warnings),
+            detected_languages=list(extraction.detected_languages),
+            ocr_duration_ms=extraction.duration_ms,
+        ),
+        verification=_to_verify_response(result),
+    )
+
+
+def verify_telegram_webhook_update(
+    session: Session,
+    update_payload: dict[str, object],
+    *,
+    ocr_engine: OcrEngine | None = None,
+    image_fetcher=None,
+    max_upload_bytes: int = DEFAULT_MAX_SCREENSHOT_BYTES,
+) -> TelegramWebhookReplyResponse:
+    """Process a verified Telegram webhook update (text or image) without network calls unless fetcher passed."""
+    bot_reply = handle_telegram_update(
+        session,
+        update_payload,
+        ocr_engine=ocr_engine,
+        image_fetcher=image_fetcher,
+        max_upload_bytes=max_upload_bytes,
+    )
+    return TelegramWebhookReplyResponse(
+        platform="telegram",
+        action=bot_reply.action,
+        chat_id=bot_reply.chat_id,
+        reply_to_message_id=bot_reply.reply_to_message_id,
+        language=bot_reply.language,
+        reply_text=bot_reply.reply_text,
+        verdict=bot_reply.verification.verdict if bot_reply.verification is not None else None,
+        risk_score=bot_reply.verification.risk_score if bot_reply.verification is not None else None,
+        confidence_level=(
+            bot_reply.verification.confidence_level if bot_reply.verification is not None else None
+        ),
+        ocr_used=bot_reply.ocr_used,
     )

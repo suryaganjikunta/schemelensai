@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Literal
 
-Language = Literal["en", "te"]
+Language = Literal["en", "te", "hi"]
 AssistantMode = Literal["AI_GENERATED", "GROUNDED_FALLBACK", "ELIGIBILITY_REDIRECT"]
 ExplanationFocus = Literal["overview", "benefits", "documents", "rules"]
 QuestionIntent = Literal[

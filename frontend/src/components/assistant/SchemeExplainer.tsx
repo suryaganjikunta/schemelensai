@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ReviewStatusBadge } from "@/components/ui/Badges";
 import { BookOpenIcon, ExternalLinkIcon, ShieldCheckIcon } from "@/components/ui/Icons";
 import { StateBanner } from "@/components/ui/StateBanner";
-import { pickLocalized, UI_COPY } from "@/lib/i18n";
+import { pickLocalized, toVerifyApiLanguage, UI_COPY } from "@/lib/i18n";
 import type {
   ApiEnvelope,
   ExplanationFocus,
@@ -14,11 +14,11 @@ import type {
   VerificationStatus,
 } from "@/types/api";
 
-const FOCUS_OPTIONS: Array<{ value: ExplanationFocus; en: string; te: string }> = [
-  { value: "overview", en: "Complete Overview", te: "పూర్తి అవలోకనం" },
-  { value: "benefits", en: "Benefits Summary", te: "ప్రయోజనాలు" },
-  { value: "rules", en: "Eligibility Rules", te: "అర్హత నియమాలు" },
-  { value: "documents", en: "Required Documents", te: "అవసరమైన పత్రాలు" },
+const FOCUS_OPTIONS: Array<{ value: ExplanationFocus; en: string; te: string; hi: string }> = [
+  { value: "overview", en: "Complete Overview", te: "పూర్తి అవలోకనం", hi: "संपूर्ण विवरण" },
+  { value: "benefits", en: "Benefits Summary", te: "ప్రయోజనాలు", hi: "लाभ सारांश" },
+  { value: "rules", en: "Eligibility Rules", te: "అర్హత నియమాలు", hi: "पात्रता नियम" },
+  { value: "documents", en: "Required Documents", te: "అవసరమైన పత్రాలు", hi: "आवश्यक दस्तावेज़" },
 ];
 
 export function SchemeExplainer({
@@ -46,7 +46,7 @@ export function SchemeExplainer({
       const res = await fetch(`/api/schemes/${encodeURIComponent(schemeSlug)}/explain`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ language: lang, focus: nextFocus }),
+        body: JSON.stringify({ language: toVerifyApiLanguage(lang), focus: nextFocus }),
         cache: "no-store",
       });
 
@@ -108,7 +108,7 @@ export function SchemeExplainer({
       <div className="mt-4 flex flex-wrap items-end gap-3">
         <div>
           <label htmlFor="explain-focus" className="block text-xs font-medium text-slate-700">
-            {lang === "te" ? "వివరణ అంశం" : "Explanation Focus"}
+            {copy.explainFocusLabel}
           </label>
           <select
             id="explain-focus"
@@ -118,7 +118,7 @@ export function SchemeExplainer({
           >
             {FOCUS_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
-                {lang === "te" ? opt.te : opt.en}
+                {opt[lang]}
               </option>
             ))}
           </select>
@@ -128,15 +128,13 @@ export function SchemeExplainer({
           type="button"
           onClick={() => void handleExplain(focus)}
           disabled={loading}
-          className="rounded-md bg-[#0f2744] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-[40px] rounded-md bg-[#0f2744] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading
-            ? lang === "te"
-              ? "వివరణ సిద్ధమవుతోంది..."
-              : "Generating..."
+            ? copy.explainingBtn
             : lang === "te"
-              ? `${schemeName} సరళ వివరణ చూడండి`
-              : "Explain in Simple Language"}
+              ? `${schemeName} — ${copy.explainBtn}`
+              : copy.explainBtn}
         </button>
       </div>
 
@@ -148,9 +146,7 @@ export function SchemeExplainer({
 
       {!explanation && !loading && !errorState ? (
         <p className="mt-4 rounded-lg border border-dashed border-slate-200 bg-slate-50/70 p-3.5 text-xs text-slate-600">
-          {lang === "te"
-            ? "సరళమైన, మూలాధార పథక సారాంశాన్ని పొందడానికి పై బటన్‌ను క్లిక్ చేయండి."
-            : "Select a topic and click \"Explain in Simple Language\" for a verified plain-language breakdown."}
+          {copy.explainerSubtitle}
         </p>
       ) : null}
 
@@ -160,21 +156,21 @@ export function SchemeExplainer({
             <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-semibold text-[#0f2744]">
               <ShieldCheckIcon className="h-3.5 w-3.5 text-[#1d4ed8]" />
               {explanation.mode === "AI_GENERATED"
-                ? "AI Generated (DB-Grounded)"
-                : "Grounded Offline Fallback"}
+                ? copy.statusRunningAi
+                : copy.statusRunningFallback}
             </span>
             <a
               href="#eligibility-checker"
               className="text-xs font-semibold text-[#1d4ed8] hover:underline"
             >
-              {lang === "te" ? "అర్హత తనిఖీకి వెళ్ళండి →" : "Jump to Eligibility Checker →"}
+              {copy.checkEligibility} →
             </a>
           </div>
 
           {explanation.fallback_notice ? (
             <StateBanner
               tone="info"
-              title={lang === "te" ? "మోడ్ / భాష గమనిక" : "Grounding Notice"}
+              title={copy.langNoteTitle}
               description={explanation.fallback_notice}
             />
           ) : null}
@@ -186,7 +182,7 @@ export function SchemeExplainer({
           {explanation.key_benefits.length > 0 ? (
             <div>
               <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                {lang === "te" ? "ప్రధాన ప్రయోజనాలు" : "Key Benefits"}
+                {copy.schemeBenefitsTitle}
               </h3>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-800">
                 {explanation.key_benefits.map((item) => (
@@ -199,9 +195,7 @@ export function SchemeExplainer({
           {explanation.verified_requirements.length > 0 ? (
             <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-4">
               <h3 className="text-xs font-semibold uppercase tracking-wide text-emerald-900">
-                {lang === "te"
-                  ? `ధృవీకరించబడిన నిబంధనలు (${explanation.verified_requirements.length})`
-                  : `Verified Requirements (${explanation.verified_requirements.length})`}
+                {copy.verifiedRulesGroup} ({explanation.verified_requirements.length})
               </h3>
               <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-emerald-950">
                 {explanation.verified_requirements.map((item) => (
@@ -214,9 +208,7 @@ export function SchemeExplainer({
           {explanation.unverified_items.length > 0 ? (
             <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
               <h3 className="text-xs font-semibold uppercase tracking-wide text-amber-950">
-                {lang === "te"
-                  ? `అధికారిక నిర్ధారణ పెండింగ్ (${explanation.unverified_items.length} NEEDS_REVIEW)`
-                  : `Pending Official Confirmation (${explanation.unverified_items.length} NEEDS_REVIEW)`}
+                {copy.pendingRulesGroup} ({explanation.unverified_items.length})
               </h3>
               <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-amber-950">
                 {explanation.unverified_items.map((item) => (
@@ -229,7 +221,7 @@ export function SchemeExplainer({
           {explanation.required_documents.length > 0 ? (
             <div>
               <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                {lang === "te" ? "అవసరమైన పత్రాలు" : "Required Documents"}
+                {copy.requiredDocumentsTitle}
               </h3>
               <ul className="mt-2 space-y-2">
                 {explanation.required_documents.map((doc) => {
@@ -240,7 +232,7 @@ export function SchemeExplainer({
                       className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs"
                     >
                       <span className="font-medium text-slate-800">{docName.text}</span>
-                      <ReviewStatusBadge status={doc.review_status} />
+                      <ReviewStatusBadge status={doc.review_status} lang={lang} />
                     </li>
                   );
                 })}
@@ -251,7 +243,7 @@ export function SchemeExplainer({
           {explanation.sources.length > 0 ? (
             <div>
               <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                {lang === "te" ? "అధికారిక మూలాలు" : "Cited Official Sources"}
+                {copy.officialSourcesTitle}
               </h3>
               <ul className="mt-2 space-y-1.5 text-xs">
                 {explanation.sources.map((src) => (

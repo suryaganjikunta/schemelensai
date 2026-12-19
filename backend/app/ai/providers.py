@@ -49,6 +49,9 @@ _DEADLINE_KEYWORDS = (
     "cutoff",
     "చివరి తేదీ",
     "గడువు",
+    "अंतिम तिथि",
+    "आखिरी तारीख",
+    "समय सीमा",
 )
 
 
@@ -185,6 +188,12 @@ class GroundedFallbackProvider:
                     f"AI సహాయకుడు వ్యక్తిగత అర్హతను నిర్ణయించదు ({target}). "
                     "ఖచ్చితమైన నిర్ధారిత ఫలితం కోసం దయచేసి పథకం పేజీలోని అర్హత తనిఖీ (Eligibility Checker) సాధనాన్ని ఉపయోగించండి."
                 )
+            elif language == "hi":
+                target = ", ".join(scheme_names) if scheme_names else "पंजीकृत योजनाएँ"
+                answer = (
+                    f"AI सहायक व्यक्तिगत पात्रता का निर्णय नहीं करता ({target})। "
+                    "सटीक नियम-आधारित परिणाम के लिए कृपया योजना पृष्ठ पर दिए गए पात्रता जांच (Eligibility Checker) उपकरण का उपयोग करें।"
+                )
             else:
                 target = ", ".join(scheme_names) if scheme_names else "registered schemes"
                 answer = (
@@ -207,6 +216,11 @@ class GroundedFallbackProvider:
                 answer = (
                     "మీ ప్రశ్నకు సరిపోయే ధృవీకరించబడిన పథకం ప్రస్తుతం SchemeProof AI డేటాబేస్‌లో లేదు. "
                     "ధృవీకరించని పథకాల వివరాలను నేను ఊహించి చెప్పలేను. దయచేసి 'పథకాలు చూడండి' పేజీలో నమోదైన పథకాలను పరిశీలించండి."
+                )
+            elif language == "hi":
+                answer = (
+                    "आपके प्रश्न से मेल खाने वाली कोई सत्यापित योजना वर्तमान में SchemeProof AI डेटाबेस में नहीं मिली। "
+                    "मैं बिना रिकॉर्ड वाली योजनाओं, आय सीमाओं या तिथियों का अनुमान नहीं लगाऊंगा। कृपया 'योजनाएं खोजें' पृष्ठ देखें।"
                 )
             else:
                 answer = (
@@ -232,12 +246,20 @@ class GroundedFallbackProvider:
             benefit = self._pick(ctx.benefit_summary_en, ctx.benefit_summary_te, language, tracker)
             dept = self._pick(ctx.department_en, ctx.department_te, language, tracker)
 
-            lines: list[str] = [f"{name} [{ctx.verification_status}]"]
+            verified_date_str = ctx.last_verified_at.date().isoformat() if ctx.last_verified_at else None
+            header = f"{name} [{ctx.verification_status}]"
+            if verified_date_str:
+                header += f" (last verified {verified_date_str})"
+            lines: list[str] = [header]
             if asks_deadline:
                 if language == "te":
                     lines.append(
                         "• గడువు తేదీలు / దరఖాస్తు చివరి తేదీలు ప్రస్తుతం ధృవీకరించబడిన రికార్డులలో అందుబాటులో లేవు. "
                         "దయచేసి దిగువ ఇచ్చిన అధికారిక ప్రభుత్వ పోర్టల్‌లో తాజా తేదీలను తనిఖీ చేయండి."
+                    )
+                elif language == "hi":
+                    lines.append(
+                        "• आवेदन की अंतिम तिथियां सत्यापित रजिस्ट्री में दर्ज नहीं हैं; कृपया नीचे दिए गए आधिकारिक सरकारी पोर्टल पर देखें।"
                     )
                 else:
                     lines.append(

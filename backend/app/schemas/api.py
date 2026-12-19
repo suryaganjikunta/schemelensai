@@ -1,3 +1,5 @@
+import re
+import uuid
 from datetime import date, datetime
 from typing import Any, Literal
 
@@ -5,9 +7,11 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.ai import sanitize_user_question
 from app.eligibility.enums import EligibilityOutcome, RuleEvaluationStatus
-from app.models.enums import GovernmentLevel, ReviewStatus, VerificationStatus
+from app.models.enums import GovernmentLevel, ReviewStatus, UserRole, VerificationStatus
+from app.security.passwords import validate_password_strength
 from app.verification import (
     ClaimCheckStatus,
+    ConfidenceLevel,
     IndicatorSeverity,
     MessageChannel,
     UrlTrustStatus,
@@ -174,13 +178,13 @@ class AssistantStatusResponse(BaseModel):
     configured_provider: Literal["fallback", "ollama", "openai_compatible", "gemini"]
     llm_enabled: bool
     fallback_only: bool
-    supported_languages: list[Literal["en", "te"]]
+    supported_languages: list[Literal["en", "te", "hi"]]
 
 
 class SchemeExplainRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    language: Literal["en", "te"] = "en"
+    language: Literal["en", "te", "hi"] = "en"
     focus: Literal["overview", "benefits", "documents", "rules"] = "overview"
 
 
@@ -197,7 +201,7 @@ class SchemeExplanationResponse(BaseModel):
     scheme_slug: str
     scheme_name: str
     verification_status: VerificationStatus
-    language: Literal["en", "te"]
+    language: Literal["en", "te", "hi"]
     mode: Literal["AI_GENERATED", "GROUNDED_FALLBACK", "ELIGIBILITY_REDIRECT"]
     simple_summary: str
     key_benefits: list[str]
@@ -215,7 +219,7 @@ class AssistantAskRequest(BaseModel):
 
     question: str = Field(min_length=3, max_length=500)
     scheme_slug: str | None = Field(default=None, min_length=1, max_length=150)
-    language: Literal["en", "te"] = "en"
+    language: Literal["en", "te", "hi"] = "en"
 
     @field_validator("question")
     @classmethod
@@ -240,7 +244,7 @@ class MatchedSchemeSummaryResponse(BaseModel):
 class AssistantResponse(BaseModel):
     answer: str
     mode: Literal["AI_GENERATED", "GROUNDED_FALLBACK", "ELIGIBILITY_REDIRECT"]
-    language: Literal["en", "te"]
+    language: Literal["en", "te", "hi"]
     matched_schemes: list[MatchedSchemeSummaryResponse]
     redirect_to_eligibility_checker: bool
     eligibility_checker_paths: list[str]
@@ -256,7 +260,7 @@ class MessageVerifyRequest(BaseModel):
 
     message: str = Field(min_length=10, max_length=4000)
     channel: MessageChannel = MessageChannel.WHATSAPP
-    language: Literal["en", "te"] = "en"
+    language: Literal["en", "te", "hi"] = "en"
     scheme_slug: str | None = Field(default=None, min_length=1, max_length=150)
 
     @field_validator("message")
@@ -321,6 +325,35 @@ class ClassifierAssessmentResponse(BaseModel):
     probabilities: dict[str, float]
     top_risk_terms: list[str]
     train_sample_count: int = Field(..., ge=1)
+    model_name: str = ""
+    calibration_note: str = ""
+
+
+class EvidenceBreakdownResponse(BaseModel):
+    detected_evidence: list[str] = Field(default_factory=list)
+    inferred_risk: list[str] = Field(default_factory=list)
+    missing_evidence: list[str] = Field(default_factory=list)
+    uncertainty_notes: list[str] = Field(default_factory=list)
+    score_interpretation: str = ""
+
+
+class RiskBreakdownResponse(BaseModel):
+    url_risk: int = Field(..., ge=0, le=45)
+    phrase_risk: int = Field(..., ge=0, le=45)
+    claim_risk: int = Field(..., ge=0, le=35)
+    classifier_risk: int = Field(..., ge=0, le=15)
+    total_risk: int = Field(..., ge=0, le=100)
+    note: str
+
+
+class HighlightSpanResponse(BaseModel):
+    start: int = Field(..., ge=0)
+    end: int = Field(..., ge=0)
+    text: str
+    code: str
+    category: str
+    severity: IndicatorSeverity
+    reason: str
 
 
 class MessageVerifyResponse(BaseModel):
@@ -328,7 +361,7 @@ class MessageVerifyResponse(BaseModel):
     basis_note: str
     summary: str
     channel: MessageChannel
-    language: Literal["en", "te"]
+    language: Literal["en", "te", "hi"]
     matched_schemes: list[MatchedVerifiedSchemeResponse]
     indicators: list[VerificationIndicatorResponse]
     suspicious_phrases: list[SuspiciousPhraseResponse]
@@ -340,3 +373,218 @@ class MessageVerifyResponse(BaseModel):
     disclaimer: str
     highlighted_terms: list[str] = Field(default_factory=list)
     classifier_assessment: ClassifierAssessmentResponse | None = None
+    risk_score: int = Field(default=0, ge=0, le=100)
+    confidence_level: ConfidenceLevel = ConfidenceLevel.LOW
+    confidence_reason: str = ""
+    risk_breakdown: RiskBreakdownResponse | None = None
+    analyzed_text: str = ""
+    span_reference: Literal["redacted_normalized_text"] = "redacted_normalized_text"
+    highlight_spans: list[HighlightSpanResponse] = Field(default_factory=list)
+    evidence_breakdown: EvidenceBreakdownResponse | None = None
+
+
+class ScreenshotVerifyRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    image_base64: str = Field(..., min_length=16, max_length=14_500_000)
+    filename: str | None = Field(default=None, max_length=255)
+    content_type: str | None = Field(default=None, max_length=100)
+    language: Literal["en", "te", "hi"] = "en"
+    scheme_slug: str | None = Field(default=None, min_length=1, max_length=150)
+
+    @field_validator("scheme_slug", "filename", "content_type", mode="before")
+    @classmethod
+    def normalize_optional_screenshot_fields(cls, value: object) -> object:
+        if isinstance(value, str):
+            cleaned = value.strip()
+            return cleaned if cleaned else None
+        return value
+
+
+class OcrCapabilityResponse(BaseModel):
+    available: bool
+    engine: str
+    supported_formats: list[str]
+    supported_languages: list[str]
+    max_upload_bytes: int
+    setup_hint: str | None = None
+    ocr_ready: bool = False
+    startup_prewarm_ms: float | None = None
+    missing_languages: list[str] = Field(default_factory=list)
+
+
+class OcrExtractionMetadataResponse(BaseModel):
+    engine: str
+    image_media_type: str
+    image_width: int = Field(..., ge=1)
+    image_height: int = Field(..., ge=1)
+    image_size_bytes: int = Field(..., ge=1)
+    raw_ocr_text: str
+    normalized_ocr_text: str
+    removed_chrome_lines: list[str] = Field(default_factory=list)
+    repairs_applied: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    detected_languages: list[str] = Field(default_factory=list)
+    ocr_duration_ms: float = 0.0
+
+
+class ScreenshotVerifyResponse(BaseModel):
+    ocr: OcrExtractionMetadataResponse
+    verification: MessageVerifyResponse
+
+
+class TelegramWebhookReplyResponse(BaseModel):
+    platform: Literal["telegram"] = "telegram"
+    action: Literal["verified", "help", "unsupported", "validation_error"]
+    chat_id: str | None = None
+    reply_to_message_id: str | None = None
+    language: Literal["en", "te", "hi"]
+    reply_text: str
+    verdict: VerificationVerdict | None = None
+    risk_score: int | None = None
+    confidence_level: ConfidenceLevel | None = None
+    ocr_used: bool = False
+    outbound_delivery: Literal["not_attempted_local_mode", "sent", "duplicate_ignored", "delivery_failed"] = (
+        "not_attempted_local_mode"
+    )
+
+
+_USERNAME_RE = re.compile(r"^[a-zA-Z0-9_.-]{3,32}$")
+_EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,24}$")
+
+
+class UserRegisterRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    username: str = Field(..., min_length=3, max_length=32)
+    email: str = Field(..., min_length=5, max_length=255)
+    password: str = Field(..., min_length=10, max_length=128)
+    full_name: str | None = Field(default=None, max_length=120)
+
+    @field_validator("username")
+    @classmethod
+    def validate_username(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not _USERNAME_RE.fullmatch(cleaned):
+            raise ValueError(
+                "Username must be 3–32 characters using letters, digits, '.', '_', or '-'."
+            )
+        return cleaned.lower()
+
+    @field_validator("email")
+    @classmethod
+    def validate_email(cls, value: str) -> str:
+        cleaned = value.strip().lower()
+        if not _EMAIL_RE.fullmatch(cleaned):
+            raise ValueError("Please provide a valid email address.")
+        return cleaned
+
+    @field_validator("password")
+    @classmethod
+    def check_password_strength(cls, value: str) -> str:
+        return validate_password_strength(value)
+
+    @field_validator("full_name", mode="before")
+    @classmethod
+    def clean_full_name(cls, value: object) -> object:
+        if isinstance(value, str):
+            cleaned = " ".join(value.split())
+            if any(ord(ch) < 32 or ord(ch) == 127 for ch in cleaned):
+                raise ValueError("Full name contains invalid characters.")
+            return cleaned if cleaned else None
+        return value
+
+
+class UserLoginRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    identifier: str = Field(..., min_length=3, max_length=255)
+    password: str = Field(..., min_length=1, max_length=128)
+
+    @field_validator("identifier")
+    @classmethod
+    def clean_identifier(cls, value: str) -> str:
+        cleaned = value.strip().lower()
+        if not cleaned or any(ord(ch) < 32 or ord(ch) == 127 for ch in cleaned):
+            raise ValueError("Invalid login identifier.")
+        return cleaned
+
+
+class UserProfileResponse(BaseModel):
+    id: uuid.UUID
+    username: str
+    email: str
+    full_name: str | None = None
+    role: UserRole
+    is_active: bool
+    last_login_at: datetime | None = None
+    created_at: datetime
+
+
+class AuthTokenResponse(BaseModel):
+    access_token: str
+    token_type: Literal["bearer"] = "bearer"
+    expires_in: int
+    user: UserProfileResponse
+
+
+class AuthLogoutResponse(BaseModel):
+    revoked: bool
+    message: str
+
+
+class AdminOverviewResponse(BaseModel):
+    total_users: int
+    active_users: int
+    admin_users: int
+    citizen_users: int
+    total_schemes: int
+    schemes_by_verification_status: dict[str, int]
+    total_audit_logs: int
+
+
+class AdminUserListResponse(BaseModel):
+    items: list[UserProfileResponse]
+    total: int
+    limit: int
+    offset: int
+
+
+class AdminUserStatusUpdateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    is_active: bool
+
+
+class AdminSchemeVerificationUpdateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    verification_status: VerificationStatus
+    is_active: bool | None = None
+    review_note: str | None = Field(default=None, max_length=250)
+
+    @field_validator("review_note", mode="before")
+    @classmethod
+    def clean_review_note(cls, value: object) -> object:
+        if isinstance(value, str):
+            cleaned = " ".join(value.split())
+            return cleaned if cleaned else None
+        return value
+
+
+class AdminAuditLogItemResponse(BaseModel):
+    id: uuid.UUID
+    admin_user_id: uuid.UUID
+    admin_username: str | None = None
+    action: str
+    target_type: str | None = None
+    target_id: str | None = None
+    summary: str
+    created_at: datetime
+
+
+class AdminAuditLogListResponse(BaseModel):
+    items: list[AdminAuditLogItemResponse]
+    total: int
+    limit: int
+    offset: int

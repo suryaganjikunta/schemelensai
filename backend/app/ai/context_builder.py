@@ -19,7 +19,7 @@ from app.ai.types import (
 )
 from app.models import EligibilityRule, RequiredDocument, ReviewStatus, Scheme
 
-_TOKEN_RE = re.compile(r"[^\w\u0c00-\u0c7f]+", re.UNICODE)
+_TOKEN_RE = re.compile(r"[^\w\u0900-\u097f\u0c00-\u0c7f]+", re.UNICODE)
 
 # Generic policy/query words and non-unique title words excluded from token matching
 # so unrelated scheme queries (e.g. "income limits for Ayushman Bharat") do not false-match.

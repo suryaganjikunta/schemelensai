@@ -1,5 +1,5 @@
 import { ReviewStatusBadge } from "@/components/ui/Badges";
-import { pickLocalized } from "@/lib/i18n";
+import { pickLocalized, UI_COPY } from "@/lib/i18n";
 import type { EligibilityRule, Language } from "@/types/api";
 
 export function RulesList({
@@ -9,6 +9,7 @@ export function RulesList({
   rules: EligibilityRule[];
   lang: Language;
 }) {
+  const copy = UI_COPY[lang];
   const verified = rules.filter((r) => r.review_status === "VERIFIED");
   const unverified = rules.filter((r) => r.review_status !== "VERIFIED");
 
@@ -25,13 +26,13 @@ export function RulesList({
                   : "bg-slate-200 text-slate-800"
               }`}
             >
-              {rule.is_exclusion ? "Exclusion" : "Requirement"}
+              {rule.is_exclusion ? copy.exclusionLabel : copy.requirementLabel}
             </span>
             <span className="rounded bg-white px-2 py-0.5 text-slate-600 ring-1 ring-slate-200">
-              {rule.is_mandatory ? "Mandatory" : "Optional"}
+              {rule.is_mandatory ? copy.mandatoryLabel : copy.optionalLabel}
             </span>
           </div>
-          <ReviewStatusBadge status={rule.review_status} />
+          <ReviewStatusBadge status={rule.review_status} lang={lang} />
         </div>
 
         <p className="mt-2 text-sm text-slate-800">{desc.text}</p>
@@ -41,8 +42,8 @@ export function RulesList({
           </p>
         ) : null}
         <p className="mt-1.5 text-xs text-slate-500">
-          Field: <code className="rounded bg-slate-100 px-1 py-0.5">{rule.field_name}</code> · Source
-          key: {rule.source_key}
+          <code className="rounded bg-slate-100 px-1 py-0.5">{rule.field_name}</code> ·{" "}
+          {rule.source_key}
         </p>
       </li>
     );
@@ -54,13 +55,13 @@ export function RulesList({
       className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
     >
       <h2 id="rules-heading" className="text-base font-semibold text-[#0f2744]">
-        Eligibility Criteria ({rules.length})
+        {copy.eligibilityCriteriaTitle} ({rules.length})
       </h2>
 
       {verified.length > 0 ? (
         <div className="mt-4">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
-            Verified Rules ({verified.length})
+            {copy.verifiedRulesGroup} ({verified.length})
           </h3>
           <ul className="mt-2 space-y-2.5">{verified.map(renderRule)}</ul>
         </div>
@@ -69,12 +70,9 @@ export function RulesList({
       {unverified.length > 0 ? (
         <div className="mt-5">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-amber-900">
-            Pending Official Confirmation ({unverified.length})
+            {copy.pendingRulesGroup} ({unverified.length})
           </h3>
-          <p className="mt-1 text-xs text-slate-600">
-            These rules are marked NEEDS_REVIEW or OUTDATED and are never used to make definitive
-            eligibility decisions.
-          </p>
+          <p className="mt-1 text-xs text-slate-600">{copy.pendingRulesNote}</p>
           <ul className="mt-2 space-y-2.5">{unverified.map(renderRule)}</ul>
         </div>
       ) : null}

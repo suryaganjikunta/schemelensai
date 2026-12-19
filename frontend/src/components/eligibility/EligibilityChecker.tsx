@@ -5,7 +5,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { EligibilityResult } from "@/components/eligibility/EligibilityResult";
 import { StateBanner } from "@/components/ui/StateBanner";
 import { deriveEligibilityFormSpec, type DerivedFieldSpec } from "@/lib/formSchema";
-import { pickLocalized } from "@/lib/i18n";
+import { pickLocalized, toApiLanguage, UI_COPY } from "@/lib/i18n";
 import type {
   ApiEnvelope,
   EligibilityAssessment,
@@ -24,6 +24,7 @@ export function EligibilityChecker({
   lang: Language;
 }) {
   const formSpec = useMemo(() => deriveEligibilityFormSpec(rules), [rules]);
+  const copy = UI_COPY[lang];
 
   const [values, setValues] = useState<Record<string, string>>({});
   const [declaredExemptions, setDeclaredExemptions] = useState<Record<string, boolean>>({});
@@ -97,7 +98,7 @@ export function EligibilityChecker({
       document_fields: {},
       exemptions,
       verified_exemptions: [],
-      language: lang,
+      language: toApiLanguage(lang),
     };
   }
 
@@ -171,9 +172,9 @@ export function EligibilityChecker({
     if (field.kind === "boolean") {
       const choice = current || "unset";
       const radioOptions: Array<{ value: string; label: string }> = [
-        { value: "unset", label: "Not provided" },
-        { value: "true", label: "Yes" },
-        { value: "false", label: "No" },
+        { value: "unset", label: copy.notProvidedOption },
+        { value: "true", label: copy.yesOption },
+        { value: "false", label: copy.noOption },
       ];
       return (
         <fieldset key={field.fieldName} className="rounded-lg border border-slate-200 bg-slate-50/50 p-4">
@@ -186,7 +187,7 @@ export function EligibilityChecker({
             {radioOptions.map((opt) => (
               <label
                 key={opt.value}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-800 hover:bg-slate-50"
+                className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-800 hover:bg-slate-50"
               >
                 <input
                   type="radio"
@@ -222,7 +223,7 @@ export function EligibilityChecker({
             max={field.max}
             value={current}
             onChange={(e) => updateField(field.fieldName, e.target.value)}
-            placeholder="Leave blank if not provided"
+            placeholder={copy.notProvidedOption}
             className="mt-2.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 sm:max-w-xs"
           />
         </div>
@@ -244,7 +245,7 @@ export function EligibilityChecker({
             onChange={(e) => updateField(field.fieldName, e.target.value)}
             className="mt-2.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 sm:max-w-sm"
           >
-            <option value="">Not provided</option>
+            <option value="">{copy.notProvidedOption}</option>
             {field.allowNoneOption ? (
               <option value="__none_listed__">None of the listed options</option>
             ) : null}
@@ -273,7 +274,7 @@ export function EligibilityChecker({
             maxLength={200}
             value={current}
             onChange={(e) => updateField(field.fieldName, e.target.value)}
-            placeholder="Leave blank if not provided"
+            placeholder={copy.notProvidedOption}
             className="mt-2.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 sm:max-w-sm"
           />
         </div>
@@ -300,15 +301,9 @@ export function EligibilityChecker({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 id="checker-heading" className="text-xl font-bold text-[#0f2744]">
-              {lang === "te"
-                ? "అర్హత తనిఖీ సహాయకుడు (Deterministic Engine)"
-                : "Check Eligibility (Deterministic Engine)"}
+              {copy.checkerTitle}
             </h2>
-            <p className="mt-1.5 text-sm text-slate-600">
-              {lang === "te"
-                ? "క్రింది ప్రశ్నలు ధృవీకరించబడిన పథక నిబంధనల నుండి రూపొందించబడ్డాయి. తెలియని వివరాలను 'Not provided' గా వదిలివేయండి."
-                : 'Questions below are generated directly from verified scheme rules. Leave any unknown field as "Not provided"—missing inputs are never assumed.'}
-            </p>
+            <p className="mt-1.5 text-sm text-slate-600">{copy.checkerSubtitle}</p>
           </div>
 
           {totalFields >= 2 ? (
@@ -316,41 +311,37 @@ export function EligibilityChecker({
               <button
                 type="button"
                 onClick={() => setWizardMode(true)}
-                className={`rounded-md px-3 py-1.5 transition-colors ${
+                className={`min-h-[36px] rounded-md px-3 py-1.5 transition-colors ${
                   isGuidedView ? "bg-[#0f2744] text-white" : "text-slate-600 hover:text-[#0f2744]"
                 }`}
               >
-                {lang === "te" ? "దశల వారీగా" : "Step-by-step"}
+                {copy.stepByStepMode}
               </button>
               <button
                 type="button"
                 onClick={() => setWizardMode(false)}
-                className={`rounded-md px-3 py-1.5 transition-colors ${
+                className={`min-h-[36px] rounded-md px-3 py-1.5 transition-colors ${
                   !isGuidedView ? "bg-[#0f2744] text-white" : "text-slate-600 hover:text-[#0f2744]"
                 }`}
               >
-                {lang === "te" ? "అన్ని ప్రశ్నలు" : "All questions"}
+                {copy.allQuestionsMode}
               </button>
             </div>
           ) : null}
         </div>
 
         <p className="mt-3 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
-          {lang === "te"
-            ? "గోప్యతా సూచన: ఆధార్, పాన్, బ్యాంక్ ఖాతా లేదా ఫోన్ నంబర్లు వంటి వ్యక్తిగత సున్నిత సమాచారాన్ని ఇక్కడ నమోదు చేయవద్దు."
-            : "Privacy safeguard: Do not enter Aadhaar, PAN, bank account numbers, or phone numbers. Answers are not stored."}
+          {copy.privacySafeguard}
         </p>
 
         {isGuidedView ? (
           <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-[#0f2744]">
               <span>
-                {lang === "te"
-                  ? `ప్రశ్న ${clampedStep + 1} / ${totalFields}`
-                  : `Question ${clampedStep + 1} of ${totalFields}`}
+                {copy.questionProgressPrefix} {clampedStep + 1} / {totalFields}
               </span>
               <span className="text-slate-600">
-                {answeredCount}/{totalFields} {lang === "te" ? "సమాధానాలు" : "answered"}
+                {answeredCount}/{totalFields} {copy.answeredLabel}
               </span>
             </div>
             <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200">
@@ -390,8 +381,8 @@ export function EligibilityChecker({
           <div className="mt-4">
             <StateBanner
               tone="warning"
-              title={`${formSpec.unverifiedCount} rule(s) are pending official review`}
-              description="Rules marked NEEDS_REVIEW are intentionally omitted from input questions and will appear as UNVERIFIED_RULE in the assessment. This scheme cannot produce a definitive ELIGIBLE result until remaining rules are verified."
+              title={`${copy.pendingRulesGroup} (${formSpec.unverifiedCount})`}
+              description={copy.pendingRulesNote}
             />
           </div>
         ) : null}
@@ -415,27 +406,27 @@ export function EligibilityChecker({
                 type="button"
                 onClick={() => setStepIndex((prev) => Math.max(0, prev - 1))}
                 disabled={clampedStep === 0 || submitting}
-                className="rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-[40px] rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {lang === "te" ? "వెనుకకు (Previous)" : "Previous"}
+                {copy.previousBtn}
               </button>
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={handleSkipCurrentStep}
                   disabled={submitting}
-                  className="rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                  className="min-h-[40px] rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
                 >
-                  {lang === "te" ? "దాటవేయి (Skip)" : "Skip (Not provided)"}
+                  {copy.skipNotProvidedBtn}
                 </button>
                 {clampedStep < totalFields - 1 ? (
                   <button
                     type="button"
                     onClick={() => setStepIndex((prev) => Math.min(totalFields - 1, prev + 1))}
                     disabled={submitting}
-                    className="rounded-md bg-[#0f2744] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1a3a5f]"
+                    className="min-h-[40px] rounded-md bg-[#0f2744] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1a3a5f]"
                   >
-                    {lang === "te" ? "తదుపరి (Next)" : "Next Question"}
+                    {copy.nextQuestionBtn}
                   </button>
                 ) : null}
               </div>
@@ -491,17 +482,17 @@ export function EligibilityChecker({
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-md bg-[#1d4ed8] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+              className="min-h-[44px] rounded-md bg-[#1d4ed8] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {submitting ? "Evaluating..." : "Run Eligibility Check"}
+              {submitting ? copy.evaluatingBtn : copy.runEligibilityBtn}
             </button>
             <button
               type="button"
               onClick={handleReset}
               disabled={submitting}
-              className="rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="min-h-[44px] rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
-              Reset
+              {copy.resetBtn}
             </button>
           </div>
         </form>

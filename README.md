@@ -58,6 +58,14 @@ FastAPI Backend (/api/v1/*)
 | `AI_BASE_URL` | backend | provider default | Optional `http(s)://` endpoint (required for `openai_compatible`, e.g. Groq/OpenRouter). |
 | `AI_API_KEY` | backend | none | Stored via `SecretStr` server-side only; never exposed to browser or logs. |
 | `AI_TIMEOUT_SECONDS` | backend | `12.0` | Valid range `1.0`–`60.0` seconds before automatic fallback. |
+| `OCR_ENGINE` | backend | `auto` | `auto`, `tesseract`, `windows_ocr`, or `disabled`. |
+| `OCR_TESSERACT_CMD` | backend | `tesseract` | Path/command for Tesseract CLI (recommended with `eng`, `tel`, `hin` packs). |
+| `OCR_TIMEOUT_SECONDS` | backend | `15.0` | Timeout per screenshot OCR request (`2.0`–`60.0` seconds). |
+| `MAX_SCREENSHOT_UPLOAD_BYTES` | backend | `5242880` | Max decoded PNG/JPEG/WebP upload size (5 MB; route-scoped only to `/api/v1/verify/screenshot`). |
+| `API_PROTECTED_RATE_LIMIT` | backend | `60` | Per-minute limit on `/auth/me`, `/auth/logout`, and `/admin/*`. |
+| `VERIFY_RATE_LIMIT` | backend | `120` | Per-window limit on `/verify`, `/verify/screenshot`, and `/verify/telegram/webhook`. |
+| `TELEGRAM_BOT_TOKEN` | backend | none | Optional `SecretStr`; enables `POST /api/v1/verify/telegram/webhook` when paired with webhook secret. |
+| `TELEGRAM_WEBHOOK_SECRET` | backend | none | Optional `SecretStr` checked via `X-Telegram-Bot-Api-Secret-Token` (`hmac.compare_digest`). |
 | `API_URL` | frontend (server) | `http://localhost:8000` | Server-side Next.js target for FastAPI. Never exposed via `NEXT_PUBLIC_*`. |
 
 Never commit `.env` files. Only `.env.example` and `backend/.env.example` belong in Git.
@@ -80,7 +88,14 @@ PowerShell blocks `Activate.ps1` and `npm.ps1` under default execution policies.
    cd backend
    .\.venv\Scripts\python.exe -m app.db.bootstrap_sqlite
    ```
-   `app.db.bootstrap_sqlite` rejects `APP_ENV=production`, creates missing tables safely, preserves existing rows, and seeds the verified categories and schemes (`pm-kisan` and `ap-post-matric-scholarship-rtf-mtf`).
+   `app.db.bootstrap_sqlite` rejects `APP_ENV=production`, creates missing tables safely, preserves existing rows, and seeds the verified categories (`8`) and official Central/AP schemes (`21` total).
+
+Or run the one-command Windows PowerShell bootstrap & startup scripts from the repository root:
+
+```powershell
+.\scripts\setup-dev.cmd
+.\scripts\start-dev.cmd
+```
 3. **Start FastAPI (Terminal 1):**
    ```powershell
    cd backend
@@ -130,7 +145,8 @@ All FastAPI routes live under `/api/v1` and return `{"success": true, "data": ..
 
 | Method | Path | Purpose |
 |---|---|---|
-| `GET` | `/api/v1/health` | API and database health check (`200` up, `503` DB down) |
+| `GET` | `/api/v1/health` | API and database health check (`200` up, `503` DB down; includes `ocr_ready`/`ocr_startup_ms` when prewarmed) |
+| `GET` | `/api/v1/ready` | Strict readiness probe (`200` only when DB is up AND OCR worker is prewarmed or disabled; `503` otherwise) |
 | `GET` | `/api/v1/categories` | List scheme categories (`en`/`te`) with scheme counts |
 | `GET` | `/api/v1/schemes` | Filter/search/paginate schemes (`category`, `government_level`, `state_code`, `verification_status`, `active_only`, `search`, `limit`, `offset`) |
 | `GET` | `/api/v1/schemes/{slug}` | Full scheme details, `required_fields`, official `sources`, `eligibility_rules`, `required_documents` |
@@ -138,22 +154,58 @@ All FastAPI routes live under `/api/v1` and return `{"success": true, "data": ..
 | `GET` | `/api/v1/assistant/status` | Safe assistant availability & mode metadata (no keys or upstream URLs) |
 | `POST` | `/api/v1/assistant/ask` | DB-grounded scheme Q&A (`question` 3–500 chars, optional `scheme_slug`, `language`: `en`\|`te`) with eligibility redirect |
 | `POST` | `/api/v1/schemes/{slug}/explain` | Plain-language DB-grounded scheme breakdown (`focus`: `overview`\|`benefits`\|`documents`\|`rules`, `language`: `en`\|`te`) |
-| `POST` | `/api/v1/verify` | Verify forwarded WhatsApp/Telegram/OCR scheme messages offline against DB records, official URLs, and fraud/claim indicators |
+| `POST` | `/api/v1/verify` | Verify forwarded WhatsApp/Telegram/OCR scheme messages (`en`\|`te`\|`hi`) offline against DB records, official URLs, risk scoring, highlight spans, and fraud/claim indicators |
+| `GET` | `/api/v1/verify/ocr/status` | Report active OCR engine (`windows_winrt_ocr+tesseract` / `windows_winrt_ocr` / `tesseract` / `unavailable`), `ocr_ready`, `startup_prewarm_ms`, `missing_languages`, supported formats, languages, and max upload bytes |
+| `POST` | `/api/v1/verify/screenshot` | Validate PNG/JPEG/WebP screenshot, extract text in-memory, strip chat UI chrome, redact PII, and verify via the shared R1/R2 engine (`json` base64, raw `image/*`, or `multipart/form-data`) |
+| `POST` | `/api/v1/verify/telegram/webhook` | Optional secret-token-protected Telegram webhook adapter (`503` unconfigured, `403` bad token; deduplicates `update_id`; sends live Bot API replies only when `TELEGRAM_MODE=webhook`) |
+| `POST` | `/api/v1/auth/register` | Register a standard `CITIZEN` account (`scrypt` password hashing, rate-limited) |
+| `POST` | `/api/v1/auth/login` | Authenticate by username or email, enforce brute-force limits, issue signed HS256 JWT |
+| `GET` | `/api/v1/auth/me` | Return authenticated user profile (no `password_hash`, `Cache-Control: no-store`) |
+| `POST` | `/api/v1/auth/logout` | Revoke active JWT `jti` server-side (`401` on subsequent reuse) |
+| `GET` | `/api/v1/admin/overview` | `ADMIN`-only user/scheme/audit governance metrics |
+| `GET` | `/api/v1/admin/users` | `ADMIN`-only paginated user listing |
+| `PATCH` | `/api/v1/admin/users/{user_id}/status` | `ADMIN`-only user enable/disable (blocks self-deactivation, writes audit log) |
+| `PATCH` | `/api/v1/admin/schemes/{slug}/verification` | `ADMIN`-only scheme verification update & audit log recording |
+| `GET` | `/api/v1/admin/audit-logs` | `ADMIN`-only paginated administrator audit trail |
 
-### Forwarded Message Verification (`POST /api/v1/verify`, R1 + R2)
-`verify_forwarded_message(...)` in `backend/app/verification/` is shared so FastAPI, future screenshot OCR pipelines, and messaging bots invoke the exact same offline verifier (sub-second local execution, zero external AI calls):
+### Forwarded Message Verification (`POST /api/v1/verify`, R1 + R2 + OCR + Bot Adapters)
+`verify_forwarded_message(...)` in `backend/app/verification/` is shared so FastAPI, screenshot OCR pipelines, and Telegram/WhatsApp adapters invoke the exact same offline verifier (sub-second local text execution, zero external AI calls):
 
-- **Verdicts:** `LIKELY_GENUINE`, `MISLEADING`, `LIKELY_FAKE`, `UNKNOWN_NEEDS_REVIEW`
-- **R1 Deterministic Signals:** official `.gov.in` / DB-matched portal URLs, suspicious/lookalike/shortened/`.apk` domains, EN/TE scam & urgency phrases (fee/UPI demands, OTP/PIN harvesting, WhatsApp/Telegram agent PII requests, false exclusion overrides, chain-forward bait), and rupee/requirement claim comparison against DB records. Insufficient evidence always returns `UNKNOWN_NEEDS_REVIEW`.
-- **R2 Explainable Fake Detection & Highlighting:**
-  - Pure-Python Multinomial Naive Bayes classifier (`SchemeMessageClassifier` in `backend/app/verification/classifier.py`) trained strictly on the stratified 80% split (`192` messages, `seed=42`) of `backend/app/verification/data/labeled_messages.json` over EN/TE unigrams, bigrams, and R1 structural signal tokens. Never overrides DB checks to grant `LIKELY_GENUINE`.
-  - Returns `highlighted_terms` (redacted matched suspicious phrases + classifier risk terms responsible for fake/misleading classifications) and `classifier_assessment` (`predicted_label`, `confidence`, `probabilities`, `top_risk_terms`, `train_sample_count`).
-- **Curated Dataset (`240` unique messages, `backend/app/verification/data/labeled_messages.json`):**
-  - Balanced across `LIKELY_GENUINE` (80), `MISLEADING` (80), and `LIKELY_FAKE` (80) in English (181) and Telugu (59).
-  - Strictly distinguishes `VERIFIED_OFFICIAL_EXCERPT` (28 records adapted directly from official DB seed portals) from `SYNTHETIC_ADVERSARIAL` test records (212 synthetic scam/misleading/civic patterns). **Real-world detection accuracy is never claimed from synthetic test splits.**
-- **Held-Out 20% Test Evaluation (`n = 48`, see [r2_evaluation_report.md](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/backend/docs/r2_evaluation_report.md)):**
-  - `R2 Naive Bayes Classifier`: Accuracy `0.9583`, Macro Precision `0.9596`, Macro Recall `0.9583`, Macro F1 `0.9583` (`0.967 ms` avg latency).
-  - `R2 Hybrid Verifier`: Accuracy `0.9375`, Macro Precision `1.0000`, Macro Recall `0.9375`, Macro F1 `0.9655` (`22.239 ms` avg latency; 3 misleading examples conservatively routed to `UNKNOWN_NEEDS_REVIEW`).
+- **Verdicts & Evidence Transparency:** `LIKELY_GENUINE`, `MISLEADING`, `LIKELY_FAKE`, `UNKNOWN_NEEDS_REVIEW` paired with additive `risk_score` (`0–100`, explicitly distinguished from scam probability), `confidence_level` (`HIGH`/`MEDIUM`/`LOW`), `risk_breakdown`, `basis_note`, exact `highlight_spans` referencing PII-redacted `analyzed_text`, `claim_checks`, `urls`, `official_sources`, and `classifier_assessment`.
+- **R1 Deterministic Signals (EN / TE / HI):** official `.gov.in` / DB-matched portal URLs, suspicious/lookalike/typosquat/shortened/`.apk` domains, negation-aware anti-scam advisory handling, Indian currency/unit parsing (`₹`, lakh, crore, `k`, TE/HI units), frequency & scope comparison, and PII redaction across Aadhaar, mobile numbers, accounts, and OTP/PIN/CVV codes. Insufficient evidence always returns `UNKNOWN_NEEDS_REVIEW`.
+- **Screenshot OCR (`backend/app/verification/ocr_pipeline.py`):** Validates PNG/JPEG/WebP magic bytes, dimensions, and size in pure Python; strips WhatsApp/Telegram UI chrome and repairs OCR-broken URLs/keywords while keeping PII-redacted raw and normalized text separate.
+  - **Hybrid Multilingual Routing (`CompositeMultilingualOcrEngine`):** Routes English (`en`) to a persistent, prewarmed `WindowsWinRtOcrEngine` worker (eliminating per-request cold start) and Telugu/Hindi (`te`/`hi`) to `TesseractCliOcrEngine` (`tel`/`hin`). If a requested script pack is missing, the API returns HTTP `503` (`OcrLanguageUnsupportedError`) instead of silently falling back to English-only OCR.
+  - **Startup Prewarming (`OCR_PREWARM_ON_STARTUP=true`):** FastAPI lifespan prewarms the persistent Windows WinRT worker before `GET /api/v1/ready` reports `200`, keeping the first English screenshot request after READY under 5 seconds (startup prewarm time is exposed transparently in `ocr_startup_ms`).
+  - **Windows Tesseract + EN/TE/HI Setup (free & open source):**
+    1. Install Tesseract OCR (`winget install --id UB-Mannheim.TesseractOCR -e`).
+    2. Download official `tessdata_fast` packs (`eng.traineddata`, `tel.traineddata`, `hin.traineddata`) from `https://github.com/tesseract-ocr/tessdata_fast` into `backend/.tessdata/` (gitignored; override via `OCR_TESSDATA_DIR`).
+    3. Verify with `tesseract.exe --tessdata-dir backend\.tessdata --list-langs` (should list `eng`, `hin`, `tel`).
+- **Telegram & WhatsApp Adapters (`backend/app/verification/bot_adapters.py`, `backend/app/verification/telegram_client.py`):** Shared EN/TE/HI reply formatters (`handle_telegram_update`, `handle_whatsapp_payload`) supporting `/start`, `/help`, text verification, and screenshot/image OCR verification with duplicate `update_id` suppression, `429 Retry-After` retries, bounded media downloads, and token-scrubbed logging.
+  - **Telegram Modes (`TELEGRAM_MODE`):**
+    - `disabled` (default): Zero outbound HTTP calls; local webhook/simulator tests work completely offline.
+    - `polling` (local hackathon demo, **no HTTPS required**): Runs `TelegramPollingRunner` in the FastAPI lifespan using `TELEGRAM_BOT_TOKEN`, `TELEGRAM_POLL_TIMEOUT_SECONDS`, `TELEGRAM_POLL_INTERVAL_SECONDS`, and optional `TELEGRAM_API_BASE_URL`.
+    - `webhook` (public HTTPS deployment): Uses `POST /api/v1/verify/telegram/webhook` with `TELEGRAM_BOT_TOKEN` and `TELEGRAM_WEBHOOK_SECRET` (`X-Telegram-Bot-Api-Secret-Token`).
+  - **Real Telegram Bot Quickstart (Local Polling, Windows PowerShell):**
+    1. Message `@BotFather` on Telegram and create a bot to obtain `TELEGRAM_BOT_TOKEN`.
+    2. Set environment variables (never commit secrets):
+       ```powershell
+       $env:TELEGRAM_MODE = "polling"
+       $env:TELEGRAM_BOT_TOKEN = "<your-botfather-token>"
+       ```
+    3. Start FastAPI and wait for `GET /api/v1/ready` (`telegram_polling_active: true`), then send text or screenshots in English, Telugu, or Hindi to your bot.
+  - **Real Telegram Webhook Setup (Public HTTPS):** Generate `TELEGRAM_WEBHOOK_SECRET` (`python -c "import secrets; print(secrets.token_urlsafe(32))"`), set `TELEGRAM_MODE=webhook`, `TELEGRAM_BOT_TOKEN`, and `TELEGRAM_WEBHOOK_SECRET`, and call `https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://<YOUR_DOMAIN>/api/v1/verify/telegram/webhook&secret_token=<SECRET>`.
+  - **Integration honesty note:** Live outbound delivery to `api.telegram.org` requires supplying a real `TELEGRAM_BOT_TOKEN`; without a token configured, SchemeProof AI keeps `TELEGRAM_MODE=disabled` and verifies polling/webhook flows via mock HTTP transports.
+- **R2 Explainable Fake Detection (`backend/app/verification/classifier.py`):**
+  - Pure-Python Multinomial Naive Bayes trained strictly on the stratified 80% split (`336` messages, `seed=42`) of `backend/app/verification/data/labeled_messages.json` over EN/TE/HI unigrams, bigrams, and optional R1 structural signal tokens (`use_r1_signals`). Never overrides DB checks to grant `LIKELY_GENUINE`.
+- **Expanded Curated Dataset (`420` unique messages, `backend/app/verification/data/labeled_messages.json`, `v2.0.0`):**
+  - Balanced across `LIKELY_GENUINE` (140), `MISLEADING` (140), and `LIKELY_FAKE` (140) covering **all 21 seeded schemes** in English (284), Telugu incl. Tenglish (92), and Hindi incl. Hinglish (44).
+  - Strictly separates 3 provenance classes: `VERIFIED_OFFICIAL_EXCERPT` (68 grounded directly in seeded official portals), `MANUALLY_AUTHORED` (20 citizen anti-scam advisories/reminders), and `SYNTHETIC_ADVERSARIAL` (332 constructed misleading/fake/OCR-noise/zero-width/code-mixed test cases). **Real-world field accuracy must not be claimed solely from synthetic or manually authored evaluation splits.**
+- **Held-Out 20% Test (`n = 84`) & 5-Fold Stratified CV ([r2_evaluation_report.md](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/backend/docs/r2_evaluation_report.md)):**
+  - `R1 Deterministic Rules Only`: Accuracy `0.8810`, Macro Precision `0.9314`, Macro Recall `0.8810`, Macro F1 `0.8932` (`9.457 ms` avg latency).
+  - `R2 Lexical-Only Naive Bayes`: Accuracy `0.8690`, Macro Precision `0.8724`, Macro Recall `0.8691`, Macro F1 `0.8670` (`0.149 ms` avg latency).
+  - `R2 Hybrid-Feature Naive Bayes`: Accuracy `0.9286`, Macro Precision `0.9281`, Macro Recall `0.9286`, Macro F1 `0.9282` (`9.694 ms` avg latency).
+  - `R2 Full Hybrid Verifier`: Accuracy `0.8929`, Macro Precision `0.9333`, Macro Recall `0.8929`, Macro F1 `0.8991` (`66.119 ms` avg latency; `28/28` genuine precision/recall, `28/28` fake recall, `7` misleading escalated to `LIKELY_FAKE`, `2` conservatively abstained to `UNKNOWN_NEEDS_REVIEW`).
+  - `5-Fold Stratified CV`: Lexical-Only `0.9350 ± 0.0058` Macro F1 vs Hybrid-Feature `0.9833 ± 0.0122` Macro F1.
 - **Reproduce Evaluation Report (Windows PowerShell):**
   ```powershell
   cd backend
@@ -170,14 +222,24 @@ All FastAPI routes live under `/api/v1` and return `{"success": true, "data": ..
   ```
 
 ### Next.js Server-Side BFF Proxies
+- `POST /api/verify` -> `/api/v1/verify` (message scam/claim verification, native `en`/`te`/`hi`, `Cache-Control: no-store`)
+- `GET /api/verify/ocr-status` -> `/api/v1/verify/ocr/status` (OCR engine capability metadata, `Cache-Control: no-store`)
+- `POST /api/verify/screenshot` -> `/api/v1/verify/screenshot` (base64 screenshot OCR verification, `Cache-Control: no-store`)
 - `POST /api/schemes/[slug]/eligibility` -> `/api/v1/schemes/{slug}/eligibility`
 - `POST /api/schemes/[slug]/explain` -> `/api/v1/schemes/{slug}/explain`
 - `POST /api/assistant/ask` -> `/api/v1/assistant/ask`
+- `POST /api/auth/register`, `POST /api/auth/login` (sets `HttpOnly`, `SameSite=Lax` cookie; never exposes raw JWT to browser JS), `GET /api/auth/me`, `POST /api/auth/logout`
+- `GET/PATCH /api/admin/*` -> forwards session Bearer token to FastAPI `ADMIN`-only routes
 
 ### Error Status Codes
-- `404` (`not_found`): unknown route or unknown scheme `slug`
+- `401` (`unauthorized`): missing, expired, malformed, or revoked token, or invalid login credentials
+- `403` (`forbidden`): authenticated user lacks required backend role (`CITIZEN` blocked from `/api/v1/admin/*`)
+- `404` (`not_found`): unknown route, user, or scheme `slug`
 - `405` (`method_not_allowed`): unsupported HTTP method
-- `422` (`validation_error`): invalid query/body schema or applicant domain validation error (no raw input echoed)
+- `409` (`conflict`): duplicate username or email on registration
+- `413` (`payload_too_large`): request body exceeds `MAX_REQUEST_BODY_BYTES`
+- `422` (`validation_error`): invalid query/body schema, weak password, role-escalation extra field, or applicant validation error (never echoes raw input)
+- `429` (`too_many_requests`): sliding-window login/API rate limit exceeded (`Retry-After` header set)
 - `503` (`service_unavailable` / `backend_unavailable`): database or upstream service unreachable
 - `500` (`internal_error`): unexpected internal/database query error (generic message only)
 
@@ -215,18 +277,48 @@ Whenever any external provider is unconfigured, times out, returns HTTP errors (
     .\.venv\Scripts\python.exe -m app.eligibility.benchmark --write-report
     ```
 
+### Role-Based Access Control & Security (R4)
+- **Password Hashing & Token Security:** Uses stdlib `hashlib.scrypt` (`n=16384, r=8, p=1`) with per-user 16-byte random salts, constant-time `hmac.compare_digest` verification, dummy hash timing equalization, signed HS256 JWTs (`AUTH_SECRET_KEY` required `>= 32` chars in `production`), and server-side logout token revocation (`jti`).
+- **Backend-Enforced RBAC:** Supports `CITIZEN` (default for self-registration; extra `role` fields rejected `422`) and `ADMIN`. All `/api/v1/admin/*` routes enforce `require_admin` (`401` unauthenticated, `403` citizen).
+- **Rate Limiting, Headers & Request Bounds:** Sliding-window `InMemoryRateLimiter` (`429` + `Retry-After`) protects `/auth/register`, `/auth/login` (by IP and normalized identifier), `/auth/me`, `/auth/logout`, and `/admin/*`. `RequestSizeLimitMiddleware` enforces `MAX_REQUEST_BODY_BYTES` (`413`), and `SecurityHeadersMiddleware` attaches `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: no-referrer`.
+- **Admin Audit Log (`admin_audit_logs`):** Records `admin_user_id`, `action`, `target_type`, `target_id`, sanitized `summary`, and UTC `created_at` without ever recording passwords, tokens, or citizen eligibility answers.
+- **Database Schema & Migrations:** Additive SQLAlchemy models (`users`, `admin_audit_logs`, `revoked_tokens` for restart-safe JWT logout revocation) and dialect-safe migration chain under `backend/migrations/versions/` (`0001_initial_scheme_schema` -> `0002_add_users_and_audit_logs` -> `0003_add_revoked_tokens`, renamed from `backend/alembic/` to prevent import shadowing of the `alembic` package) preserve all 21 existing scheme records on SQLite and PostgreSQL.
+- **Audit Log PII Redaction & Verification Rate Limiting:** Admin audit summaries pass through `redact_sensitive_text()` (redacting Aadhaar, phone, account, and OTP/PIN codes in review notes), and `/api/v1/verify`, `/api/v1/verify/screenshot`, and `/api/v1/verify/telegram/webhook` enforce `VERIFY_RATE_LIMIT` (`429` + `Retry-After`).
+- **Initial Admin Creation (Windows PowerShell — never hardcode credentials):**
+  ```powershell
+  cd backend
+  $env:INITIAL_ADMIN_USERNAME="scheme_admin"
+  $env:INITIAL_ADMIN_EMAIL="admin@example.gov.in"
+  $env:INITIAL_ADMIN_PASSWORD="ReplaceWithStrongPassword123!"
+  .\.venv\Scripts\python.exe -m app.db.create_admin --sqlite-path .\.local_dev.db
+  ```
+- **Frontend Auth & Admin Console:** `/login`, `/register`, session-aware [Navbar.tsx](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/frontend/src/components/layout/Navbar.tsx), and `/admin` ([AdminDashboard.tsx](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/frontend/src/components/admin/AdminDashboard.tsx)) store session tokens strictly in `HttpOnly` cookies via Next.js BFF proxies and surface backend `401`/`403` enforcement transparently.
+
+### Multilingual Accessibility, Voice TTS & Onboarding (R5)
+- **Full English / Telugu / Hindi UI (`en` | `te` | `hi`):** Centralized translation dictionary in [i18n.ts](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/frontend/src/lib/i18n.ts) paired with [LanguageProvider.tsx](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/frontend/src/components/i18n/LanguageProvider.tsx) and the `EN | తెలుగు | हिन्दी` switcher in [Navbar.tsx](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/frontend/src/components/layout/Navbar.tsx) translates navigation, Home, Scheme Discovery, Scheme Details, Eligibility Checker, Message Verification (`/verify`), AI Assistant, Auth, Admin Governance Console, forms, badges, and errors without full page reloads (`toApiLanguage()` preserves existing `en`/`te` backend contracts while surfacing a transparent fallback notice for scheme fields stored only in English/Telugu).
+- **Browser-Native Multilingual Voice Accessibility (`$0` / Zero Paid APIs):** [speechTts.ts](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/frontend/src/lib/speechTts.ts) and [VoiceSpeechControls.tsx](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/frontend/src/components/ui/VoiceSpeechControls.tsx) extend Web Speech `window.speechSynthesis` across **English (`en-IN`)**, **Telugu (`te-IN`)**, and **Hindi (`hi-IN`)** on Eligibility Results, Message Verification verdicts, and AI Assistant answers—with **Listen**, **Replay / Restart**, **Stop**, voice-language switching, explicit unavailable-voice notices, and toggleable readable transcripts.
+- **Accessible 5-Step Citizen Onboarding:** [onboarding.ts](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/frontend/src/lib/onboarding.ts) and [OnboardingModal.tsx](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/frontend/src/components/onboarding/OnboardingModal.tsx) guide new citizens across scheme discovery, step-by-step eligibility checking, WhatsApp/Telegram scam verification, grounded AI assistance, and language/voice tools (`Next`, `Back`, `Skip`, `Finish`, keyboard `Escape` close, replayable anytime via `Guide` in the Navbar or Footer, stored locally in `localStorage` with zero backend bloat).
+- **Responsive Mobile (360px+) & WCAG Safeguards:** [globals.css](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/frontend/src/app/globals.css) and [layout.tsx](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/frontend/src/app/layout.tsx) provide a multilingual skip-to-main-content link, `overflow-x: clip` zero-overflow protection down to 360px width, high-contrast `:focus-visible` rings, `prefers-reduced-motion` support, accessible ARIA dialog/live/region landmarks, scrollable mobile admin tables, and `>= 40px` touch targets.
+
 ---
 
 ## 8. Testing Commands
 
 ```powershell
-# Backend suite (migration-independent; excludes test_migrations.py when alembic is unavailable)
-cd backend
-.\.venv\Scripts\python.exe -m pytest -v --ignore=tests/test_migrations.py
+# One-command full backend + frontend verification (from repository root)
+.\scripts\test-all.cmd
 
-# Full backend suite (once alembic is installed)
+# Backend full suite (includes AST migration-chain checks; skips Alembic SQL DDL generation only if alembic package is absent)
 cd backend
 .\.venv\Scripts\python.exe -m pytest -v
+
+# Backend statement coverage (Python stdlib trace + AST, threshold >= 60%)
+cd backend
+.\.venv\Scripts\python.exe scripts\measure_coverage.py --min-coverage 60
+
+# Frontend R5 i18n/TTS/onboarding/WCAG & Phase 5 verification UI tests (Node.js 24)
+cd frontend
+node --test tests/r5_accessibility_i18n.test.ts tests/phase5_verification_ui.test.ts
 
 # Frontend static checks and production build
 cd frontend
@@ -243,16 +335,18 @@ npm.cmd run build
 ## 9. HackWithAditya 2026 Demo Walkthrough
 
 1. Open `http://localhost:3000`: show System Status (`API: Running`, `Database: Running`, `AI Assistant: Running (Grounded Offline Fallback)`), registered categories, and verified badges.
-2. Toggle **EN / తెలుగు** in the top navigation bar to demonstrate bilingual UI and Telugu scheme names.
+2. Toggle **EN / తెలుగు / हिन्दी** in the top navigation bar (and open **Guide** to replay the 5-step citizen onboarding) to demonstrate instant multilingual UI across Home, Discover Schemes, Verify Message (`/verify`), Eligibility Checker, and AI Assistant.
 3. Visit `/schemes` and filter by `CENTRAL` (`PM-KISAN` — `Verified`) vs `STATE` (`AP Post-Matric Scholarships` — `Partially Verified`).
 4. Open `/schemes/pm-kisan`: generate a **Plain-Language Scheme Explanation**, then test the **Deterministic Eligibility Checker** for `ELIGIBLE`, `NOT_ELIGIBLE`, `INSUFFICIENT_INFORMATION`, and self-declared exemption → `MANUAL_REVIEW`.
 5. Open `/schemes/ap-post-matric-scholarship-rtf-mtf`: show the 8 visible `NEEDS_REVIEW` rules, submit `Domicile State = AP` to see `POTENTIALLY_ELIGIBLE` (1 passed, 8 `UNVERIFIED_RULE`), and ask `"Am I eligible for this scheme?"` in the embedded assistant to demonstrate automatic **Eligibility Checker Redirect**.
 6. Visit `/assistant` and ask `"What are the income limits for Ayushman Bharat?"` to show honest closed-world refusal without hallucination, followed by `"What benefits does PM-KISAN provide?"` with cited official `.gov.in` sources.
+7. Test **R4 RBAC & Security**: register a `CITIZEN` at `/register`, sign in at `/login`, visit `/admin` to verify HTTP `403` backend RBAC rejection for citizens, then sign in with the CLI-provisioned `ADMIN` account to manage user status, scheme verification status, and audit logs.
 
 ---
 
 ## 10. Known Limitations & Deployment Guidance
 
-- **Offline tooling gaps:** `alembic` is not installed in the offline local venv (`tests/test_migrations.py` excluded during local runs), and Docker Desktop / live PostgreSQL runtime validation have not been executed on this machine.
-- **Seeded scope & `NEEDS_REVIEW` boundaries:** `21` official schemes are seeded (`13` Central, `8` AP State). All `8` Andhra Pradesh schemes and `pm-ujjwala-yojana` remain `PARTIALLY_VERIFIED` with G.O./SECC rules marked `NEEDS_REVIEW`, so eligible applicants receive `POTENTIALLY_ELIGIBLE` rather than fabricated definitive approvals. Benchmark profiles (`citizen_test_profiles.json`) are synthetic test fixtures, and Telugu TTS voice quality depends on browser/OS Telugu voice packs.
-- **Production deployment:** Set `APP_ENV=production`, configure `DATABASE_URL` to PostgreSQL (SQLite is blocked in production), restrict `CORS_ORIGINS` to explicit HTTPS origins, run `alembic upgrade head` and `python -m app.db.seed`, set server-side `API_URL` on Next.js, and configure `AI_PROVIDER` + `AI_API_KEY` only if an upstream LLM is desired.
+- **Offline tooling gaps:** `alembic` is not installed in the offline local venv (`tests/test_migrations.py` excluded during local runs, so migration `0002_add_users_and_audit_logs.py` is created and inspected but requires `alembic upgrade head` once Alembic/PostgreSQL are available), and Docker Desktop / live PostgreSQL runtime validation have not been executed on this machine.
+- **In-memory security state:** Sliding-window rate limiter counters and server-side JWT `jti` revocation entries are stored in process memory (`app.state.rate_limiter` / in-memory set), so counters reset on server restart and are per-worker unless backed by Redis in multi-replica deployments.
+- **Seeded scope & `NEEDS_REVIEW` boundaries:** `21` official schemes are seeded (`13` Central, `8` AP State). All `8` Andhra Pradesh schemes and `pm-ujjwala-yojana` remain `PARTIALLY_VERIFIED` with G.O./SECC rules marked `NEEDS_REVIEW`, so eligible applicants receive `POTENTIALLY_ELIGIBLE` rather than fabricated definitive approvals. Benchmark profiles (`citizen_test_profiles.json`) are synthetic test fixtures; OS/browser voice availability determines native English/Telugu/Hindi TTS playback; and Hindi scheme database translations fall back cleanly to English/Telugu source records with a visible fallback banner.
+- **Production deployment:** Set `APP_ENV=production`, configure `DATABASE_URL` to PostgreSQL (SQLite is blocked in production), set `AUTH_SECRET_KEY` (>= 32 random chars), restrict `CORS_ORIGINS` to explicit HTTPS origins, run `alembic upgrade head`, `python -m app.db.seed`, and `python -m app.db.create_admin`, set server-side `API_URL` on Next.js, and configure `AI_PROVIDER` + `AI_API_KEY` only if an upstream LLM is desired.

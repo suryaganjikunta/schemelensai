@@ -17,7 +17,7 @@ RUN pip install -r requirements.txt
 
 COPY app ./app
 COPY alembic.ini ./
-COPY alembic ./alembic
+COPY migrations ./migrations
 
 USER runner
 EXPOSE 8000

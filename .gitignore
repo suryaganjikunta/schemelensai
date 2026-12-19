@@ -41,3 +41,6 @@ Thumbs.db
 *.db-journal
 *.db-wal
 *.db-shm
+
+# Downloaded OCR traineddata binaries (install locally via official tesseract-ocr/tessdata_fast)
+backend/.tessdata/

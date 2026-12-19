@@ -1,4 +1,10 @@
-export type Language = "en" | "te";
+export type Language = "en" | "te" | "hi";
+
+export type ApiLanguage = "en" | "te";
+
+export type VerifyApiLanguage = "en" | "te" | "hi";
+
+export type ConfidenceLevel = "HIGH" | "MEDIUM" | "LOW";
 
 export type GovernmentLevel = "CENTRAL" | "STATE";
 
@@ -29,6 +35,7 @@ export type RuleEvaluationStatus =
 export type LocalizedText = {
   en: string;
   te: string | null;
+  hi?: string | null;
 };
 
 export type CategorySummary = {
@@ -260,4 +267,608 @@ export type AssistantAnswer = {
   sources: SourceReference[];
   disclaimer: string;
   fallback_notice: string | null;
+};
+
+export type UserRole = "CITIZEN" | "ADMIN";
+
+export type UserProfile = {
+  id: string;
+  username: string;
+  email: string;
+  full_name: string | null;
+  role: UserRole;
+  is_active: boolean;
+  last_login_at: string | null;
+  created_at: string;
+};
+
+export type AuthLoginPayload = {
+  access_token: string;
+  token_type: "bearer";
+  expires_in: number;
+  user: UserProfile;
+};
+
+export type SessionState = {
+  authenticated: boolean;
+  user: UserProfile | null;
+};
+
+export type AdminOverview = {
+  total_users: number;
+  active_users: number;
+  admin_users: number;
+  citizen_users: number;
+  total_schemes: number;
+  schemes_by_verification_status: Record<string, number>;
+  total_audit_logs: number;
+};
+
+export type AdminUserList = {
+  items: UserProfile[];
+  total: number;
+  limit: number;
+  offset: number;
+};
+
+export type AdminAuditLogItem = {
+  id: string;
+  admin_user_id: string;
+  admin_username: string | null;
+  action: string;
+  target_type: string | null;
+  target_id: string | null;
+  summary: string;
+  created_at: string;
+};
+
+export type AdminAuditLogList = {
+  items: AdminAuditLogItem[];
+  total: number;
+  limit: number;
+  offset: number;
+};
+
+export type MessageChannel = "WHATSAPP" | "TELEGRAM" | "OCR_TEXT" | "WEB_PASTE" | "OTHER";
+
+export type VerificationVerdict =
+  | "LIKELY_GENUINE"
+  | "MISLEADING"
+  | "LIKELY_FAKE"
+  | "UNKNOWN_NEEDS_REVIEW";
+
+export type IndicatorSeverity = "POSITIVE" | "WARNING" | "CRITICAL";
+
+export type UrlTrustStatus =
+  | "OFFICIAL_MATCHED"
+  | "OFFICIAL_GOV_DOMAIN"
+  | "URL_SHORTENER"
+  | "SUSPICIOUS_DOMAIN"
+  | "UNVERIFIED_EXTERNAL";
+
+export type ClaimCheckStatus = "SUPPORTED" | "CONTRADICTED" | "UNVERIFIED";
+
+export type VerificationIndicatorItem = {
+  code: string;
+  severity: IndicatorSeverity;
+  title: string;
+  detail: string;
+};
+
+export type SuspiciousPhraseItem = {
+  code: string;
+  category: string;
+  severity: IndicatorSeverity;
+  matched_phrase: string;
+  snippet: string;
+  reason: string;
+};
+
+export type UrlCheckItem = {
+  url: string;
+  host: string;
+  status: UrlTrustStatus;
+  matched_scheme_slug: string | null;
+  official_url: string | null;
+  reason: string;
+  is_suspicious: boolean;
+};
+
+export type ClaimCheckItem = {
+  claim_type: string;
+  claimed_text: string;
+  status: ClaimCheckStatus;
+  expected_summary: string | null;
+  source_key: string | null;
+  reason: string;
+};
+
+export type MatchedVerifiedSchemeItem = {
+  slug: string;
+  name: LocalizedText;
+  verification_status: VerificationStatus;
+  official_url: string | null;
+};
+
+export type ClassifierAssessmentItem = {
+  predicted_label: string;
+  confidence: number;
+  probabilities: Record<string, number>;
+  top_risk_terms: string[];
+  train_sample_count: number;
+  model_name?: string;
+  calibration_note?: string;
+};
+
+export type EvidenceBreakdownItem = {
+  detected_evidence: string[];
+  inferred_risk: string[];
+  missing_evidence: string[];
+  uncertainty_notes: string[];
+  score_interpretation: string;
+};
+
+export type RiskBreakdownItem = {
+  url_risk: number;
+  phrase_risk: number;
+  claim_risk: number;
+  classifier_risk: number;
+  total_risk: number;
+  note: string;
+};
+
+export type HighlightSpanItem = {
+  start: number;
+  end: number;
+  text: string;
+  code: string;
+  category: string;
+  severity: IndicatorSeverity;
+  reason: string;
+};
+
+export type MessageVerifyRequest = {
+  message: string;
+  channel: MessageChannel;
+  language: VerifyApiLanguage;
+  scheme_slug?: string | null;
+};
+
+export type MessageVerifyResult = {
+  verdict: VerificationVerdict;
+  basis_note: string;
+  summary: string;
+  channel: MessageChannel;
+  language: VerifyApiLanguage;
+  matched_schemes: MatchedVerifiedSchemeItem[];
+  indicators: VerificationIndicatorItem[];
+  suspicious_phrases: SuspiciousPhraseItem[];
+  urls: UrlCheckItem[];
+  suspicious_urls: UrlCheckItem[];
+  claim_checks: ClaimCheckItem[];
+  official_sources: SourceReference[];
+  recommended_actions: string[];
+  disclaimer: string;
+  highlighted_terms: string[];
+  classifier_assessment: ClassifierAssessmentItem | null;
+  risk_score?: number;
+  confidence_level?: ConfidenceLevel;
+  confidence_reason?: string;
+  risk_breakdown?: RiskBreakdownItem | null;
+  analyzed_text?: string;
+  span_reference?: "redacted_normalized_text";
+  highlight_spans?: HighlightSpanItem[];
+  evidence_breakdown?: EvidenceBreakdownItem | null;
+};
+
+export type OcrCapabilityStatus = {
+  available: boolean;
+  engine: string;
+  supported_formats: string[];
+  supported_languages: string[];
+  max_upload_bytes: number;
+  setup_hint: string | null;
+};
+
+export type OcrExtractionMetadata = {
+  engine: string;
+  image_media_type: string;
+  image_width: number;
+  image_height: number;
+  image_size_bytes: number;
+  raw_ocr_text: string;
+  normalized_ocr_text: string;
+  removed_chrome_lines: string[];
+  repairs_applied: string[];
+  warnings: string[];
+  ocr_duration_ms?: number;
+};
+
+export type ScreenshotVerifyResult = {
+  ocr: OcrExtractionMetadata;
+  verification: MessageVerifyResult;
+};
+
+export type R2ClassMetrics = {
+  label: string;
+  support: number;
+  tp: number;
+  fp: number;
+  fn: number;
+  precision: number;
+  recall: number;
+  f1: number;
+};
+
+export type R2ModelMetrics = {
+  model_name: string;
+  total_evaluated: number;
+  correct: number;
+  accuracy: number;
+  macro_precision: number;
+  macro_recall: number;
+  macro_f1: number;
+  fake_precision: number;
+  fake_recall: number;
+  fake_f1: number;
+  avg_latency_ms: number;
+  false_positives_genuine_flagged?: number;
+  false_negatives_fake_missed_as_genuine?: number;
+  false_negatives_fake_missed_total?: number;
+  mean_confidence_correct?: number | null;
+  mean_confidence_incorrect?: number | null;
+  bootstrap_ci_95?: {
+    n_bootstrap: number;
+    confidence: number;
+    accuracy_ci: [number, number];
+    macro_f1_ci: [number, number];
+  };
+  per_class: Record<string, R2ClassMetrics>;
+  confusion_matrix: Record<string, Record<string, number>>;
+  predicted_columns: string[];
+  misclassified_samples: Array<{
+    id: string;
+    true_label: string;
+    predicted_label: string;
+    provenance: string;
+    language: string;
+    text_preview: string;
+  }>;
+};
+
+export type R2CrossValidationModel = {
+  model_name: string;
+  k_folds: number;
+  fold_accuracies: number[];
+  fold_macro_f1s: number[];
+  mean_accuracy: number;
+  std_accuracy: number;
+  mean_macro_f1: number;
+  std_macro_f1: number;
+};
+
+export type R2EvaluationMetrics = {
+  evaluated_at: string;
+  dataset_version: string;
+  seed: number;
+  test_ratio: number;
+  total_records: number;
+  train_count: number;
+  test_count: number;
+  schemes_covered_count: number;
+  label_distribution: Record<string, number>;
+  train_label_distribution: Record<string, number>;
+  test_label_distribution: Record<string, number>;
+  provenance_distribution: Record<string, number>;
+  language_distribution: Record<string, number>;
+  language_label_distribution: Record<string, Record<string, number>>;
+  leakage_checks: {
+    exact_id_overlap: number;
+    exact_text_overlap: number;
+    near_duplicate_count_0_92: number;
+    cross_split_near_duplicate_count_0_80: number;
+    cross_split_template_overlap_count: number;
+  };
+  honesty_disclosure: string;
+  models: Record<string, R2ModelMetrics>;
+  cross_validation: {
+    k_folds: number;
+    seed: number;
+    lexical_only: R2CrossValidationModel;
+    hybrid_feature: R2CrossValidationModel;
+    improved_linear?: R2CrossValidationModel;
+  };
+  calibration_comparison?: {
+    note: string;
+    baseline_hybrid_nb: {
+      brier_score: number;
+      ece: number;
+      temperature: number;
+    };
+    improved_linear: {
+      brier_score: number;
+      ece: number;
+      temperature: number;
+    };
+  };
+  per_language_metrics?: Record<
+    string,
+    {
+      support: number;
+      correct: number;
+      accuracy: number;
+      macro_f1: number;
+      low_support_warning: boolean;
+    }
+  >;
+  baseline_vs_improved?: {
+    reference_label: string;
+    baseline_hybrid_verifier_f1: number;
+    baseline_hybrid_verifier_acc: number;
+    baseline_hybrid_verifier_fake_precision: number;
+    baseline_hybrid_verifier_fake_recall: number;
+    improved_hybrid_verifier_f1: number;
+    improved_hybrid_verifier_acc: number;
+    improved_hybrid_verifier_fake_precision: number;
+    improved_hybrid_verifier_fake_recall: number;
+    delta_f1: number;
+    delta_acc: number;
+    delta_fake_precision: number;
+  };
+  error_analysis_by_language: Record<
+    string,
+    { evaluated: number; correct: number; errors: number }
+  >;
+  production_runtime_metadata?: {
+    active_pipeline: string;
+    active_classifier_class: string;
+    active_training_split: string;
+    active_calibration_temperature: number;
+    standalone_nb_deployed: boolean;
+    escalation_rule: string;
+    offline_vs_live_note: string;
+  };
+  v3_benchmark?: R2V3Benchmark | null;
+};
+
+export type R2V3SplitBlock = {
+  total: number;
+  models: Record<string, R2ModelMetrics>;
+  calibration_comparison: {
+    note: string;
+    baseline_hybrid_nb: { brier_score: number; ece: number; temperature: number };
+    improved_linear: { brier_score: number; ece: number; temperature: number };
+  };
+  per_language_metrics: Record<
+    string,
+    {
+      support: number;
+      correct: number;
+      accuracy: number;
+      macro_f1: number;
+      low_support_warning: boolean;
+    }
+  >;
+};
+
+export type R2V3Benchmark = {
+  dataset_version: string;
+  independent_version: string;
+  total_records: number;
+  independent_records: number;
+  split_methodology: string;
+  split_sizes: {
+    train: number;
+    val: number;
+    test: number;
+    independent_test: number;
+  };
+  label_distribution: Record<string, number>;
+  independent_label_distribution: Record<string, number>;
+  provenance_distribution: Record<string, number>;
+  independent_provenance_distribution: Record<string, number>;
+  synthetic_percentage: number;
+  independent_synthetic_percentage: number;
+  language_distribution: Record<string, number>;
+  language_label_distribution: Record<string, Record<string, number>>;
+  category_distribution: Record<string, number>;
+  unique_campaign_groups: number;
+  independent_unique_campaign_groups: number;
+  unscoped_missing_scheme_count: number;
+  leakage_checks: {
+    exact_id_overlap: number;
+    exact_text_overlap: number;
+    group_overlap_train_test: number;
+    group_overlap_train_val: number;
+    group_overlap_v3_independent: number;
+    template_overlap_train_test: number;
+    template_overlap_v3_independent: number;
+    near_dup_0_80_train_test: number;
+    near_dup_0_80_v3_independent: number;
+    overlap_with_v2_held_out_test: number;
+    internal_near_dups_v3_0_92: number;
+    internal_near_dups_independent_0_92: number;
+  };
+  controlled_vs_real_world_note: string;
+  dataset_audit_v2: {
+    dataset_version: string;
+    total_records: number;
+    synthetic_percentage: number;
+    unscoped_missing_scheme_count: number;
+    source_ref_overlap_across_split: string;
+    scheme_overlap_across_split: number;
+    criteria_overlap_across_split: string;
+    url_presence_pct_by_label: Record<string, number>;
+    key_weaknesses: string[];
+  };
+  train_only_group_cv: {
+    k_folds: number;
+    seed: number;
+    split_method: string;
+    lexical_only: R2CrossValidationModel;
+    hybrid_feature: R2CrossValidationModel;
+    improved_linear: R2CrossValidationModel;
+  };
+  validation_set: R2V3SplitBlock;
+  group_held_out_test: R2V3SplitBlock;
+  independent_test: R2V3SplitBlock;
+  robustness_audit: {
+    total_cases: number;
+    passed_cases: number;
+    pass_rate: number;
+    false_positives_genuine: number;
+    false_negatives_fake: number;
+    invariance_pairs_total: number;
+    invariance_pairs_consistent: number;
+    invariance_consistency_rate: number;
+    by_slice: Record<string, { total: number; passed: number }>;
+    failures: Array<{ slice: string; expected: string; predicted: string; preview: string }>;
+  };
+  limitations: string[];
+};
+
+export type FreshnessStatus = "FRESH" | "AGING" | "STALE" | "UNKNOWN";
+
+export type SourceRegistryItem = {
+  source_key: string;
+  title: string;
+  url: string;
+  authority: string;
+  document_type: string;
+  published_date: string | null;
+  accessed_at: string;
+  age_days: number;
+  freshness_status: FreshnessStatus;
+  notes: string | null;
+};
+
+export type SourceRegistryScheme = {
+  slug: string;
+  name: LocalizedText;
+  government_level: GovernmentLevel;
+  state_code: string | null;
+  verification_status: VerificationStatus;
+  official_url: string | null;
+  last_verified_at: string | null;
+  verified_rules_count: number;
+  needs_review_rules_count: number;
+  change_fingerprint: string;
+  sources: SourceRegistryItem[];
+};
+
+export type SourceRegistryResponse = {
+  summary: {
+    total_schemes: number;
+    total_sources: number;
+    central_schemes: number;
+    state_schemes: number;
+    by_verification_status: Record<string, number>;
+    freshness_counts: Record<string, number>;
+  };
+  schemes: SourceRegistryScheme[];
+};
+
+export type SchemeRecommendationItem = {
+  slug: string;
+  name: LocalizedText;
+  category_slug: string;
+  government_level: GovernmentLevel;
+  state_code: string | null;
+  verification_status: VerificationStatus;
+  outcome: EligibilityOutcome;
+  is_definitive: boolean;
+  relevance_score: number;
+  summary: string;
+  reasons: string[];
+  benefit_summary: LocalizedText | null;
+  missing_fields: string[];
+  required_documents_count: number;
+  verified_rules_count: number;
+  unverified_rules_count: number;
+  last_verified_at: string | null;
+  source_freshness: FreshnessStatus;
+  official_url: string | null;
+  checker_path: string;
+};
+
+export type SchemeRecommendResponse = {
+  total_evaluated: number;
+  recommended_count: number;
+  excluded_count: number;
+  profile_fields_mapped: string[];
+  recommendations: SchemeRecommendationItem[];
+  disclaimer: string;
+};
+
+export type FraudModerationStatus =
+  | "PENDING_REVIEW"
+  | "CONFIRMED_SCAM"
+  | "NEEDS_INFO"
+  | "DISMISSED";
+
+export type FraudReportItem = {
+  id: string;
+  redacted_excerpt: string;
+  channel: string;
+  language: string;
+  auto_verdict: string;
+  risk_score: number;
+  extracted_domains: string[];
+  detected_patterns: string[];
+  matched_scheme_slug: string | null;
+  moderation_status: FraudModerationStatus;
+  moderator_note: string | null;
+  reviewed_at: string | null;
+  created_at: string | null;
+};
+
+export type FraudAlertTrends = {
+  total_reports: number;
+  confirmed_scam_count: number;
+  pending_review_count: number;
+  needs_info_count: number;
+  dismissed_count: number;
+  top_suspicious_domains: Array<{ domain: string; count: number }>;
+  top_scam_patterns: Array<{ pattern: string; count: number }>;
+  top_targeted_schemes: Array<{ scheme_slug: string; count: number }>;
+  confirmed_alerts: FraudReportItem[];
+  honesty_note: string;
+};
+
+export type AdminFraudReportList = {
+  items: FraudReportItem[];
+  total: number;
+  limit: number;
+  offset: number;
+};
+
+export type AdminMonitoringSnapshot = {
+  generated_at: string;
+  system: {
+    database_up: boolean;
+    ocr_ready: boolean;
+    ocr_engine: string;
+    ocr_startup_ms: number | null;
+    telegram_mode: string;
+    telegram_polling_active: boolean;
+    ai_provider: string;
+  };
+  source_registry_summary: SourceRegistryResponse["summary"];
+  fraud_reports_summary: {
+    total_reports: number;
+    confirmed_scam_count: number;
+    pending_review_count: number;
+    needs_info_count: number;
+    dismissed_count: number;
+  };
+  r2_evaluation_summary: {
+    evaluated_at: string | null;
+    dataset_version: string | null;
+    total_records: number | null;
+    test_count: number | null;
+    accuracy: number | null;
+    macro_f1: number | null;
+    fake_precision: number | null;
+    fake_recall: number | null;
+  } | null;
 };

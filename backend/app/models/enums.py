@@ -31,3 +31,8 @@ class RuleOperator(StrEnum):
     BETWEEN = "BETWEEN"
     EXISTS = "EXISTS"
     CUSTOM = "CUSTOM"
+
+
+class UserRole(StrEnum):
+    CITIZEN = "CITIZEN"
+    ADMIN = "ADMIN"

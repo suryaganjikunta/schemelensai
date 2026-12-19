@@ -36,3 +36,9 @@ class MessageChannel(StrEnum):
     OCR_TEXT = "OCR_TEXT"
     WEB_PASTE = "WEB_PASTE"
     OTHER = "OTHER"
+
+
+class ConfidenceLevel(StrEnum):
+    HIGH = "HIGH"
+    MEDIUM = "MEDIUM"
+    LOW = "LOW"

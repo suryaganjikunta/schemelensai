@@ -1,5 +1,6 @@
 import { ShieldCheckIcon, AlertTriangleIcon } from "@/components/ui/Icons";
 import { StateBanner } from "@/components/ui/StateBanner";
+import { UI_COPY } from "@/lib/i18n";
 import type { ApiResult, AssistantStatus, Language } from "@/types/api";
 
 export function AssistantStatusCard({
@@ -9,15 +10,13 @@ export function AssistantStatusCard({
   statusResult: ApiResult<AssistantStatus>;
   lang: Language;
 }) {
+  const copy = UI_COPY[lang];
+
   if (!statusResult.ok) {
     return (
       <StateBanner
         tone="warning"
-        title={
-          lang === "te"
-            ? "సహాయక స్థితి అందుబాటులో లేదు"
-            : "Assistant service status unavailable"
-        }
+        title={copy.statusUnavailable}
         description={statusResult.message}
       />
     );
@@ -27,10 +26,10 @@ export function AssistantStatusCard({
   const isFallbackOnly = status.fallback_only || !status.llm_enabled;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs shadow-xs sm:px-5">
+    <div className="surface-card flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3.5 text-xs sm:px-5">
       <div className="flex flex-wrap items-center gap-2.5">
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-semibold ${
+          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-semibold ${
             isFallbackOnly
               ? "border-sky-200 bg-sky-50 text-sky-900"
               : "border-emerald-200 bg-emerald-50 text-emerald-800"
@@ -42,26 +41,13 @@ export function AssistantStatusCard({
             <ShieldCheckIcon className="h-3.5 w-3.5" />
           )}
           {isFallbackOnly
-            ? lang === "te"
-              ? "ఆఫ్‌లైన్ గ్రౌండెడ్ మోడ్ (Fallback)"
-              : "Grounded Offline Fallback Mode"
-            : lang === "te"
-              ? `AI + సురక్షిత ఫాల్‌బ్యాక్ (${status.configured_provider})`
-              : `AI Provider Configured (${status.configured_provider}) + Safe Fallback`}
+            ? copy.statusRunningFallback
+            : `${copy.statusRunningAi} (${status.configured_provider})`}
         </span>
-        <span className="text-slate-600">
-          {isFallbackOnly
-            ? lang === "te"
-              ? "బాహ్య API కీ అవసరం లేకుండా డేటాబేస్ ఆధారిత సమాధానాలు అందుబాటులో ఉన్నాయి."
-              : "Operating strictly from verified database records with zero paid API dependency."
-            : lang === "te"
-              ? "అందుబాటులో లేకపోతే స్వయంచాలకంగా డేటాబేస్ ఫాల్‌బ్యాక్ ఉపయోగించబడుతుంది."
-              : "Automatically falls back to offline DB-grounded responses if upstream AI is unavailable."}
-        </span>
+        <span className="text-slate-600">{copy.assistantSubtitle}</span>
       </div>
-      <span className="text-slate-500">
-        {lang === "te" ? "భాషలు:" : "Languages:"}{" "}
-        <strong className="text-slate-800">EN · తెలుగు</strong>
+      <span className="rounded-md bg-slate-100 px-2.5 py-1 text-slate-600">
+        {copy.languageLabel}: <strong className="text-[#0f2744]">EN · తెలుగు · हिन्दी</strong>
       </span>
     </div>
   );

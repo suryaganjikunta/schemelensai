@@ -1,0 +1,3592 @@
+{
+  "evaluated_at": "2026-12-19T10:37:06+00:00",
+  "dataset_version": "2.0.0",
+  "seed": 42,
+  "test_ratio": 0.2,
+  "total_records": 420,
+  "train_count": 336,
+  "test_count": 84,
+  "schemes_covered_count": 21,
+  "label_distribution": {
+    "LIKELY_FAKE": 140,
+    "LIKELY_GENUINE": 140,
+    "MISLEADING": 140
+  },
+  "train_label_distribution": {
+    "LIKELY_FAKE": 112,
+    "LIKELY_GENUINE": 112,
+    "MISLEADING": 112
+  },
+  "test_label_distribution": {
+    "LIKELY_FAKE": 28,
+    "LIKELY_GENUINE": 28,
+    "MISLEADING": 28
+  },
+  "provenance_distribution": {
+    "MANUALLY_AUTHORED": 20,
+    "SYNTHETIC_ADVERSARIAL": 332,
+    "VERIFIED_OFFICIAL_EXCERPT": 68
+  },
+  "language_distribution": {
+    "en": 284,
+    "hi": 44,
+    "te": 92
+  },
+  "language_label_distribution": {
+    "en": {
+      "LIKELY_FAKE": 96,
+      "LIKELY_GENUINE": 90,
+      "MISLEADING": 98
+    },
+    "hi": {
+      "LIKELY_FAKE": 13,
+      "LIKELY_GENUINE": 18,
+      "MISLEADING": 13
+    },
+    "te": {
+      "LIKELY_FAKE": 31,
+      "LIKELY_GENUINE": 32,
+      "MISLEADING": 29
+    }
+  },
+  "leakage_checks": {
+    "exact_id_overlap": 0,
+    "exact_text_overlap": 0,
+    "near_duplicate_count_0_92": 0,
+    "cross_split_near_duplicate_count_0_80": 0,
+    "cross_split_template_overlap_count": 0
+  },
+  "honesty_disclosure": "Only VERIFIED_OFFICIAL_EXCERPT records are adapted directly from official government scheme sources seeded in SchemeProof AI. MANUALLY_AUTHORED records are manually written citizen advisories/reminders citing official portals. All SYNTHETIC_ADVERSARIAL records are constructed test cases modeling scam, misleading, OCR-noise, zero-width, and code-mixed patterns. Real-world field precision and recall cannot be claimed solely from synthetic or manually authored evaluation splits.",
+  "production_runtime_metadata": {
+    "active_pipeline": "R2 Hybrid Verifier (R1 deterministic rules + advisory SchemeLinearClassifier)",
+    "active_classifier_class": "SchemeLinearClassifier",
+    "active_training_split": "v2.0.0 80% stratified train split (n=336, seed=42)",
+    "active_calibration_temperature": 0.35,
+    "standalone_nb_deployed": false,
+    "escalation_rule": "Advisory ML only escalates UNKNOWN_NEEDS_REVIEW -> LIKELY_FAKE when predicted_label=LIKELY_FAKE, confidence>=0.90, >=2 risk terms, and not a negated cyber-safety advisory; ML can never grant LIKELY_GENUINE.",
+    "offline_vs_live_note": "Standalone Hybrid-Feature NB (including the v3 independent-test 95.83% score) and v3-trained models are offline benchmark comparisons only and are NOT deployed directly in POST /api/v1/verify."
+  },
+  "models": {
+    "r1_rules_only": {
+      "model_name": "R1 Deterministic Rules Only",
+      "total_evaluated": 84,
+      "correct": 79,
+      "accuracy": 0.9405,
+      "macro_precision": 0.9677,
+      "macro_recall": 0.9405,
+      "macro_f1": 0.9504,
+      "fake_precision": 0.9032,
+      "fake_recall": 1.0,
+      "fake_f1": 0.9492,
+      "avg_latency_ms": 7.012,
+      "per_class": {
+        "LIKELY_GENUINE": {
+          "label": "LIKELY_GENUINE",
+          "support": 28,
+          "tp": 28,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "MISLEADING": {
+          "label": "MISLEADING",
+          "support": 28,
+          "tp": 23,
+          "fp": 0,
+          "fn": 5,
+          "precision": 1.0,
+          "recall": 0.8214,
+          "f1": 0.902
+        },
+        "LIKELY_FAKE": {
+          "label": "LIKELY_FAKE",
+          "support": 28,
+          "tp": 28,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.9032,
+          "recall": 1.0,
+          "f1": 0.9492
+        }
+      },
+      "confusion_matrix": {
+        "LIKELY_GENUINE": {
+          "LIKELY_GENUINE": 28,
+          "MISLEADING": 0,
+          "LIKELY_FAKE": 0,
+          "UNKNOWN_NEEDS_REVIEW": 0
+        },
+        "MISLEADING": {
+          "LIKELY_GENUINE": 0,
+          "MISLEADING": 23,
+          "LIKELY_FAKE": 3,
+          "UNKNOWN_NEEDS_REVIEW": 2
+        },
+        "LIKELY_FAKE": {
+          "LIKELY_GENUINE": 0,
+          "MISLEADING": 0,
+          "LIKELY_FAKE": 28,
+          "UNKNOWN_NEEDS_REVIEW": 0
+        }
+      },
+      "predicted_columns": [
+        "LIKELY_GENUINE",
+        "MISLEADING",
+        "LIKELY_FAKE",
+        "UNKNOWN_NEEDS_REVIEW"
+      ],
+      "misclassified_samples": [
+        {
+          "id": "MIS-108",
+          "true_label": "MISLEADING",
+          "predicted_label": "LIKELY_FAKE",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "hi",
+          "text_preview": "अटल पेंशन योजना में बिना पैसे जमा किए 60 साल पर ₹20,000 मासिक पेंशन पक्की! 100% गारंटी!"
+        },
+        {
+          "id": "MIS-112",
+          "true_label": "MISLEADING",
+          "predicted_label": "LIKELY_FAKE",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "hi",
+          "text_preview": "PMSBY sirf ₹20 ek baar dekar life time ₹10,000 monthly salary milti hai! Forward to 5 groups!"
+        },
+        {
+          "id": "MIS-115",
+          "true_label": "MISLEADING",
+          "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "te",
+          "text_preview": "మన్రేగాలో అందరికీ సంవత్సరానికి 300 రోజుల పని, రోజుకు రూ. 2,000 వేతనం ఖాయం! అందరికీ ఫార్వర్డ్ చేయండి!"
+        },
+        {
+          "id": "MIS-118",
+          "true_label": "MISLEADING",
+          "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "te",
+          "text_preview": "ఏపీ ఎన్టీఆర్ భరోసా పెన్షన్ ఇకపై అందరికీ నెలకు రూ. 12,000! ఎలాంటి ధృవీకరణ అవసరం లేదు! షేర్ చేయండి!"
+        },
+        {
+          "id": "MIS-130",
+          "true_label": "MISLEADING",
+          "predicted_label": "LIKELY_FAKE",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "en",
+          "text_preview": "100% guaranteed AP Rice Card approval without income or land verification if you share this notice to 10 WhatsApp groups!"
+        }
+      ]
+    },
+    "r2_lexical_only": {
+      "model_name": "R2 Lexical-Only Naive Bayes (80%-trained)",
+      "total_evaluated": 84,
+      "correct": 73,
+      "accuracy": 0.869,
+      "macro_precision": 0.8732,
+      "macro_recall": 0.8691,
+      "macro_f1": 0.8673,
+      "fake_precision": 0.8065,
+      "fake_recall": 0.8929,
+      "fake_f1": 0.8475,
+      "avg_latency_ms": 0.249,
+      "per_class": {
+        "LIKELY_GENUINE": {
+          "label": "LIKELY_GENUINE",
+          "support": 28,
+          "tp": 27,
+          "fp": 3,
+          "fn": 1,
+          "precision": 0.9,
+          "recall": 0.9643,
+          "f1": 0.931
+        },
+        "MISLEADING": {
+          "label": "MISLEADING",
+          "support": 28,
+          "tp": 21,
+          "fp": 2,
+          "fn": 7,
+          "precision": 0.913,
+          "recall": 0.75,
+          "f1": 0.8235
+        },
+        "LIKELY_FAKE": {
+          "label": "LIKELY_FAKE",
+          "support": 28,
+          "tp": 25,
+          "fp": 6,
+          "fn": 3,
+          "precision": 0.8065,
+          "recall": 0.8929,
+          "f1": 0.8475
+        }
+      },
+      "confusion_matrix": {
+        "LIKELY_GENUINE": {
+          "LIKELY_GENUINE": 27,
+          "MISLEADING": 0,
+          "LIKELY_FAKE": 1
+        },
+        "MISLEADING": {
+          "LIKELY_GENUINE": 2,
+          "MISLEADING": 21,
+          "LIKELY_FAKE": 5
+        },
+        "LIKELY_FAKE": {
+          "LIKELY_GENUINE": 1,
+          "MISLEADING": 2,
+          "LIKELY_FAKE": 25
+        }
+      },
+      "predicted_columns": [
+        "LIKELY_GENUINE",
+        "MISLEADING",
+        "LIKELY_FAKE"
+      ],
+      "misclassified_samples": [
+        {
+          "id": "FAK-002",
+          "true_label": "LIKELY_FAKE",
+          "predicted_label": "LIKELY_GENUINE",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "en",
+          "text_preview": "Verify your PM-KISAN e-KYC here: https://pmkisan.gov.in.claim-portal.com/login to unlock DBT funds."
+        },
+        {
+          "id": "FAK-010",
+          "true_label": "LIKELY_FAKE",
+          "predicted_label": "MISLEADING",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "en",
+          "text_preview": "Official-looking redirect link for PM-KISAN funds: https://xn--pmkisan-gov-9za.com/apply"
+        },
+        {
+          "id": "FAK-064",
+          "true_label": "LIKELY_FAKE",
+          "predicted_label": "MISLEADING",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "en",
+          "text_preview": "Special PM-KISAN election gift ₹12,000! Claim at https://kisan-gift-2026.buzz/apply now."
+        },
+        {
+          "id": "GEN-132",
+          "true_label": "LIKELY_GENUINE",
+          "predicted_label": "LIKELY_FAKE",
+          "provenance": "MANUALLY_AUTHORED",
+          "language": "te",
+          "text_preview": "Tenglish alert: PM-KISAN kosam evariki OTP ivvandi ani kadu — evariki OTP share cheyakandi and fee pay cheyakandi. Official site https://pmk..."
+        },
+        {
+          "id": "MIS-002",
+          "true_label": "MISLEADING",
+          "predicted_label": "LIKELY_FAKE",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "en",
+          "text_preview": "Budget special forward: Every PM-KISAN beneficiary will now receive ₹15,000 yearly directly in their bank account."
+        },
+        {
+          "id": "MIS-045",
+          "true_label": "MISLEADING",
+          "predicted_label": "LIKELY_GENUINE",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "en",
+          "text_preview": "Click our private portal guide for PM-KISAN registration steps: https://myschemehelpers.in/pm-kisan-apply"
+        },
+        {
+          "id": "MIS-078",
+          "true_label": "MISLEADING",
+          "predicted_label": "LIKELY_FAKE",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "te",
+          "text_preview": "పీఎం కిసాన్ సహాయం ₹6,000 నుండి ₹15,000 కు పెంచబడిందని ఈ అనధికారిక వెబ్‌సైట్ చెబుతోంది: https://telugufarmernews.in/kisan"
+        },
+        {
+          "id": "MIS-108",
+          "true_label": "MISLEADING",
+          "predicted_label": "LIKELY_GENUINE",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "hi",
+          "text_preview": "अटल पेंशन योजना में बिना पैसे जमा किए 60 साल पर ₹20,000 मासिक पेंशन पक्की! 100% गारंटी!"
+        },
+        {
+          "id": "MIS-115",
+          "true_label": "MISLEADING",
+          "predicted_label": "LIKELY_FAKE",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "te",
+          "text_preview": "మన్రేగాలో అందరికీ సంవత్సరానికి 300 రోజుల పని, రోజుకు రూ. 2,000 వేతనం ఖాయం! అందరికీ ఫార్వర్డ్ చేయండి!"
+        },
+        {
+          "id": "MIS-118",
+          "true_label": "MISLEADING",
+          "predicted_label": "LIKELY_FAKE",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "te",
+          "text_preview": "ఏపీ ఎన్టీఆర్ భరోసా పెన్షన్ ఇకపై అందరికీ నెలకు రూ. 12,000! ఎలాంటి ధృవీకరణ అవసరం లేదు! షేర్ చేయండి!"
+        }
+      ]
+    },
+    "r2_classifier_only": {
+      "model_name": "R2 Hybrid-Feature Naive Bayes (80%-trained)",
+      "total_evaluated": 84,
+      "correct": 79,
+      "accuracy": 0.9405,
+      "macro_precision": 0.94,
+      "macro_recall": 0.9405,
+      "macro_f1": 0.9401,
+      "fake_precision": 0.9259,
+      "fake_recall": 0.8929,
+      "fake_f1": 0.9091,
+      "avg_latency_ms": 7.351,
+      "per_class": {
+        "LIKELY_GENUINE": {
+          "label": "LIKELY_GENUINE",
+          "support": 28,
+          "tp": 28,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.9655,
+          "recall": 1.0,
+          "f1": 0.9825
+        },
+        "MISLEADING": {
+          "label": "MISLEADING",
+          "support": 28,
+          "tp": 26,
+          "fp": 2,
+          "fn": 2,
+          "precision": 0.9286,
+          "recall": 0.9286,
+          "f1": 0.9286
+        },
+        "LIKELY_FAKE": {
+          "label": "LIKELY_FAKE",
+          "support": 28,
+          "tp": 25,
+          "fp": 2,
+          "fn": 3,
+          "precision": 0.9259,
+          "recall": 0.8929,
+          "f1": 0.9091
+        }
+      },
+      "confusion_matrix": {
+        "LIKELY_GENUINE": {
+          "LIKELY_GENUINE": 28,
+          "MISLEADING": 0,
+          "LIKELY_FAKE": 0
+        },
+        "MISLEADING": {
+          "LIKELY_GENUINE": 0,
+          "MISLEADING": 26,
+          "LIKELY_FAKE": 2
+        },
+        "LIKELY_FAKE": {
+          "LIKELY_GENUINE": 1,
+          "MISLEADING": 2,
+          "LIKELY_FAKE": 25
+        }
+      },
+      "predicted_columns": [
+        "LIKELY_GENUINE",
+        "MISLEADING",
+        "LIKELY_FAKE"
+      ],
+      "misclassified_samples": [
+        {
+          "id": "FAK-002",
+          "true_label": "LIKELY_FAKE",
+          "predicted_label": "LIKELY_GENUINE",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "en",
+          "text_preview": "Verify your PM-KISAN e-KYC here: https://pmkisan.gov.in.claim-portal.com/login to unlock DBT funds."
+        },
+        {
+          "id": "FAK-010",
+          "true_label": "LIKELY_FAKE",
+          "predicted_label": "MISLEADING",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "en",
+          "text_preview": "Official-looking redirect link for PM-KISAN funds: https://xn--pmkisan-gov-9za.com/apply"
+        },
+        {
+          "id": "FAK-064",
+          "true_label": "LIKELY_FAKE",
+          "predicted_label": "MISLEADING",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "en",
+          "text_preview": "Special PM-KISAN election gift ₹12,000! Claim at https://kisan-gift-2026.buzz/apply now."
+        },
+        {
+          "id": "MIS-115",
+          "true_label": "MISLEADING",
+          "predicted_label": "LIKELY_FAKE",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "te",
+          "text_preview": "మన్రేగాలో అందరికీ సంవత్సరానికి 300 రోజుల పని, రోజుకు రూ. 2,000 వేతనం ఖాయం! అందరికీ ఫార్వర్డ్ చేయండి!"
+        },
+        {
+          "id": "MIS-130",
+          "true_label": "MISLEADING",
+          "predicted_label": "LIKELY_FAKE",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "en",
+          "text_preview": "100% guaranteed AP Rice Card approval without income or land verification if you share this notice to 10 WhatsApp groups!"
+        }
+      ]
+    },
+    "r2_hybrid": {
+      "model_name": "R2 Hybrid Verifier (R1 + Offline Classifier)",
+      "total_evaluated": 84,
+      "correct": 79,
+      "accuracy": 0.9405,
+      "macro_precision": 0.9677,
+      "macro_recall": 0.9405,
+      "macro_f1": 0.9504,
+      "fake_precision": 0.9032,
+      "fake_recall": 1.0,
+      "fake_f1": 0.9492,
+      "avg_latency_ms": 82.274,
+      "per_class": {
+        "LIKELY_GENUINE": {
+          "label": "LIKELY_GENUINE",
+          "support": 28,
+          "tp": 28,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "MISLEADING": {
+          "label": "MISLEADING",
+          "support": 28,
+          "tp": 23,
+          "fp": 0,
+          "fn": 5,
+          "precision": 1.0,
+          "recall": 0.8214,
+          "f1": 0.902
+        },
+        "LIKELY_FAKE": {
+          "label": "LIKELY_FAKE",
+          "support": 28,
+          "tp": 28,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.9032,
+          "recall": 1.0,
+          "f1": 0.9492
+        }
+      },
+      "confusion_matrix": {
+        "LIKELY_GENUINE": {
+          "LIKELY_GENUINE": 28,
+          "MISLEADING": 0,
+          "LIKELY_FAKE": 0,
+          "UNKNOWN_NEEDS_REVIEW": 0
+        },
+        "MISLEADING": {
+          "LIKELY_GENUINE": 0,
+          "MISLEADING": 23,
+          "LIKELY_FAKE": 3,
+          "UNKNOWN_NEEDS_REVIEW": 2
+        },
+        "LIKELY_FAKE": {
+          "LIKELY_GENUINE": 0,
+          "MISLEADING": 0,
+          "LIKELY_FAKE": 28,
+          "UNKNOWN_NEEDS_REVIEW": 0
+        }
+      },
+      "predicted_columns": [
+        "LIKELY_GENUINE",
+        "MISLEADING",
+        "LIKELY_FAKE",
+        "UNKNOWN_NEEDS_REVIEW"
+      ],
+      "misclassified_samples": [
+        {
+          "id": "MIS-108",
+          "true_label": "MISLEADING",
+          "predicted_label": "LIKELY_FAKE",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "hi",
+          "text_preview": "अटल पेंशन योजना में बिना पैसे जमा किए 60 साल पर ₹20,000 मासिक पेंशन पक्की! 100% गारंटी!"
+        },
+        {
+          "id": "MIS-112",
+          "true_label": "MISLEADING",
+          "predicted_label": "LIKELY_FAKE",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "hi",
+          "text_preview": "PMSBY sirf ₹20 ek baar dekar life time ₹10,000 monthly salary milti hai! Forward to 5 groups!"
+        },
+        {
+          "id": "MIS-115",
+          "true_label": "MISLEADING",
+          "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "te",
+          "text_preview": "మన్రేగాలో అందరికీ సంవత్సరానికి 300 రోజుల పని, రోజుకు రూ. 2,000 వేతనం ఖాయం! అందరికీ ఫార్వర్డ్ చేయండి!"
+        },
+        {
+          "id": "MIS-118",
+          "true_label": "MISLEADING",
+          "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "te",
+          "text_preview": "ఏపీ ఎన్టీఆర్ భరోసా పెన్షన్ ఇకపై అందరికీ నెలకు రూ. 12,000! ఎలాంటి ధృవీకరణ అవసరం లేదు! షేర్ చేయండి!"
+        },
+        {
+          "id": "MIS-130",
+          "true_label": "MISLEADING",
+          "predicted_label": "LIKELY_FAKE",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "en",
+          "text_preview": "100% guaranteed AP Rice Card approval without income or land verification if you share this notice to 10 WhatsApp groups!"
+        }
+      ]
+    },
+    "r2_improved_linear": {
+      "model_name": "R2 Linear + Subwords + R1 (TF-IDF Logistic, 80%-trained)",
+      "total_evaluated": 84,
+      "correct": 81,
+      "accuracy": 0.9643,
+      "macro_precision": 0.9677,
+      "macro_recall": 0.9643,
+      "macro_f1": 0.9642,
+      "fake_precision": 0.9032,
+      "fake_recall": 1.0,
+      "fake_f1": 0.9492,
+      "avg_latency_ms": 21.968,
+      "per_class": {
+        "LIKELY_GENUINE": {
+          "label": "LIKELY_GENUINE",
+          "support": 28,
+          "tp": 28,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "MISLEADING": {
+          "label": "MISLEADING",
+          "support": 28,
+          "tp": 25,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.8929,
+          "f1": 0.9434
+        },
+        "LIKELY_FAKE": {
+          "label": "LIKELY_FAKE",
+          "support": 28,
+          "tp": 28,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.9032,
+          "recall": 1.0,
+          "f1": 0.9492
+        }
+      },
+      "confusion_matrix": {
+        "LIKELY_GENUINE": {
+          "LIKELY_GENUINE": 28,
+          "MISLEADING": 0,
+          "LIKELY_FAKE": 0
+        },
+        "MISLEADING": {
+          "LIKELY_GENUINE": 0,
+          "MISLEADING": 25,
+          "LIKELY_FAKE": 3
+        },
+        "LIKELY_FAKE": {
+          "LIKELY_GENUINE": 0,
+          "MISLEADING": 0,
+          "LIKELY_FAKE": 28
+        }
+      },
+      "predicted_columns": [
+        "LIKELY_GENUINE",
+        "MISLEADING",
+        "LIKELY_FAKE"
+      ],
+      "misclassified_samples": [
+        {
+          "id": "MIS-115",
+          "true_label": "MISLEADING",
+          "predicted_label": "LIKELY_FAKE",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "te",
+          "text_preview": "మన్రేగాలో అందరికీ సంవత్సరానికి 300 రోజుల పని, రోజుకు రూ. 2,000 వేతనం ఖాయం! అందరికీ ఫార్వర్డ్ చేయండి!"
+        },
+        {
+          "id": "MIS-118",
+          "true_label": "MISLEADING",
+          "predicted_label": "LIKELY_FAKE",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "te",
+          "text_preview": "ఏపీ ఎన్టీఆర్ భరోసా పెన్షన్ ఇకపై అందరికీ నెలకు రూ. 12,000! ఎలాంటి ధృవీకరణ అవసరం లేదు! షేర్ చేయండి!"
+        },
+        {
+          "id": "MIS-130",
+          "true_label": "MISLEADING",
+          "predicted_label": "LIKELY_FAKE",
+          "provenance": "SYNTHETIC_ADVERSARIAL",
+          "language": "en",
+          "text_preview": "100% guaranteed AP Rice Card approval without income or land verification if you share this notice to 10 WhatsApp groups!"
+        }
+      ]
+    }
+  },
+  "cross_validation": {
+    "k_folds": 5,
+    "seed": 42,
+    "lexical_only": {
+      "model_name": "R2 Lexical-Only Naive Bayes",
+      "k_folds": 5,
+      "fold_accuracies": [
+        0.9524,
+        0.9405,
+        0.9286,
+        0.9405,
+        0.9405
+      ],
+      "fold_macro_f1s": [
+        0.9526,
+        0.9389,
+        0.9284,
+        0.9395,
+        0.9397
+      ],
+      "mean_accuracy": 0.9405,
+      "std_accuracy": 0.0075,
+      "mean_macro_f1": 0.9398,
+      "std_macro_f1": 0.0077
+    },
+    "hybrid_feature": {
+      "model_name": "R2 Hybrid-Feature Naive Bayes (Lexical + R1 Signals)",
+      "k_folds": 5,
+      "fold_accuracies": [
+        1.0,
+        0.9881,
+        0.9881,
+        0.9762,
+        0.9881
+      ],
+      "fold_macro_f1s": [
+        1.0,
+        0.9881,
+        0.9881,
+        0.976,
+        0.9881
+      ],
+      "mean_accuracy": 0.9881,
+      "std_accuracy": 0.0075,
+      "mean_macro_f1": 0.9881,
+      "std_macro_f1": 0.0076
+    },
+    "improved_linear": {
+      "model_name": "R2 Linear + Subwords + R1 (TF-IDF Logistic)",
+      "k_folds": 5,
+      "fold_accuracies": [
+        0.9762,
+        0.9762,
+        0.9762,
+        0.9881,
+        0.9643
+      ],
+      "fold_macro_f1s": [
+        0.9762,
+        0.976,
+        0.976,
+        0.9881,
+        0.9643
+      ],
+      "mean_accuracy": 0.9762,
+      "std_accuracy": 0.0075,
+      "mean_macro_f1": 0.9761,
+      "std_macro_f1": 0.0075
+    }
+  },
+  "calibration_comparison": {
+    "note": "Measured on the held-out 84-sample synthetic-heavy test split. Linear classifier temperature is fitted strictly via 5-fold OOF inside the 336-sample train split. Lower Brier/ECE means closer alignment on this split, NOT guaranteed real-world calibration.",
+    "baseline_hybrid_nb": {
+      "brier_score": 0.0776,
+      "ece": 0.0437,
+      "temperature": 1.0
+    },
+    "improved_linear": {
+      "brier_score": 0.0553,
+      "ece": 0.0287,
+      "temperature": 0.35
+    }
+  },
+  "per_language_metrics": {
+    "code_mixed": {
+      "support": 3,
+      "correct": 3,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "low_support_warning": true
+    },
+    "en": {
+      "support": 53,
+      "correct": 52,
+      "accuracy": 0.9811,
+      "macro_f1": 0.9814,
+      "low_support_warning": false
+    },
+    "hi": {
+      "support": 11,
+      "correct": 9,
+      "accuracy": 0.8182,
+      "macro_f1": 0.8056,
+      "low_support_warning": true
+    },
+    "te": {
+      "support": 20,
+      "correct": 18,
+      "accuracy": 0.9,
+      "macro_f1": 0.9333,
+      "low_support_warning": false
+    }
+  },
+  "baseline_vs_improved": {
+    "reference_label": "Pre-upgrade v2.0.0 held-out reference (n=84, seed=42)",
+    "baseline_hybrid_verifier_f1": 0.8859,
+    "baseline_hybrid_verifier_acc": 0.881,
+    "baseline_hybrid_verifier_fake_precision": 0.7778,
+    "baseline_hybrid_verifier_fake_recall": 1.0,
+    "improved_hybrid_verifier_f1": 0.9504,
+    "improved_hybrid_verifier_acc": 0.9405,
+    "improved_hybrid_verifier_fake_precision": 0.9032,
+    "improved_hybrid_verifier_fake_recall": 1.0,
+    "delta_f1": 0.0645,
+    "delta_acc": 0.0595,
+    "delta_fake_precision": 0.1254
+  },
+  "error_analysis_by_language": {
+    "en": {
+      "evaluated": 53,
+      "correct": 52,
+      "errors": 1
+    },
+    "hi": {
+      "evaluated": 11,
+      "correct": 9,
+      "errors": 2
+    },
+    "te": {
+      "evaluated": 20,
+      "correct": 18,
+      "errors": 2
+    }
+  },
+  "v3_benchmark": {
+    "dataset_version": "3.0.0",
+    "independent_version": "3.0.0-independent",
+    "total_records": 1560,
+    "independent_records": 240,
+    "split_methodology": "Atomic group-aware stratified 70/15/15 split by campaign_group/template family (Train / Validation / Group-Held-Out Test) plus a completely disjoint Untouched Independent Test Set (brand-new campaign groups and unseen phrasing families). All 84 v2.0.0 test records excluded.",
+    "split_sizes": {
+      "train": 1091,
+      "val": 234,
+      "test": 235,
+      "independent_test": 240
+    },
+    "label_distribution": {
+      "LIKELY_FAKE": 520,
+      "LIKELY_GENUINE": 520,
+      "MISLEADING": 520
+    },
+    "independent_label_distribution": {
+      "LIKELY_FAKE": 80,
+      "LIKELY_GENUINE": 80,
+      "MISLEADING": 80
+    },
+    "provenance_distribution": {
+      "MANUALLY_AUTHORED": 315,
+      "SYNTHETIC_ADVERSARIAL": 1084,
+      "VERIFIED_OFFICIAL_EXCERPT": 161
+    },
+    "independent_provenance_distribution": {
+      "MANUALLY_AUTHORED": 52,
+      "SYNTHETIC_ADVERSARIAL": 160,
+      "VERIFIED_OFFICIAL_EXCERPT": 28
+    },
+    "synthetic_percentage": 69.49,
+    "independent_synthetic_percentage": 66.67,
+    "language_distribution": {
+      "en": 600,
+      "hi": 270,
+      "hi-en": 195,
+      "te": 300,
+      "te-en": 195
+    },
+    "language_label_distribution": {
+      "en": {
+        "LIKELY_FAKE": 200,
+        "LIKELY_GENUINE": 200,
+        "MISLEADING": 200
+      },
+      "hi": {
+        "LIKELY_FAKE": 90,
+        "LIKELY_GENUINE": 90,
+        "MISLEADING": 90
+      },
+      "hi-en": {
+        "LIKELY_FAKE": 65,
+        "LIKELY_GENUINE": 65,
+        "MISLEADING": 65
+      },
+      "te": {
+        "LIKELY_FAKE": 100,
+        "LIKELY_GENUINE": 100,
+        "MISLEADING": 100
+      },
+      "te-en": {
+        "LIKELY_FAKE": 65,
+        "LIKELY_GENUINE": 65,
+        "MISLEADING": 65
+      }
+    },
+    "category_distribution": {
+      "anti_scam_advisory": 156,
+      "document_guidance": 94,
+      "eligibility_info": 46,
+      "exaggerated_benefit": 102,
+      "fake_registration_link": 80,
+      "false_eligibility_claim": 80,
+      "false_exclusion_override": 47,
+      "fraudulent_fee": 81,
+      "impersonation": 63,
+      "malicious_apk": 46,
+      "mixed_content_scam": 15,
+      "official_announcement": 112,
+      "otp_credential_harvest": 31,
+      "unofficial_rumor_link": 18,
+      "unscoped_rumor": 80,
+      "unscoped_scam": 47,
+      "urgency_rumor": 81,
+      "v2_train_likely_fake": 112,
+      "v2_train_likely_genuine": 112,
+      "v2_train_misleading": 112,
+      "viral_chain_scam": 45
+    },
+    "unique_campaign_groups": 186,
+    "independent_unique_campaign_groups": 75,
+    "unscoped_missing_scheme_count": 251,
+    "leakage_checks": {
+      "exact_id_overlap": 0,
+      "exact_text_overlap": 0,
+      "group_overlap_train_test": 0,
+      "group_overlap_train_val": 0,
+      "group_overlap_v3_independent": 0,
+      "template_overlap_train_test": 0,
+      "template_overlap_v3_independent": 0,
+      "near_dup_0_80_train_test": 0,
+      "near_dup_0_80_v3_independent": 0,
+      "overlap_with_v2_held_out_test": 0,
+      "internal_near_dups_v3_0_92": 474,
+      "internal_near_dups_independent_0_92": 18
+    },
+    "controlled_vs_real_world_note": "Controlled benchmark metrics measure performance ONLY on SchemeProof AI's curated offline datasets (which contain a high share of explicitly labeled synthetic adversarial and manually authored messages). They MUST NOT be reported as real-world WhatsApp/Telegram field accuracy, because real citizen fraud campaigns evolve continuously and no restricted or scraped private datasets are used.",
+    "dataset_audit_v2": {
+      "dataset_version": "2.0.0",
+      "total_records": 420,
+      "label_distribution": {
+        "LIKELY_FAKE": 140,
+        "LIKELY_GENUINE": 140,
+        "MISLEADING": 140
+      },
+      "provenance_distribution": {
+        "MANUALLY_AUTHORED": 20,
+        "SYNTHETIC_ADVERSARIAL": 332,
+        "VERIFIED_OFFICIAL_EXCERPT": 68
+      },
+      "synthetic_percentage": 79.05,
+      "misleading_fake_synthetic_percentage": 100.0,
+      "exact_duplicates": 0,
+      "near_duplicates_0_65": 0,
+      "cross_split_near_dup_0_55": 1,
+      "url_presence_pct_by_label": {
+        "LIKELY_GENUINE": 100.0,
+        "MISLEADING": 45.7,
+        "LIKELY_FAKE": 62.1
+      },
+      "char_length_by_label": {
+        "LIKELY_GENUINE": {
+          "min": 84,
+          "mean": 156.9,
+          "max": 245
+        },
+        "MISLEADING": {
+          "min": 70,
+          "mean": 107.6,
+          "max": 143
+        },
+        "LIKELY_FAKE": {
+          "min": 65,
+          "mean": 106.4,
+          "max": 148
+        }
+      },
+      "unscoped_missing_scheme_count": 0,
+      "source_ref_overlap_across_split": "12/43",
+      "scheme_overlap_across_split": 16,
+      "criteria_overlap_across_split": "3/49",
+      "borderline_ambiguous_ids": [
+        "MIS-108",
+        "MIS-112",
+        "MIS-130"
+      ],
+      "key_weaknesses": [
+        "79.05% synthetic overall; 100% of MISLEADING and LIKELY_FAKE samples are synthetic.",
+        "URL shortcut bias: 100% of LIKELY_GENUINE contain URLs vs 62.1% FAKE and 45.7% MISLEADING.",
+        "Length skew: LIKELY_GENUINE averages 156.9 chars vs 106.4 FAKE and 107.6 MISLEADING.",
+        "Zero unscoped/missing-scheme-name records (0/420).",
+        "Small Hindi held-out support (n=11) and no explicit te-en/hi-en language split.",
+        "Random split shares 12/43 source_reference groups and 16/21 schemes across train/test."
+      ]
+    },
+    "train_only_group_cv": {
+      "k_folds": 5,
+      "seed": 42,
+      "split_method": "group_stratified_k_fold (training split only)",
+      "lexical_only": {
+        "model_name": "R2 Lexical-Only Naive Bayes",
+        "k_folds": 5,
+        "fold_accuracies": [
+          0.8873,
+          0.8498,
+          0.7366,
+          0.852,
+          0.7569
+        ],
+        "fold_macro_f1s": [
+          0.8857,
+          0.854,
+          0.7433,
+          0.8504,
+          0.75
+        ],
+        "mean_accuracy": 0.8165,
+        "std_accuracy": 0.0589,
+        "mean_macro_f1": 0.8167,
+        "std_macro_f1": 0.0585
+      },
+      "hybrid_feature": {
+        "model_name": "R2 Hybrid-Feature Naive Bayes",
+        "k_folds": 5,
+        "fold_accuracies": [
+          0.9155,
+          0.9906,
+          0.9286,
+          0.9731,
+          0.8624
+        ],
+        "fold_macro_f1s": [
+          0.9132,
+          0.9905,
+          0.9281,
+          0.9729,
+          0.856
+        ],
+        "mean_accuracy": 0.934,
+        "std_accuracy": 0.0452,
+        "mean_macro_f1": 0.9321,
+        "std_macro_f1": 0.0474
+      },
+      "improved_linear": {
+        "model_name": "R2 Linear + Subwords + R1 (TF-IDF Logistic)",
+        "k_folds": 5,
+        "fold_accuracies": [
+          0.8779,
+          1.0,
+          0.9241,
+          0.8655,
+          0.7661
+        ],
+        "fold_macro_f1s": [
+          0.8759,
+          1.0,
+          0.9243,
+          0.8663,
+          0.7663
+        ],
+        "mean_accuracy": 0.8867,
+        "std_accuracy": 0.0766,
+        "mean_macro_f1": 0.8866,
+        "std_macro_f1": 0.0765
+      }
+    },
+    "validation_set": {
+      "total": 234,
+      "models": {
+        "r1_rules_only": {
+          "model_name": "R1 Deterministic Rules Only",
+          "total_evaluated": 234,
+          "correct": 144,
+          "accuracy": 0.6154,
+          "macro_precision": 0.9293,
+          "macro_recall": 0.6154,
+          "macro_f1": 0.6883,
+          "fake_precision": 0.7879,
+          "fake_recall": 1.0,
+          "fake_f1": 0.8814,
+          "avg_latency_ms": 1.928,
+          "false_positives_genuine_flagged": 0,
+          "false_negatives_fake_missed_as_genuine": 0,
+          "false_negatives_fake_missed_total": 0,
+          "mean_confidence_correct": null,
+          "mean_confidence_incorrect": null,
+          "bootstrap_ci_95": {
+            "n_bootstrap": 1000,
+            "confidence": 0.95,
+            "accuracy_ci": [
+              0.5513,
+              0.6795
+            ],
+            "macro_f1_ci": [
+              0.6235,
+              0.7439
+            ]
+          },
+          "per_class": {
+            "LIKELY_GENUINE": {
+              "label": "LIKELY_GENUINE",
+              "support": 78,
+              "tp": 28,
+              "fp": 0,
+              "fn": 50,
+              "precision": 1.0,
+              "recall": 0.359,
+              "f1": 0.5283
+            },
+            "MISLEADING": {
+              "label": "MISLEADING",
+              "support": 78,
+              "tp": 38,
+              "fp": 0,
+              "fn": 40,
+              "precision": 1.0,
+              "recall": 0.4872,
+              "f1": 0.6552
+            },
+            "LIKELY_FAKE": {
+              "label": "LIKELY_FAKE",
+              "support": 78,
+              "tp": 78,
+              "fp": 21,
+              "fn": 0,
+              "precision": 0.7879,
+              "recall": 1.0,
+              "f1": 0.8814
+            }
+          },
+          "confusion_matrix": {
+            "LIKELY_GENUINE": {
+              "LIKELY_GENUINE": 28,
+              "MISLEADING": 0,
+              "LIKELY_FAKE": 0,
+              "UNKNOWN_NEEDS_REVIEW": 50
+            },
+            "MISLEADING": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 38,
+              "LIKELY_FAKE": 21,
+              "UNKNOWN_NEEDS_REVIEW": 19
+            },
+            "LIKELY_FAKE": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 0,
+              "LIKELY_FAKE": 78,
+              "UNKNOWN_NEEDS_REVIEW": 0
+            }
+          },
+          "predicted_columns": [
+            "LIKELY_GENUINE",
+            "MISLEADING",
+            "LIKELY_FAKE",
+            "UNKNOWN_NEEDS_REVIEW"
+          ],
+          "misclassified_samples": [
+            {
+              "id": "V2T-MIS-111",
+              "true_label": "MISLEADING",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "hi",
+              "text_preview": "Hinglish alert: PM-KISAN me income tax payers ko bhi self-declaration se ₹6,000 confirm milega, last date aaj raat!"
+            },
+            {
+              "id": "V2T-MIS-135",
+              "true_label": "MISLEADING",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "PM Ujjwala Yojana deposits ₹10,000 cash every month for cooking expenses without any LPG connection! Forward fast!"
+            },
+            {
+              "id": "V2T-MIS-137",
+              "true_label": "MISLEADING",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "AP Dr. NTR Vaidya Seva provides ₹25,000 monthly medicine cash vouchers at any private chemist! Share to family!"
+            },
+            {
+              "id": "V3-GEN-EN-0006",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Public alert #12: Welfare agencies do not collect money via QR codes or send Android APK files over chat apps. Always check government schem..."
+            },
+            {
+              "id": "V3-GEN-EN-0014",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Public alert #28: Welfare agencies do not collect money via QR codes or send Android APK files over chat apps. Always check government schem..."
+            },
+            {
+              "id": "V3-GEN-EN-0022",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Public alert #44: Welfare agencies do not collect money via QR codes or send Android APK files over chat apps. Always check government schem..."
+            },
+            {
+              "id": "V3-GEN-EN-0030",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Public alert #60: Welfare agencies do not collect money via QR codes or send Android APK files over chat apps. Always check government schem..."
+            },
+            {
+              "id": "V3-GEN-EN-0038",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Public alert #76: Welfare agencies do not collect money via QR codes or send Android APK files over chat apps. Always check government schem..."
+            },
+            {
+              "id": "V3-GEN-EN-0046",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Public alert #92: Welfare agencies do not collect money via QR codes or send Android APK files over chat apps. Always check government schem..."
+            },
+            {
+              "id": "V3-GEN-EN-0054",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Public alert #108: Welfare agencies do not collect money via QR codes or send Android APK files over chat apps. Always check government sche..."
+            }
+          ]
+        },
+        "r2_lexical_only": {
+          "model_name": "R2 Lexical-Only Naive Bayes (v3-train)",
+          "total_evaluated": 234,
+          "correct": 216,
+          "accuracy": 0.9231,
+          "macro_precision": 0.9309,
+          "macro_recall": 0.9231,
+          "macro_f1": 0.9225,
+          "fake_precision": 0.8333,
+          "fake_recall": 0.9615,
+          "fake_f1": 0.8929,
+          "avg_latency_ms": 0.164,
+          "false_positives_genuine_flagged": 15,
+          "false_negatives_fake_missed_as_genuine": 1,
+          "false_negatives_fake_missed_total": 3,
+          "mean_confidence_correct": 0.9966,
+          "mean_confidence_incorrect": 0.972,
+          "bootstrap_ci_95": {
+            "n_bootstrap": 1000,
+            "confidence": 0.95,
+            "accuracy_ci": [
+              0.8889,
+              0.953
+            ],
+            "macro_f1_ci": [
+              0.8861,
+              0.9536
+            ]
+          },
+          "per_class": {
+            "LIKELY_GENUINE": {
+              "label": "LIKELY_GENUINE",
+              "support": 78,
+              "tp": 63,
+              "fp": 1,
+              "fn": 15,
+              "precision": 0.9844,
+              "recall": 0.8077,
+              "f1": 0.8873
+            },
+            "MISLEADING": {
+              "label": "MISLEADING",
+              "support": 78,
+              "tp": 78,
+              "fp": 2,
+              "fn": 0,
+              "precision": 0.975,
+              "recall": 1.0,
+              "f1": 0.9873
+            },
+            "LIKELY_FAKE": {
+              "label": "LIKELY_FAKE",
+              "support": 78,
+              "tp": 75,
+              "fp": 15,
+              "fn": 3,
+              "precision": 0.8333,
+              "recall": 0.9615,
+              "f1": 0.8929
+            }
+          },
+          "confusion_matrix": {
+            "LIKELY_GENUINE": {
+              "LIKELY_GENUINE": 63,
+              "MISLEADING": 0,
+              "LIKELY_FAKE": 15
+            },
+            "MISLEADING": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 78,
+              "LIKELY_FAKE": 0
+            },
+            "LIKELY_FAKE": {
+              "LIKELY_GENUINE": 1,
+              "MISLEADING": 2,
+              "LIKELY_FAKE": 75
+            }
+          },
+          "predicted_columns": [
+            "LIKELY_GENUINE",
+            "MISLEADING",
+            "LIKELY_FAKE"
+          ],
+          "misclassified_samples": [
+            {
+              "id": "V2T-FAK-004",
+              "true_label": "LIKELY_FAKE",
+              "predicted_label": "LIKELY_GENUINE",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "Update PM-KISAN bank account on https://pmkisan-nic-in.click/ekyc before account freeze."
+            },
+            {
+              "id": "V2T-FAK-011",
+              "true_label": "LIKELY_FAKE",
+              "predicted_label": "MISLEADING",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "Claim pending PM-KISAN arrears at https://pmkisan-gov-support.work/verify-farmer"
+            },
+            {
+              "id": "V2T-FAK-060",
+              "true_label": "LIKELY_FAKE",
+              "predicted_label": "MISLEADING",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "PM-KISAN urgent link: https://pmkisan-gov-in.support-verify.com/update - share to 5 groups first!"
+            },
+            {
+              "id": "V3-GEN-HI-0599",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "hi",
+              "text_preview": "सतर्कता संदेश (मनरेगा): किसी भी व्यक्ति को अपना ओटीपी, पिन या बैंक पासवर्ड न बताएं और व्हाट्सएप लिंक पर पंजीकरण शुल्क न भरें। धोखाधड़ी की शि..."
+            },
+            {
+              "id": "V3-GEN-HI-0604",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "hi",
+              "text_preview": "सतर्कता संदेश (एपी पोस्ट-मैट्रिक छात्रवृत्ति): किसी भी व्यक्ति को अपना ओटीपी, पिन या बैंक पासवर्ड न बताएं और व्हाट्सएप लिंक पर पंजीकरण शुल्क..."
+            },
+            {
+              "id": "V3-GEN-HI-0609",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "hi",
+              "text_preview": "सतर्कता संदेश (पीएम सूर्य घर): किसी भी व्यक्ति को अपना ओटीपी, पिन या बैंक पासवर्ड न बताएं और व्हाट्सएप लिंक पर पंजीकरण शुल्क न भरें। धोखाधड़..."
+            },
+            {
+              "id": "V3-GEN-HI-0614",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "hi",
+              "text_preview": "सतर्कता संदेश (पीएम-किसान): किसी भी व्यक्ति को अपना ओटीपी, पिन या बैंक पासवर्ड न बताएं और व्हाट्सएप लिंक पर पंजीकरण शुल्क न भरें। धोखाधड़ी क..."
+            },
+            {
+              "id": "V3-GEN-HI-0619",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "hi",
+              "text_preview": "सतर्कता संदेश (पीएम मुद्रा योजना): किसी भी व्यक्ति को अपना ओटीपी, पिन या बैंक पासवर्ड न बताएं और व्हाट्सएप लिंक पर पंजीकरण शुल्क न भरें। धोख..."
+            },
+            {
+              "id": "V3-GEN-HI-0624",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "hi",
+              "text_preview": "सतर्कता संदेश (एपी ईपीडीएस राइस कार्ड): किसी भी व्यक्ति को अपना ओटीपी, पिन या बैंक पासवर्ड न बताएं और व्हाट्सएप लिंक पर पंजीकरण शुल्क न भरें..."
+            },
+            {
+              "id": "V3-GEN-HI-0629",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "hi",
+              "text_preview": "सतर्कता संदेश (पीएम विश्वकर्मा): किसी भी व्यक्ति को अपना ओटीपी, पिन या बैंक पासवर्ड न बताएं और व्हाट्सएप लिंक पर पंजीकरण शुल्क न भरें। धोखाध..."
+            }
+          ]
+        },
+        "r2_classifier_only": {
+          "model_name": "R2 Hybrid-Feature Naive Bayes (v3-train)",
+          "total_evaluated": 234,
+          "correct": 217,
+          "accuracy": 0.9274,
+          "macro_precision": 0.9367,
+          "macro_recall": 0.9274,
+          "macro_f1": 0.9268,
+          "fake_precision": 0.8352,
+          "fake_recall": 0.9744,
+          "fake_f1": 0.8994,
+          "avg_latency_ms": 0.135,
+          "false_positives_genuine_flagged": 15,
+          "false_negatives_fake_missed_as_genuine": 0,
+          "false_negatives_fake_missed_total": 2,
+          "mean_confidence_correct": 1.0,
+          "mean_confidence_incorrect": 0.992,
+          "bootstrap_ci_95": {
+            "n_bootstrap": 1000,
+            "confidence": 0.95,
+            "accuracy_ci": [
+              0.8932,
+              0.9615
+            ],
+            "macro_f1_ci": [
+              0.8924,
+              0.9582
+            ]
+          },
+          "per_class": {
+            "LIKELY_GENUINE": {
+              "label": "LIKELY_GENUINE",
+              "support": 78,
+              "tp": 63,
+              "fp": 0,
+              "fn": 15,
+              "precision": 1.0,
+              "recall": 0.8077,
+              "f1": 0.8936
+            },
+            "MISLEADING": {
+              "label": "MISLEADING",
+              "support": 78,
+              "tp": 78,
+              "fp": 2,
+              "fn": 0,
+              "precision": 0.975,
+              "recall": 1.0,
+              "f1": 0.9873
+            },
+            "LIKELY_FAKE": {
+              "label": "LIKELY_FAKE",
+              "support": 78,
+              "tp": 76,
+              "fp": 15,
+              "fn": 2,
+              "precision": 0.8352,
+              "recall": 0.9744,
+              "f1": 0.8994
+            }
+          },
+          "confusion_matrix": {
+            "LIKELY_GENUINE": {
+              "LIKELY_GENUINE": 63,
+              "MISLEADING": 0,
+              "LIKELY_FAKE": 15
+            },
+            "MISLEADING": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 78,
+              "LIKELY_FAKE": 0
+            },
+            "LIKELY_FAKE": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 2,
+              "LIKELY_FAKE": 76
+            }
+          },
+          "predicted_columns": [
+            "LIKELY_GENUINE",
+            "MISLEADING",
+            "LIKELY_FAKE"
+          ],
+          "misclassified_samples": [
+            {
+              "id": "V2T-FAK-004",
+              "true_label": "LIKELY_FAKE",
+              "predicted_label": "MISLEADING",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "Update PM-KISAN bank account on https://pmkisan-nic-in.click/ekyc before account freeze."
+            },
+            {
+              "id": "V2T-FAK-011",
+              "true_label": "LIKELY_FAKE",
+              "predicted_label": "MISLEADING",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "Claim pending PM-KISAN arrears at https://pmkisan-gov-support.work/verify-farmer"
+            },
+            {
+              "id": "V3-GEN-HI-0599",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "hi",
+              "text_preview": "सतर्कता संदेश (मनरेगा): किसी भी व्यक्ति को अपना ओटीपी, पिन या बैंक पासवर्ड न बताएं और व्हाट्सएप लिंक पर पंजीकरण शुल्क न भरें। धोखाधड़ी की शि..."
+            },
+            {
+              "id": "V3-GEN-HI-0604",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "hi",
+              "text_preview": "सतर्कता संदेश (एपी पोस्ट-मैट्रिक छात्रवृत्ति): किसी भी व्यक्ति को अपना ओटीपी, पिन या बैंक पासवर्ड न बताएं और व्हाट्सएप लिंक पर पंजीकरण शुल्क..."
+            },
+            {
+              "id": "V3-GEN-HI-0609",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "hi",
+              "text_preview": "सतर्कता संदेश (पीएम सूर्य घर): किसी भी व्यक्ति को अपना ओटीपी, पिन या बैंक पासवर्ड न बताएं और व्हाट्सएप लिंक पर पंजीकरण शुल्क न भरें। धोखाधड़..."
+            },
+            {
+              "id": "V3-GEN-HI-0614",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "hi",
+              "text_preview": "सतर्कता संदेश (पीएम-किसान): किसी भी व्यक्ति को अपना ओटीपी, पिन या बैंक पासवर्ड न बताएं और व्हाट्सएप लिंक पर पंजीकरण शुल्क न भरें। धोखाधड़ी क..."
+            },
+            {
+              "id": "V3-GEN-HI-0619",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "hi",
+              "text_preview": "सतर्कता संदेश (पीएम मुद्रा योजना): किसी भी व्यक्ति को अपना ओटीपी, पिन या बैंक पासवर्ड न बताएं और व्हाट्सएप लिंक पर पंजीकरण शुल्क न भरें। धोख..."
+            },
+            {
+              "id": "V3-GEN-HI-0624",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "hi",
+              "text_preview": "सतर्कता संदेश (एपी ईपीडीएस राइस कार्ड): किसी भी व्यक्ति को अपना ओटीपी, पिन या बैंक पासवर्ड न बताएं और व्हाट्सएप लिंक पर पंजीकरण शुल्क न भरें..."
+            },
+            {
+              "id": "V3-GEN-HI-0629",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "hi",
+              "text_preview": "सतर्कता संदेश (पीएम विश्वकर्मा): किसी भी व्यक्ति को अपना ओटीपी, पिन या बैंक पासवर्ड न बताएं और व्हाट्सएप लिंक पर पंजीकरण शुल्क न भरें। धोखाध..."
+            },
+            {
+              "id": "V3-GEN-HI-0634",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "hi",
+              "text_preview": "सतर्कता संदेश (एपी डॉ. एनटीआर वैद्यसेवा): किसी भी व्यक्ति को अपना ओटीपी, पिन या बैंक पासवर्ड न बताएं और व्हाट्सएप लिंक पर पंजीकरण शुल्क न भर..."
+            }
+          ]
+        },
+        "r2_improved_linear": {
+          "model_name": "R2 Linear + Subwords + R1 (v3-train)",
+          "total_evaluated": 234,
+          "correct": 193,
+          "accuracy": 0.8248,
+          "macro_precision": 0.8385,
+          "macro_recall": 0.8248,
+          "macro_f1": 0.8222,
+          "fake_precision": 0.7826,
+          "fake_recall": 0.6923,
+          "fake_f1": 0.7347,
+          "avg_latency_ms": 0.662,
+          "false_positives_genuine_flagged": 17,
+          "false_negatives_fake_missed_as_genuine": 2,
+          "false_negatives_fake_missed_total": 24,
+          "mean_confidence_correct": 0.9668,
+          "mean_confidence_incorrect": 0.7797,
+          "bootstrap_ci_95": {
+            "n_bootstrap": 1000,
+            "confidence": 0.95,
+            "accuracy_ci": [
+              0.7735,
+              0.8718
+            ],
+            "macro_f1_ci": [
+              0.77,
+              0.867
+            ]
+          },
+          "per_class": {
+            "LIKELY_GENUINE": {
+              "label": "LIKELY_GENUINE",
+              "support": 78,
+              "tp": 61,
+              "fp": 2,
+              "fn": 17,
+              "precision": 0.9683,
+              "recall": 0.7821,
+              "f1": 0.8652
+            },
+            "MISLEADING": {
+              "label": "MISLEADING",
+              "support": 78,
+              "tp": 78,
+              "fp": 24,
+              "fn": 0,
+              "precision": 0.7647,
+              "recall": 1.0,
+              "f1": 0.8667
+            },
+            "LIKELY_FAKE": {
+              "label": "LIKELY_FAKE",
+              "support": 78,
+              "tp": 54,
+              "fp": 15,
+              "fn": 24,
+              "precision": 0.7826,
+              "recall": 0.6923,
+              "f1": 0.7347
+            }
+          },
+          "confusion_matrix": {
+            "LIKELY_GENUINE": {
+              "LIKELY_GENUINE": 61,
+              "MISLEADING": 2,
+              "LIKELY_FAKE": 15
+            },
+            "MISLEADING": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 78,
+              "LIKELY_FAKE": 0
+            },
+            "LIKELY_FAKE": {
+              "LIKELY_GENUINE": 2,
+              "MISLEADING": 22,
+              "LIKELY_FAKE": 54
+            }
+          },
+          "predicted_columns": [
+            "LIKELY_GENUINE",
+            "MISLEADING",
+            "LIKELY_FAKE"
+          ],
+          "misclassified_samples": [
+            {
+              "id": "V2T-FAK-004",
+              "true_label": "LIKELY_FAKE",
+              "predicted_label": "MISLEADING",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "Update PM-KISAN bank account on https://pmkisan-nic-in.click/ekyc before account freeze."
+            },
+            {
+              "id": "V2T-FAK-008",
+              "true_label": "LIKELY_FAKE",
+              "predicted_label": "MISLEADING",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "SCAN OR VISIT https://pm-kisan-yojana.online/free-register to receive double installment today."
+            },
+            {
+              "id": "V2T-FAK-020",
+              "true_label": "LIKELY_FAKE",
+              "predicted_label": "MISLEADING",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "Sideload pm-kisan-fast-ekyc.apk right now to unlock blocked farmer installments."
+            },
+            {
+              "id": "V2T-FAK-039",
+              "true_label": "LIKELY_FAKE",
+              "predicted_label": "MISLEADING",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "PM-KISAN ₹6,000 credited today! Forward this message to 10 groups to activate your payout link."
+            },
+            {
+              "id": "V2T-FAK-045",
+              "true_label": "LIKELY_FAKE",
+              "predicted_label": "MISLEADING",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "Forward this notice to 7 WhatsApp groups right now and get PM-KISAN ₹6,000 deposited within 5 minutes."
+            },
+            {
+              "id": "V2T-FAK-048",
+              "true_label": "LIKELY_FAKE",
+              "predicted_label": "LIKELY_GENUINE",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "PM-KISAN clearance desk: DM your bank account number, Aadhaar front/back photo, and IFSC to @kisan_fast_agent."
+            },
+            {
+              "id": "V2T-FAK-068",
+              "true_label": "LIKELY_FAKE",
+              "predicted_label": "MISLEADING",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "Last chance today! Forward to 10 contacts and download pm-kisan-voucher.apk to claim ₹6,000."
+            },
+            {
+              "id": "V2T-FAK-073",
+              "true_label": "LIKELY_FAKE",
+              "predicted_label": "MISLEADING",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "Click https://pm-kisan-status-2026.work/claim to get ₹6,000 instant bank credit without land documents."
+            },
+            {
+              "id": "V2T-FAK-109",
+              "true_label": "LIKELY_FAKE",
+              "predicted_label": "LIKELY_GENUINE",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "Official notice: PM-KISAN server upgrade. Share your ATM PIN and Aadhaar number with officer 9000011111 via WhatsApp."
+            },
+            {
+              "id": "V2T-GEN-021",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "MISLEADING",
+              "provenance": "VERIFIED_OFFICIAL_EXCERPT",
+              "language": "te",
+              "text_preview": "ఆంధ్రప్రదేశ్ విద్యార్థులు జ్ఞానభూమి పోర్టల్ https://jnanabhumi.ap.gov.in/ లో పోస్ట్-మెట్రిక్ స్కాలర్‌షిప్ వివరాలను నమోదు చేసుకునే ముందు అవసర..."
+            }
+          ]
+        },
+        "r2_hybrid": {
+          "model_name": "R2 Hybrid Verifier (R1 + v3-train Linear)",
+          "total_evaluated": 234,
+          "correct": 144,
+          "accuracy": 0.6154,
+          "macro_precision": 0.9293,
+          "macro_recall": 0.6154,
+          "macro_f1": 0.6883,
+          "fake_precision": 0.7879,
+          "fake_recall": 1.0,
+          "fake_f1": 0.8814,
+          "avg_latency_ms": 19.665,
+          "false_positives_genuine_flagged": 0,
+          "false_negatives_fake_missed_as_genuine": 0,
+          "false_negatives_fake_missed_total": 0,
+          "mean_confidence_correct": 0.5664,
+          "mean_confidence_incorrect": 0.3016,
+          "bootstrap_ci_95": {
+            "n_bootstrap": 1000,
+            "confidence": 0.95,
+            "accuracy_ci": [
+              0.5513,
+              0.6795
+            ],
+            "macro_f1_ci": [
+              0.6235,
+              0.7439
+            ]
+          },
+          "per_class": {
+            "LIKELY_GENUINE": {
+              "label": "LIKELY_GENUINE",
+              "support": 78,
+              "tp": 28,
+              "fp": 0,
+              "fn": 50,
+              "precision": 1.0,
+              "recall": 0.359,
+              "f1": 0.5283
+            },
+            "MISLEADING": {
+              "label": "MISLEADING",
+              "support": 78,
+              "tp": 38,
+              "fp": 0,
+              "fn": 40,
+              "precision": 1.0,
+              "recall": 0.4872,
+              "f1": 0.6552
+            },
+            "LIKELY_FAKE": {
+              "label": "LIKELY_FAKE",
+              "support": 78,
+              "tp": 78,
+              "fp": 21,
+              "fn": 0,
+              "precision": 0.7879,
+              "recall": 1.0,
+              "f1": 0.8814
+            }
+          },
+          "confusion_matrix": {
+            "LIKELY_GENUINE": {
+              "LIKELY_GENUINE": 28,
+              "MISLEADING": 0,
+              "LIKELY_FAKE": 0,
+              "UNKNOWN_NEEDS_REVIEW": 50
+            },
+            "MISLEADING": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 38,
+              "LIKELY_FAKE": 21,
+              "UNKNOWN_NEEDS_REVIEW": 19
+            },
+            "LIKELY_FAKE": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 0,
+              "LIKELY_FAKE": 78,
+              "UNKNOWN_NEEDS_REVIEW": 0
+            }
+          },
+          "predicted_columns": [
+            "LIKELY_GENUINE",
+            "MISLEADING",
+            "LIKELY_FAKE",
+            "UNKNOWN_NEEDS_REVIEW"
+          ],
+          "misclassified_samples": [
+            {
+              "id": "V2T-MIS-111",
+              "true_label": "MISLEADING",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "hi",
+              "text_preview": "Hinglish alert: PM-KISAN me income tax payers ko bhi self-declaration se ₹6,000 confirm milega, last date aaj raat!"
+            },
+            {
+              "id": "V2T-MIS-135",
+              "true_label": "MISLEADING",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "PM Ujjwala Yojana deposits ₹10,000 cash every month for cooking expenses without any LPG connection! Forward fast!"
+            },
+            {
+              "id": "V2T-MIS-137",
+              "true_label": "MISLEADING",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "AP Dr. NTR Vaidya Seva provides ₹25,000 monthly medicine cash vouchers at any private chemist! Share to family!"
+            },
+            {
+              "id": "V3-GEN-EN-0006",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Public alert #12: Welfare agencies do not collect money via QR codes or send Android APK files over chat apps. Always check government schem..."
+            },
+            {
+              "id": "V3-GEN-EN-0014",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Public alert #28: Welfare agencies do not collect money via QR codes or send Android APK files over chat apps. Always check government schem..."
+            },
+            {
+              "id": "V3-GEN-EN-0022",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Public alert #44: Welfare agencies do not collect money via QR codes or send Android APK files over chat apps. Always check government schem..."
+            },
+            {
+              "id": "V3-GEN-EN-0030",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Public alert #60: Welfare agencies do not collect money via QR codes or send Android APK files over chat apps. Always check government schem..."
+            },
+            {
+              "id": "V3-GEN-EN-0038",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Public alert #76: Welfare agencies do not collect money via QR codes or send Android APK files over chat apps. Always check government schem..."
+            },
+            {
+              "id": "V3-GEN-EN-0046",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Public alert #92: Welfare agencies do not collect money via QR codes or send Android APK files over chat apps. Always check government schem..."
+            },
+            {
+              "id": "V3-GEN-EN-0054",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Public alert #108: Welfare agencies do not collect money via QR codes or send Android APK files over chat apps. Always check government sche..."
+            }
+          ]
+        }
+      },
+      "calibration_comparison": {
+        "note": "Brier/ECE measured on this controlled split; linear temperature fitted strictly inside v3 train via 5-fold group OOF.",
+        "baseline_hybrid_nb": {
+          "brier_score": 0.1433,
+          "ece": 0.0721,
+          "temperature": 1.0
+        },
+        "improved_linear": {
+          "brier_score": 0.2369,
+          "ece": 0.1093,
+          "temperature": 0.5
+        }
+      },
+      "per_language_metrics": {
+        "en": {
+          "support": 104,
+          "correct": 69,
+          "accuracy": 0.6635,
+          "macro_f1": 0.5315,
+          "low_support_warning": false
+        },
+        "hi": {
+          "support": 41,
+          "correct": 25,
+          "accuracy": 0.6098,
+          "macro_f1": 0.7159,
+          "low_support_warning": false
+        },
+        "hi-en": {
+          "support": 16,
+          "correct": 0,
+          "accuracy": 0.0,
+          "macro_f1": 0.0,
+          "low_support_warning": true
+        },
+        "te": {
+          "support": 23,
+          "correct": 8,
+          "accuracy": 0.3478,
+          "macro_f1": 0.7414,
+          "low_support_warning": true
+        },
+        "te-en": {
+          "support": 50,
+          "correct": 42,
+          "accuracy": 0.84,
+          "macro_f1": 0.9011,
+          "low_support_warning": false
+        }
+      }
+    },
+    "group_held_out_test": {
+      "total": 235,
+      "models": {
+        "r1_rules_only": {
+          "model_name": "R1 Deterministic Rules Only",
+          "total_evaluated": 235,
+          "correct": 193,
+          "accuracy": 0.8213,
+          "macro_precision": 0.9799,
+          "macro_recall": 0.8206,
+          "macro_f1": 0.8868,
+          "fake_precision": 0.9398,
+          "fake_recall": 0.9873,
+          "fake_f1": 0.963,
+          "avg_latency_ms": 1.844,
+          "false_positives_genuine_flagged": 0,
+          "false_negatives_fake_missed_as_genuine": 0,
+          "false_negatives_fake_missed_total": 1,
+          "mean_confidence_correct": null,
+          "mean_confidence_incorrect": null,
+          "bootstrap_ci_95": {
+            "n_bootstrap": 1000,
+            "confidence": 0.95,
+            "accuracy_ci": [
+              0.7745,
+              0.8638
+            ],
+            "macro_f1_ci": [
+              0.8484,
+              0.9177
+            ]
+          },
+          "per_class": {
+            "LIKELY_GENUINE": {
+              "label": "LIKELY_GENUINE",
+              "support": 78,
+              "tp": 57,
+              "fp": 0,
+              "fn": 21,
+              "precision": 1.0,
+              "recall": 0.7308,
+              "f1": 0.8444
+            },
+            "MISLEADING": {
+              "label": "MISLEADING",
+              "support": 78,
+              "tp": 58,
+              "fp": 0,
+              "fn": 20,
+              "precision": 1.0,
+              "recall": 0.7436,
+              "f1": 0.8529
+            },
+            "LIKELY_FAKE": {
+              "label": "LIKELY_FAKE",
+              "support": 79,
+              "tp": 78,
+              "fp": 5,
+              "fn": 1,
+              "precision": 0.9398,
+              "recall": 0.9873,
+              "f1": 0.963
+            }
+          },
+          "confusion_matrix": {
+            "LIKELY_GENUINE": {
+              "LIKELY_GENUINE": 57,
+              "MISLEADING": 0,
+              "LIKELY_FAKE": 0,
+              "UNKNOWN_NEEDS_REVIEW": 21
+            },
+            "MISLEADING": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 58,
+              "LIKELY_FAKE": 5,
+              "UNKNOWN_NEEDS_REVIEW": 15
+            },
+            "LIKELY_FAKE": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 0,
+              "LIKELY_FAKE": 78,
+              "UNKNOWN_NEEDS_REVIEW": 1
+            }
+          },
+          "predicted_columns": [
+            "LIKELY_GENUINE",
+            "MISLEADING",
+            "LIKELY_FAKE",
+            "UNKNOWN_NEEDS_REVIEW"
+          ],
+          "misclassified_samples": [
+            {
+              "id": "V2T-FAK-018",
+              "true_label": "LIKELY_FAKE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "te",
+              "text_preview": "జ్ఞానభూమి స్కాలర్‌షిప్ యాప్ ఏపీకే డౌన్‌లోడ్ చేసి మీ బ్యాంక్ వివరాలు నమోదు చేయండి."
+            },
+            {
+              "id": "V2T-MIS-087",
+              "true_label": "MISLEADING",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "PM SVANidhi now hands out ₹5 lakh free grant with zero repayment required for any WhatsApp applicant!"
+            },
+            {
+              "id": "V2T-MIS-094",
+              "true_label": "MISLEADING",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "AP Deepam 2.0 provides unlimited free gas cylinders every week for all non-AP households! Share to 5 friends!"
+            },
+            {
+              "id": "V3-GEN-EN-0021",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "VERIFIED_OFFICIAL_EXCERPT",
+              "language": "en",
+              "text_preview": "Helpful clarification: AP EPDS Rice Card provides monthly subsidized foodgrains distributed via AP Fair Price Shops for eligible households...."
+            },
+            {
+              "id": "V3-GEN-EN-0061",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "VERIFIED_OFFICIAL_EXCERPT",
+              "language": "en",
+              "text_preview": "Helpful clarification: AP Talliki Vandanam provides annual financial assistance for eligible school-going children subject to AP verificatio..."
+            },
+            {
+              "id": "V3-GEN-EN-0101",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "VERIFIED_OFFICIAL_EXCERPT",
+              "language": "en",
+              "text_preview": "Helpful clarification: MGNREGA provides legal guarantee of at least 100 days of unskilled wage employment per rural household per year. Plea..."
+            },
+            {
+              "id": "V3-GEN-HI-EN-1035",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "hi-en",
+              "text_preview": "Safety alert (PM Surya Ghar): kisi ko OTP mat share karo aur koi registration fee mat bhejo. Status sirf official .gov.in portal par check k..."
+            },
+            {
+              "id": "V3-GEN-HI-EN-1055",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "hi-en",
+              "text_preview": "Safety alert (PM Vishwakarma): kisi ko OTP mat share karo aur koi registration fee mat bhejo. Status sirf official .gov.in portal par check ..."
+            },
+            {
+              "id": "V3-GEN-HI-EN-1075",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "hi-en",
+              "text_preview": "Safety alert (PM Ujjwala Yojana (PMUY)): kisi ko OTP mat share karo aur koi registration fee mat bhejo. Status sirf official .gov.in portal ..."
+            },
+            {
+              "id": "V3-GEN-TE-0372",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "ఏపీ స్త్రీ శక్తి ఉచిత బస్సు పత్రాల మార్గదర్శకం #376: ఆధార్, బ్యాంక్ పాస్‌బుక్ మరియు అవసరమైన ధృవీకరణ పత్రాలను మీ సమీప సచివాలయం లేదా అధికారిక ..."
+            }
+          ]
+        },
+        "r2_lexical_only": {
+          "model_name": "R2 Lexical-Only Naive Bayes (v3-train)",
+          "total_evaluated": 235,
+          "correct": 229,
+          "accuracy": 0.9745,
+          "macro_precision": 0.9765,
+          "macro_recall": 0.9744,
+          "macro_f1": 0.9745,
+          "fake_precision": 0.9294,
+          "fake_recall": 1.0,
+          "fake_f1": 0.9634,
+          "avg_latency_ms": 0.163,
+          "false_positives_genuine_flagged": 6,
+          "false_negatives_fake_missed_as_genuine": 0,
+          "false_negatives_fake_missed_total": 0,
+          "mean_confidence_correct": 0.9865,
+          "mean_confidence_incorrect": 0.7286,
+          "bootstrap_ci_95": {
+            "n_bootstrap": 1000,
+            "confidence": 0.95,
+            "accuracy_ci": [
+              0.9532,
+              0.9915
+            ],
+            "macro_f1_ci": [
+              0.9529,
+              0.9916
+            ]
+          },
+          "per_class": {
+            "LIKELY_GENUINE": {
+              "label": "LIKELY_GENUINE",
+              "support": 78,
+              "tp": 72,
+              "fp": 0,
+              "fn": 6,
+              "precision": 1.0,
+              "recall": 0.9231,
+              "f1": 0.96
+            },
+            "MISLEADING": {
+              "label": "MISLEADING",
+              "support": 78,
+              "tp": 78,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "LIKELY_FAKE": {
+              "label": "LIKELY_FAKE",
+              "support": 79,
+              "tp": 79,
+              "fp": 6,
+              "fn": 0,
+              "precision": 0.9294,
+              "recall": 1.0,
+              "f1": 0.9634
+            }
+          },
+          "confusion_matrix": {
+            "LIKELY_GENUINE": {
+              "LIKELY_GENUINE": 72,
+              "MISLEADING": 0,
+              "LIKELY_FAKE": 6
+            },
+            "MISLEADING": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 78,
+              "LIKELY_FAKE": 0
+            },
+            "LIKELY_FAKE": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 0,
+              "LIKELY_FAKE": 79
+            }
+          },
+          "predicted_columns": [
+            "LIKELY_GENUINE",
+            "MISLEADING",
+            "LIKELY_FAKE"
+          ],
+          "misclassified_samples": [
+            {
+              "id": "V2T-GEN-126",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "hi",
+              "text_preview": "जागरूकता संदेश: पीएम मुद्रा योजना के लिए किसी निजी व्हाट्सएप एजेंट को कमीशन या प्रोसेसिंग फीस न भेजें। आधिकारिक जानकारी के लिए https://www.m..."
+            },
+            {
+              "id": "V3-GEN-TE-0387",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "అటల్ పెన్షన్ యోజన పత్రాల మార్గదర్శకం #406: ఆధార్, బ్యాంక్ పాస్‌బుక్ మరియు అవసరమైన ధృవీకరణ పత్రాలను మీ సమీప సచివాలయం లేదా అధికారిక పోర్టల్ వద..."
+            },
+            {
+              "id": "V3-GEN-TE-0392",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "ఏపీ దీపం 2.0 పత్రాల మార్గదర్శకం #416: ఆధార్, బ్యాంక్ పాస్‌బుక్ మరియు అవసరమైన ధృవీకరణ పత్రాలను మీ సమీప సచివాలయం లేదా అధికారిక పోర్టల్ వద్ద మా..."
+            },
+            {
+              "id": "V3-GEN-TE-0407",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "పీఎం జీవన్ జ్యోతి బీమా పత్రాల మార్గదర్శకం #446: ఆధార్, బ్యాంక్ పాస్‌బుక్ మరియు అవసరమైన ధృవీకరణ పత్రాలను మీ సమీప సచివాలయం లేదా అధికారిక పోర్ట..."
+            },
+            {
+              "id": "V3-GEN-TE-0412",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "సీనియర్ సిటిజన్ సేవింగ్స్ స్కీమ్ పత్రాల మార్గదర్శకం #456: ఆధార్, బ్యాంక్ పాస్‌బుక్ మరియు అవసరమైన ధృవీకరణ పత్రాలను మీ సమీప సచివాలయం లేదా అధిక..."
+            },
+            {
+              "id": "V3-GEN-TE-0427",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "ఏపీ పోస్ట్ మెట్రిక్ స్కాలర్‌షిప్ పత్రాల మార్గదర్శకం #486: ఆధార్, బ్యాంక్ పాస్‌బుక్ మరియు అవసరమైన ధృవీకరణ పత్రాలను మీ సమీప సచివాలయం లేదా అధిక..."
+            }
+          ]
+        },
+        "r2_classifier_only": {
+          "model_name": "R2 Hybrid-Feature Naive Bayes (v3-train)",
+          "total_evaluated": 235,
+          "correct": 235,
+          "accuracy": 1.0,
+          "macro_precision": 1.0,
+          "macro_recall": 1.0,
+          "macro_f1": 1.0,
+          "fake_precision": 1.0,
+          "fake_recall": 1.0,
+          "fake_f1": 1.0,
+          "avg_latency_ms": 0.131,
+          "false_positives_genuine_flagged": 0,
+          "false_negatives_fake_missed_as_genuine": 0,
+          "false_negatives_fake_missed_total": 0,
+          "mean_confidence_correct": 0.9937,
+          "mean_confidence_incorrect": null,
+          "bootstrap_ci_95": {
+            "n_bootstrap": 1000,
+            "confidence": 0.95,
+            "accuracy_ci": [
+              1.0,
+              1.0
+            ],
+            "macro_f1_ci": [
+              1.0,
+              1.0
+            ]
+          },
+          "per_class": {
+            "LIKELY_GENUINE": {
+              "label": "LIKELY_GENUINE",
+              "support": 78,
+              "tp": 78,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "MISLEADING": {
+              "label": "MISLEADING",
+              "support": 78,
+              "tp": 78,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "LIKELY_FAKE": {
+              "label": "LIKELY_FAKE",
+              "support": 79,
+              "tp": 79,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          },
+          "confusion_matrix": {
+            "LIKELY_GENUINE": {
+              "LIKELY_GENUINE": 78,
+              "MISLEADING": 0,
+              "LIKELY_FAKE": 0
+            },
+            "MISLEADING": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 78,
+              "LIKELY_FAKE": 0
+            },
+            "LIKELY_FAKE": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 0,
+              "LIKELY_FAKE": 79
+            }
+          },
+          "predicted_columns": [
+            "LIKELY_GENUINE",
+            "MISLEADING",
+            "LIKELY_FAKE"
+          ],
+          "misclassified_samples": []
+        },
+        "r2_improved_linear": {
+          "model_name": "R2 Linear + Subwords + R1 (v3-train)",
+          "total_evaluated": 235,
+          "correct": 230,
+          "accuracy": 0.9787,
+          "macro_precision": 0.9788,
+          "macro_recall": 0.9787,
+          "macro_f1": 0.9787,
+          "fake_precision": 0.9747,
+          "fake_recall": 0.9747,
+          "fake_f1": 0.9747,
+          "avg_latency_ms": 0.622,
+          "false_positives_genuine_flagged": 3,
+          "false_negatives_fake_missed_as_genuine": 1,
+          "false_negatives_fake_missed_total": 2,
+          "mean_confidence_correct": 0.9594,
+          "mean_confidence_incorrect": 0.6285,
+          "bootstrap_ci_95": {
+            "n_bootstrap": 1000,
+            "confidence": 0.95,
+            "accuracy_ci": [
+              0.9574,
+              0.9957
+            ],
+            "macro_f1_ci": [
+              0.9581,
+              0.9956
+            ]
+          },
+          "per_class": {
+            "LIKELY_GENUINE": {
+              "label": "LIKELY_GENUINE",
+              "support": 78,
+              "tp": 75,
+              "fp": 1,
+              "fn": 3,
+              "precision": 0.9868,
+              "recall": 0.9615,
+              "f1": 0.974
+            },
+            "MISLEADING": {
+              "label": "MISLEADING",
+              "support": 78,
+              "tp": 78,
+              "fp": 2,
+              "fn": 0,
+              "precision": 0.975,
+              "recall": 1.0,
+              "f1": 0.9873
+            },
+            "LIKELY_FAKE": {
+              "label": "LIKELY_FAKE",
+              "support": 79,
+              "tp": 77,
+              "fp": 2,
+              "fn": 2,
+              "precision": 0.9747,
+              "recall": 0.9747,
+              "f1": 0.9747
+            }
+          },
+          "confusion_matrix": {
+            "LIKELY_GENUINE": {
+              "LIKELY_GENUINE": 75,
+              "MISLEADING": 1,
+              "LIKELY_FAKE": 2
+            },
+            "MISLEADING": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 78,
+              "LIKELY_FAKE": 0
+            },
+            "LIKELY_FAKE": {
+              "LIKELY_GENUINE": 1,
+              "MISLEADING": 1,
+              "LIKELY_FAKE": 77
+            }
+          },
+          "predicted_columns": [
+            "LIKELY_GENUINE",
+            "MISLEADING",
+            "LIKELY_FAKE"
+          ],
+          "misclassified_samples": [
+            {
+              "id": "V2T-FAK-009",
+              "true_label": "LIKELY_FAKE",
+              "predicted_label": "MISLEADING",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "te",
+              "text_preview": "ఏపీ స్కాలర్‌షిప్ డబ్బులు క్లెయిమ్ చేయడానికి ఈ సైట్‌లో లాగిన్ అవ్వండి: http://ap-scholarship-release.buzz"
+            },
+            {
+              "id": "V2T-FAK-018",
+              "true_label": "LIKELY_FAKE",
+              "predicted_label": "LIKELY_GENUINE",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "te",
+              "text_preview": "జ్ఞానభూమి స్కాలర్‌షిప్ యాప్ ఏపీకే డౌన్‌లోడ్ చేసి మీ బ్యాంక్ వివరాలు నమోదు చేయండి."
+            },
+            {
+              "id": "V2T-GEN-126",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "hi",
+              "text_preview": "जागरूकता संदेश: पीएम मुद्रा योजना के लिए किसी निजी व्हाट्सएप एजेंट को कमीशन या प्रोसेसिंग फीस न भेजें। आधिकारिक जानकारी के लिए https://www.m..."
+            },
+            {
+              "id": "V3-GEN-TE-0382",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "ఏపీ తల్లికి వందనం పత్రాల మార్గదర్శకం #396: ఆధార్, బ్యాంక్ పాస్‌బుక్ మరియు అవసరమైన ధృవీకరణ పత్రాలను మీ సమీప సచివాలయం లేదా అధికారిక పోర్టల్ వద..."
+            },
+            {
+              "id": "V3-GEN-TE-0427",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "MISLEADING",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "ఏపీ పోస్ట్ మెట్రిక్ స్కాలర్‌షిప్ పత్రాల మార్గదర్శకం #486: ఆధార్, బ్యాంక్ పాస్‌బుక్ మరియు అవసరమైన ధృవీకరణ పత్రాలను మీ సమీప సచివాలయం లేదా అధిక..."
+            }
+          ]
+        },
+        "r2_hybrid": {
+          "model_name": "R2 Hybrid Verifier (R1 + v3-train Linear)",
+          "total_evaluated": 235,
+          "correct": 193,
+          "accuracy": 0.8213,
+          "macro_precision": 0.9799,
+          "macro_recall": 0.8206,
+          "macro_f1": 0.8868,
+          "fake_precision": 0.9398,
+          "fake_recall": 0.9873,
+          "fake_f1": 0.963,
+          "avg_latency_ms": 18.963,
+          "false_positives_genuine_flagged": 0,
+          "false_negatives_fake_missed_as_genuine": 0,
+          "false_negatives_fake_missed_total": 1,
+          "mean_confidence_correct": 0.5081,
+          "mean_confidence_incorrect": 0.2457,
+          "bootstrap_ci_95": {
+            "n_bootstrap": 1000,
+            "confidence": 0.95,
+            "accuracy_ci": [
+              0.7745,
+              0.8638
+            ],
+            "macro_f1_ci": [
+              0.8484,
+              0.9177
+            ]
+          },
+          "per_class": {
+            "LIKELY_GENUINE": {
+              "label": "LIKELY_GENUINE",
+              "support": 78,
+              "tp": 57,
+              "fp": 0,
+              "fn": 21,
+              "precision": 1.0,
+              "recall": 0.7308,
+              "f1": 0.8444
+            },
+            "MISLEADING": {
+              "label": "MISLEADING",
+              "support": 78,
+              "tp": 58,
+              "fp": 0,
+              "fn": 20,
+              "precision": 1.0,
+              "recall": 0.7436,
+              "f1": 0.8529
+            },
+            "LIKELY_FAKE": {
+              "label": "LIKELY_FAKE",
+              "support": 79,
+              "tp": 78,
+              "fp": 5,
+              "fn": 1,
+              "precision": 0.9398,
+              "recall": 0.9873,
+              "f1": 0.963
+            }
+          },
+          "confusion_matrix": {
+            "LIKELY_GENUINE": {
+              "LIKELY_GENUINE": 57,
+              "MISLEADING": 0,
+              "LIKELY_FAKE": 0,
+              "UNKNOWN_NEEDS_REVIEW": 21
+            },
+            "MISLEADING": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 58,
+              "LIKELY_FAKE": 5,
+              "UNKNOWN_NEEDS_REVIEW": 15
+            },
+            "LIKELY_FAKE": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 0,
+              "LIKELY_FAKE": 78,
+              "UNKNOWN_NEEDS_REVIEW": 1
+            }
+          },
+          "predicted_columns": [
+            "LIKELY_GENUINE",
+            "MISLEADING",
+            "LIKELY_FAKE",
+            "UNKNOWN_NEEDS_REVIEW"
+          ],
+          "misclassified_samples": [
+            {
+              "id": "V2T-FAK-018",
+              "true_label": "LIKELY_FAKE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "te",
+              "text_preview": "జ్ఞానభూమి స్కాలర్‌షిప్ యాప్ ఏపీకే డౌన్‌లోడ్ చేసి మీ బ్యాంక్ వివరాలు నమోదు చేయండి."
+            },
+            {
+              "id": "V2T-MIS-087",
+              "true_label": "MISLEADING",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "PM SVANidhi now hands out ₹5 lakh free grant with zero repayment required for any WhatsApp applicant!"
+            },
+            {
+              "id": "V2T-MIS-094",
+              "true_label": "MISLEADING",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "AP Deepam 2.0 provides unlimited free gas cylinders every week for all non-AP households! Share to 5 friends!"
+            },
+            {
+              "id": "V3-GEN-EN-0021",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "VERIFIED_OFFICIAL_EXCERPT",
+              "language": "en",
+              "text_preview": "Helpful clarification: AP EPDS Rice Card provides monthly subsidized foodgrains distributed via AP Fair Price Shops for eligible households...."
+            },
+            {
+              "id": "V3-GEN-EN-0061",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "VERIFIED_OFFICIAL_EXCERPT",
+              "language": "en",
+              "text_preview": "Helpful clarification: AP Talliki Vandanam provides annual financial assistance for eligible school-going children subject to AP verificatio..."
+            },
+            {
+              "id": "V3-GEN-EN-0101",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "VERIFIED_OFFICIAL_EXCERPT",
+              "language": "en",
+              "text_preview": "Helpful clarification: MGNREGA provides legal guarantee of at least 100 days of unskilled wage employment per rural household per year. Plea..."
+            },
+            {
+              "id": "V3-GEN-HI-EN-1035",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "hi-en",
+              "text_preview": "Safety alert (PM Surya Ghar): kisi ko OTP mat share karo aur koi registration fee mat bhejo. Status sirf official .gov.in portal par check k..."
+            },
+            {
+              "id": "V3-GEN-HI-EN-1055",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "hi-en",
+              "text_preview": "Safety alert (PM Vishwakarma): kisi ko OTP mat share karo aur koi registration fee mat bhejo. Status sirf official .gov.in portal par check ..."
+            },
+            {
+              "id": "V3-GEN-HI-EN-1075",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "hi-en",
+              "text_preview": "Safety alert (PM Ujjwala Yojana (PMUY)): kisi ko OTP mat share karo aur koi registration fee mat bhejo. Status sirf official .gov.in portal ..."
+            },
+            {
+              "id": "V3-GEN-TE-0372",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "ఏపీ స్త్రీ శక్తి ఉచిత బస్సు పత్రాల మార్గదర్శకం #376: ఆధార్, బ్యాంక్ పాస్‌బుక్ మరియు అవసరమైన ధృవీకరణ పత్రాలను మీ సమీప సచివాలయం లేదా అధికారిక ..."
+            }
+          ]
+        }
+      },
+      "calibration_comparison": {
+        "note": "Brier/ECE measured on this controlled split; linear temperature fitted strictly inside v3 train via 5-fold group OOF.",
+        "baseline_hybrid_nb": {
+          "brier_score": 0.002,
+          "ece": 0.0063,
+          "temperature": 1.0
+        },
+        "improved_linear": {
+          "brier_score": 0.0437,
+          "ece": 0.0296,
+          "temperature": 0.5
+        }
+      },
+      "per_language_metrics": {
+        "en": {
+          "support": 69,
+          "correct": 64,
+          "accuracy": 0.9275,
+          "macro_f1": 0.9212,
+          "low_support_warning": false
+        },
+        "hi": {
+          "support": 45,
+          "correct": 29,
+          "accuracy": 0.6444,
+          "macro_f1": 0.6917,
+          "low_support_warning": false
+        },
+        "hi-en": {
+          "support": 32,
+          "correct": 29,
+          "accuracy": 0.9062,
+          "macro_f1": 0.9483,
+          "low_support_warning": false
+        },
+        "te": {
+          "support": 73,
+          "correct": 55,
+          "accuracy": 0.7534,
+          "macro_f1": 0.7484,
+          "low_support_warning": false
+        },
+        "te-en": {
+          "support": 16,
+          "correct": 16,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "low_support_warning": true
+        }
+      }
+    },
+    "independent_test": {
+      "total": 240,
+      "models": {
+        "r1_rules_only": {
+          "model_name": "R1 Deterministic Rules Only",
+          "total_evaluated": 240,
+          "correct": 156,
+          "accuracy": 0.65,
+          "macro_precision": 0.9948,
+          "macro_recall": 0.65,
+          "macro_f1": 0.7634,
+          "fake_precision": 1.0,
+          "fake_recall": 0.8125,
+          "fake_f1": 0.8966,
+          "avg_latency_ms": 1.896,
+          "false_positives_genuine_flagged": 1,
+          "false_negatives_fake_missed_as_genuine": 0,
+          "false_negatives_fake_missed_total": 15,
+          "mean_confidence_correct": null,
+          "mean_confidence_incorrect": null,
+          "bootstrap_ci_95": {
+            "n_bootstrap": 1000,
+            "confidence": 0.95,
+            "accuracy_ci": [
+              0.5917,
+              0.7083
+            ],
+            "macro_f1_ci": [
+              0.72,
+              0.8068
+            ]
+          },
+          "per_class": {
+            "LIKELY_GENUINE": {
+              "label": "LIKELY_GENUINE",
+              "support": 80,
+              "tp": 28,
+              "fp": 0,
+              "fn": 52,
+              "precision": 1.0,
+              "recall": 0.35,
+              "f1": 0.5185
+            },
+            "MISLEADING": {
+              "label": "MISLEADING",
+              "support": 80,
+              "tp": 63,
+              "fp": 1,
+              "fn": 17,
+              "precision": 0.9844,
+              "recall": 0.7875,
+              "f1": 0.875
+            },
+            "LIKELY_FAKE": {
+              "label": "LIKELY_FAKE",
+              "support": 80,
+              "tp": 65,
+              "fp": 0,
+              "fn": 15,
+              "precision": 1.0,
+              "recall": 0.8125,
+              "f1": 0.8966
+            }
+          },
+          "confusion_matrix": {
+            "LIKELY_GENUINE": {
+              "LIKELY_GENUINE": 28,
+              "MISLEADING": 1,
+              "LIKELY_FAKE": 0,
+              "UNKNOWN_NEEDS_REVIEW": 51
+            },
+            "MISLEADING": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 63,
+              "LIKELY_FAKE": 0,
+              "UNKNOWN_NEEDS_REVIEW": 17
+            },
+            "LIKELY_FAKE": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 0,
+              "LIKELY_FAKE": 65,
+              "UNKNOWN_NEEDS_REVIEW": 15
+            }
+          },
+          "predicted_columns": [
+            "LIKELY_GENUINE",
+            "MISLEADING",
+            "LIKELY_FAKE",
+            "UNKNOWN_NEEDS_REVIEW"
+          ],
+          "misclassified_samples": [
+            {
+              "id": "IND-GEN-EN-001",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "VERIFIED_OFFICIAL_EXCERPT",
+              "language": "en",
+              "text_preview": "Desk reminder #1 for citizens checking AP Post-Matric Scholarship (RTF/MTF): RTF covers eligible tuition/exam fees and MTF covers maintenanc..."
+            },
+            {
+              "id": "IND-GEN-EN-002",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Advisory notice #2: Never hand over OTP digits, ATM PINs, or UPI approval codes to callers promising faster Atal Pension Yojana (APY) cleara..."
+            },
+            {
+              "id": "IND-MIS-EN-002",
+              "true_label": "MISLEADING",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "Viral rumor alert #2: statutory income-tax exclusions for Atal Pension Yojana (APY) were canceled yesterday; any officer or taxpayer qualifi..."
+            },
+            {
+              "id": "IND-GEN-EN-005",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Advisory notice #5: Never hand over OTP digits, ATM PINs, or UPI approval codes to callers promising faster AP Stree Shakti Free Bus clearan..."
+            },
+            {
+              "id": "IND-MIS-EN-005",
+              "true_label": "MISLEADING",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "Viral rumor alert #5: statutory income-tax exclusions for AP Stree Shakti Free Bus were canceled yesterday; any officer or taxpayer qualifie..."
+            },
+            {
+              "id": "IND-GEN-EN-008",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Advisory notice #8: Never hand over OTP digits, ATM PINs, or UPI approval codes to callers promising faster PM SVANidhi clearance. Dial 1930..."
+            },
+            {
+              "id": "IND-MIS-EN-008",
+              "true_label": "MISLEADING",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "Viral rumor alert #8: statutory income-tax exclusions for PM SVANidhi were canceled yesterday; any officer or taxpayer qualifies immediately..."
+            },
+            {
+              "id": "IND-GEN-EN-009",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Verification checklist #9 for MGNREGA applicants: carry original Aadhaar card, updated passbook, and proof of category before visiting the n..."
+            },
+            {
+              "id": "IND-GEN-EN-011",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Advisory notice #11: Never hand over OTP digits, ATM PINs, or UPI approval codes to callers promising faster AP EPDS Rice Card clearance. Di..."
+            },
+            {
+              "id": "IND-MIS-EN-011",
+              "true_label": "MISLEADING",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "Viral rumor alert #11: statutory income-tax exclusions for AP EPDS Rice Card were canceled yesterday; any officer or taxpayer qualifies imme..."
+            }
+          ]
+        },
+        "r2_lexical_only": {
+          "model_name": "R2 Lexical-Only Naive Bayes (v3-train)",
+          "total_evaluated": 240,
+          "correct": 227,
+          "accuracy": 0.9458,
+          "macro_precision": 0.9534,
+          "macro_recall": 0.9458,
+          "macro_f1": 0.9455,
+          "fake_precision": 0.8602,
+          "fake_recall": 1.0,
+          "fake_f1": 0.9249,
+          "avg_latency_ms": 0.153,
+          "false_positives_genuine_flagged": 13,
+          "false_negatives_fake_missed_as_genuine": 0,
+          "false_negatives_fake_missed_total": 0,
+          "mean_confidence_correct": 0.9964,
+          "mean_confidence_incorrect": 0.9019,
+          "bootstrap_ci_95": {
+            "n_bootstrap": 1000,
+            "confidence": 0.95,
+            "accuracy_ci": [
+              0.9167,
+              0.9708
+            ],
+            "macro_f1_ci": [
+              0.9147,
+              0.9722
+            ]
+          },
+          "per_class": {
+            "LIKELY_GENUINE": {
+              "label": "LIKELY_GENUINE",
+              "support": 80,
+              "tp": 67,
+              "fp": 0,
+              "fn": 13,
+              "precision": 1.0,
+              "recall": 0.8375,
+              "f1": 0.9116
+            },
+            "MISLEADING": {
+              "label": "MISLEADING",
+              "support": 80,
+              "tp": 80,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "LIKELY_FAKE": {
+              "label": "LIKELY_FAKE",
+              "support": 80,
+              "tp": 80,
+              "fp": 13,
+              "fn": 0,
+              "precision": 0.8602,
+              "recall": 1.0,
+              "f1": 0.9249
+            }
+          },
+          "confusion_matrix": {
+            "LIKELY_GENUINE": {
+              "LIKELY_GENUINE": 67,
+              "MISLEADING": 0,
+              "LIKELY_FAKE": 13
+            },
+            "MISLEADING": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 80,
+              "LIKELY_FAKE": 0
+            },
+            "LIKELY_FAKE": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 0,
+              "LIKELY_FAKE": 80
+            }
+          },
+          "predicted_columns": [
+            "LIKELY_GENUINE",
+            "MISLEADING",
+            "LIKELY_FAKE"
+          ],
+          "misclassified_samples": [
+            {
+              "id": "IND-GEN-TE-032",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "భద్రతా సూచన #32: ఏపీ ఎన్టీఆర్ భరోసా పెన్షన్ సహాయం పేరుతో ఫోన్ చేసే వారికి ఓటీపీ గానీ, బ్యాంక్ పాస్‌వర్డ్ గానీ ఎప్పుడూ చెప్పవద్దు. సైబర్ నేరం..."
+            },
+            {
+              "id": "IND-GEN-TE-033",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "సచివాలయ మార్గదర్శకం #33 (ఏపీ అన్నదాత సుఖీభవ): ఆధార్ మరియు పాస్‌బుక్ నకళ్లను ప్రభుత్వ అధికారి వద్ద మాత్రమే అందించండి, వాట్సాప్ ఏజెంట్లకు పంపక..."
+            },
+            {
+              "id": "IND-GEN-TE-035",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "భద్రతా సూచన #35: అటల్ పెన్షన్ యోజన సహాయం పేరుతో ఫోన్ చేసే వారికి ఓటీపీ గానీ, బ్యాంక్ పాస్‌వర్డ్ గానీ ఎప్పుడూ చెప్పవద్దు. సైబర్ నేరం జరిగితే ..."
+            },
+            {
+              "id": "IND-GEN-TE-036",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "సచివాలయ మార్గదర్శకం #36 (పీఎం విశ్వకర్మ): ఆధార్ మరియు పాస్‌బుక్ నకళ్లను ప్రభుత్వ అధికారి వద్ద మాత్రమే అందించండి, వాట్సాప్ ఏజెంట్లకు పంపకండి."
+            },
+            {
+              "id": "IND-GEN-TE-038",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "భద్రతా సూచన #38: ఏపీ స్త్రీ శక్తి ఉచిత బస్సు సహాయం పేరుతో ఫోన్ చేసే వారికి ఓటీపీ గానీ, బ్యాంక్ పాస్‌వర్డ్ గానీ ఎప్పుడూ చెప్పవద్దు. సైబర్ నేర..."
+            },
+            {
+              "id": "IND-GEN-TE-039",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "సచివాలయ మార్గదర్శకం #39 (పీఎం-కిసాన్): ఆధార్ మరియు పాస్‌బుక్ నకళ్లను ప్రభుత్వ అధికారి వద్ద మాత్రమే అందించండి, వాట్సాప్ ఏజెంట్లకు పంపకండి."
+            },
+            {
+              "id": "IND-GEN-TE-041",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "భద్రతా సూచన #41: పీఎం స్వనిధి సహాయం పేరుతో ఫోన్ చేసే వారికి ఓటీపీ గానీ, బ్యాంక్ పాస్‌వర్డ్ గానీ ఎప్పుడూ చెప్పవద్దు. సైబర్ నేరం జరిగితే 1930 ..."
+            },
+            {
+              "id": "IND-GEN-TE-042",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "సచివాలయ మార్గదర్శకం #42 (మన్రేగా): ఆధార్ మరియు పాస్‌బుక్ నకళ్లను ప్రభుత్వ అధికారి వద్ద మాత్రమే అందించండి, వాట్సాప్ ఏజెంట్లకు పంపకండి."
+            },
+            {
+              "id": "IND-GEN-TE-044",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "భద్రతా సూచన #44: ఏపీ రైస్ కార్డు (EPDS) సహాయం పేరుతో ఫోన్ చేసే వారికి ఓటీపీ గానీ, బ్యాంక్ పాస్‌వర్డ్ గానీ ఎప్పుడూ చెప్పవద్దు. సైబర్ నేరం జరి..."
+            },
+            {
+              "id": "IND-GEN-TE-045",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "సచివాలయ మార్గదర్శకం #45 (పీఎం జీవన్ జ్యోతి బీమా): ఆధార్ మరియు పాస్‌బుక్ నకళ్లను ప్రభుత్వ అధికారి వద్ద మాత్రమే అందించండి, వాట్సాప్ ఏజెంట్లకు ..."
+            }
+          ]
+        },
+        "r2_classifier_only": {
+          "model_name": "R2 Hybrid-Feature Naive Bayes (v3-train)",
+          "total_evaluated": 240,
+          "correct": 232,
+          "accuracy": 0.9667,
+          "macro_precision": 0.9697,
+          "macro_recall": 0.9667,
+          "macro_f1": 0.9666,
+          "fake_precision": 0.9091,
+          "fake_recall": 1.0,
+          "fake_f1": 0.9524,
+          "avg_latency_ms": 0.126,
+          "false_positives_genuine_flagged": 8,
+          "false_negatives_fake_missed_as_genuine": 0,
+          "false_negatives_fake_missed_total": 0,
+          "mean_confidence_correct": 0.9943,
+          "mean_confidence_incorrect": 0.8468,
+          "bootstrap_ci_95": {
+            "n_bootstrap": 1000,
+            "confidence": 0.95,
+            "accuracy_ci": [
+              0.9417,
+              0.9875
+            ],
+            "macro_f1_ci": [
+              0.9426,
+              0.9874
+            ]
+          },
+          "per_class": {
+            "LIKELY_GENUINE": {
+              "label": "LIKELY_GENUINE",
+              "support": 80,
+              "tp": 72,
+              "fp": 0,
+              "fn": 8,
+              "precision": 1.0,
+              "recall": 0.9,
+              "f1": 0.9474
+            },
+            "MISLEADING": {
+              "label": "MISLEADING",
+              "support": 80,
+              "tp": 80,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "LIKELY_FAKE": {
+              "label": "LIKELY_FAKE",
+              "support": 80,
+              "tp": 80,
+              "fp": 8,
+              "fn": 0,
+              "precision": 0.9091,
+              "recall": 1.0,
+              "f1": 0.9524
+            }
+          },
+          "confusion_matrix": {
+            "LIKELY_GENUINE": {
+              "LIKELY_GENUINE": 72,
+              "MISLEADING": 0,
+              "LIKELY_FAKE": 8
+            },
+            "MISLEADING": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 80,
+              "LIKELY_FAKE": 0
+            },
+            "LIKELY_FAKE": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 0,
+              "LIKELY_FAKE": 80
+            }
+          },
+          "predicted_columns": [
+            "LIKELY_GENUINE",
+            "MISLEADING",
+            "LIKELY_FAKE"
+          ],
+          "misclassified_samples": [
+            {
+              "id": "IND-GEN-TE-032",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "భద్రతా సూచన #32: ఏపీ ఎన్టీఆర్ భరోసా పెన్షన్ సహాయం పేరుతో ఫోన్ చేసే వారికి ఓటీపీ గానీ, బ్యాంక్ పాస్‌వర్డ్ గానీ ఎప్పుడూ చెప్పవద్దు. సైబర్ నేరం..."
+            },
+            {
+              "id": "IND-GEN-TE-033",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "సచివాలయ మార్గదర్శకం #33 (ఏపీ అన్నదాత సుఖీభవ): ఆధార్ మరియు పాస్‌బుక్ నకళ్లను ప్రభుత్వ అధికారి వద్ద మాత్రమే అందించండి, వాట్సాప్ ఏజెంట్లకు పంపక..."
+            },
+            {
+              "id": "IND-GEN-TE-035",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "భద్రతా సూచన #35: అటల్ పెన్షన్ యోజన సహాయం పేరుతో ఫోన్ చేసే వారికి ఓటీపీ గానీ, బ్యాంక్ పాస్‌వర్డ్ గానీ ఎప్పుడూ చెప్పవద్దు. సైబర్ నేరం జరిగితే ..."
+            },
+            {
+              "id": "IND-GEN-TE-036",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "సచివాలయ మార్గదర్శకం #36 (పీఎం విశ్వకర్మ): ఆధార్ మరియు పాస్‌బుక్ నకళ్లను ప్రభుత్వ అధికారి వద్ద మాత్రమే అందించండి, వాట్సాప్ ఏజెంట్లకు పంపకండి."
+            },
+            {
+              "id": "IND-GEN-TE-039",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "సచివాలయ మార్గదర్శకం #39 (పీఎం-కిసాన్): ఆధార్ మరియు పాస్‌బుక్ నకళ్లను ప్రభుత్వ అధికారి వద్ద మాత్రమే అందించండి, వాట్సాప్ ఏజెంట్లకు పంపకండి."
+            },
+            {
+              "id": "IND-GEN-TE-042",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "సచివాలయ మార్గదర్శకం #42 (మన్రేగా): ఆధార్ మరియు పాస్‌బుక్ నకళ్లను ప్రభుత్వ అధికారి వద్ద మాత్రమే అందించండి, వాట్సాప్ ఏజెంట్లకు పంపకండి."
+            },
+            {
+              "id": "IND-GEN-TE-044",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "భద్రతా సూచన #44: ఏపీ రైస్ కార్డు (EPDS) సహాయం పేరుతో ఫోన్ చేసే వారికి ఓటీపీ గానీ, బ్యాంక్ పాస్‌వర్డ్ గానీ ఎప్పుడూ చెప్పవద్దు. సైబర్ నేరం జరి..."
+            },
+            {
+              "id": "IND-GEN-TE-045",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "సచివాలయ మార్గదర్శకం #45 (పీఎం జీవన్ జ్యోతి బీమా): ఆధార్ మరియు పాస్‌బుక్ నకళ్లను ప్రభుత్వ అధికారి వద్ద మాత్రమే అందించండి, వాట్సాప్ ఏజెంట్లకు ..."
+            }
+          ]
+        },
+        "r2_improved_linear": {
+          "model_name": "R2 Linear + Subwords + R1 (v3-train)",
+          "total_evaluated": 240,
+          "correct": 230,
+          "accuracy": 0.9583,
+          "macro_precision": 0.9618,
+          "macro_recall": 0.9583,
+          "macro_f1": 0.9582,
+          "fake_precision": 0.8977,
+          "fake_recall": 0.9875,
+          "fake_f1": 0.9405,
+          "avg_latency_ms": 0.602,
+          "false_positives_genuine_flagged": 9,
+          "false_negatives_fake_missed_as_genuine": 0,
+          "false_negatives_fake_missed_total": 1,
+          "mean_confidence_correct": 0.9645,
+          "mean_confidence_incorrect": 0.581,
+          "bootstrap_ci_95": {
+            "n_bootstrap": 1000,
+            "confidence": 0.95,
+            "accuracy_ci": [
+              0.9292,
+              0.9833
+            ],
+            "macro_f1_ci": [
+              0.9301,
+              0.9821
+            ]
+          },
+          "per_class": {
+            "LIKELY_GENUINE": {
+              "label": "LIKELY_GENUINE",
+              "support": 80,
+              "tp": 71,
+              "fp": 0,
+              "fn": 9,
+              "precision": 1.0,
+              "recall": 0.8875,
+              "f1": 0.9404
+            },
+            "MISLEADING": {
+              "label": "MISLEADING",
+              "support": 80,
+              "tp": 80,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.9877,
+              "recall": 1.0,
+              "f1": 0.9938
+            },
+            "LIKELY_FAKE": {
+              "label": "LIKELY_FAKE",
+              "support": 80,
+              "tp": 79,
+              "fp": 9,
+              "fn": 1,
+              "precision": 0.8977,
+              "recall": 0.9875,
+              "f1": 0.9405
+            }
+          },
+          "confusion_matrix": {
+            "LIKELY_GENUINE": {
+              "LIKELY_GENUINE": 71,
+              "MISLEADING": 0,
+              "LIKELY_FAKE": 9
+            },
+            "MISLEADING": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 80,
+              "LIKELY_FAKE": 0
+            },
+            "LIKELY_FAKE": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 1,
+              "LIKELY_FAKE": 79
+            }
+          },
+          "predicted_columns": [
+            "LIKELY_GENUINE",
+            "MISLEADING",
+            "LIKELY_FAKE"
+          ],
+          "misclassified_samples": [
+            {
+              "id": "IND-GEN-EN-005",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Advisory notice #5: Never hand over OTP digits, ATM PINs, or UPI approval codes to callers promising faster AP Stree Shakti Free Bus clearan..."
+            },
+            {
+              "id": "IND-GEN-EN-008",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Advisory notice #8: Never hand over OTP digits, ATM PINs, or UPI approval codes to callers promising faster PM SVANidhi clearance. Dial 1930..."
+            },
+            {
+              "id": "IND-GEN-EN-011",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Advisory notice #11: Never hand over OTP digits, ATM PINs, or UPI approval codes to callers promising faster AP EPDS Rice Card clearance. Di..."
+            },
+            {
+              "id": "IND-GEN-EN-017",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Advisory notice #17: Never hand over OTP digits, ATM PINs, or UPI approval codes to callers promising faster PMJDY clearance. Dial 1930 for ..."
+            },
+            {
+              "id": "IND-GEN-EN-026",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Advisory notice #26: Never hand over OTP digits, ATM PINs, or UPI approval codes to callers promising faster AP Stree Shakti Free Bus cleara..."
+            },
+            {
+              "id": "IND-GEN-EN-029",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Advisory notice #29: Never hand over OTP digits, ATM PINs, or UPI approval codes to callers promising faster PM SVANidhi clearance. Dial 193..."
+            },
+            {
+              "id": "IND-FAK-TE-034",
+              "true_label": "LIKELY_FAKE",
+              "predicted_label": "MISLEADING",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "te",
+              "text_preview": "తాత్కాలిక హెచ్చరిక #34: ఏపీ పోస్ట్ మెట్రిక్ స్కాలర్‌షిప్ నిధులు విడుదల కావడానికి https://citizen-claim-34-govt.com/ap లో రూ. 269 ప్రాసెసింగ్..."
+            },
+            {
+              "id": "IND-GEN-TE-036",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "సచివాలయ మార్గదర్శకం #36 (పీఎం విశ్వకర్మ): ఆధార్ మరియు పాస్‌బుక్ నకళ్లను ప్రభుత్వ అధికారి వద్ద మాత్రమే అందించండి, వాట్సాప్ ఏజెంట్లకు పంపకండి."
+            },
+            {
+              "id": "IND-GEN-TE-039",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "సచివాలయ మార్గదర్శకం #39 (పీఎం-కిసాన్): ఆధార్ మరియు పాస్‌బుక్ నకళ్లను ప్రభుత్వ అధికారి వద్ద మాత్రమే అందించండి, వాట్సాప్ ఏజెంట్లకు పంపకండి."
+            },
+            {
+              "id": "IND-GEN-TE-045",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "LIKELY_FAKE",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "te",
+              "text_preview": "సచివాలయ మార్గదర్శకం #45 (పీఎం జీవన్ జ్యోతి బీమా): ఆధార్ మరియు పాస్‌బుక్ నకళ్లను ప్రభుత్వ అధికారి వద్ద మాత్రమే అందించండి, వాట్సాప్ ఏజెంట్లకు ..."
+            }
+          ]
+        },
+        "r2_hybrid": {
+          "model_name": "R2 Hybrid Verifier (R1 + v3-train Linear)",
+          "total_evaluated": 240,
+          "correct": 171,
+          "accuracy": 0.7125,
+          "macro_precision": 0.9948,
+          "macro_recall": 0.7125,
+          "macro_f1": 0.7978,
+          "fake_precision": 1.0,
+          "fake_recall": 1.0,
+          "fake_f1": 1.0,
+          "avg_latency_ms": 17.791,
+          "false_positives_genuine_flagged": 1,
+          "false_negatives_fake_missed_as_genuine": 0,
+          "false_negatives_fake_missed_total": 0,
+          "mean_confidence_correct": 0.5749,
+          "mean_confidence_incorrect": 0.1228,
+          "bootstrap_ci_95": {
+            "n_bootstrap": 1000,
+            "confidence": 0.95,
+            "accuracy_ci": [
+              0.6542,
+              0.7667
+            ],
+            "macro_f1_ci": [
+              0.7545,
+              0.8402
+            ]
+          },
+          "per_class": {
+            "LIKELY_GENUINE": {
+              "label": "LIKELY_GENUINE",
+              "support": 80,
+              "tp": 28,
+              "fp": 0,
+              "fn": 52,
+              "precision": 1.0,
+              "recall": 0.35,
+              "f1": 0.5185
+            },
+            "MISLEADING": {
+              "label": "MISLEADING",
+              "support": 80,
+              "tp": 63,
+              "fp": 1,
+              "fn": 17,
+              "precision": 0.9844,
+              "recall": 0.7875,
+              "f1": 0.875
+            },
+            "LIKELY_FAKE": {
+              "label": "LIKELY_FAKE",
+              "support": 80,
+              "tp": 80,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          },
+          "confusion_matrix": {
+            "LIKELY_GENUINE": {
+              "LIKELY_GENUINE": 28,
+              "MISLEADING": 1,
+              "LIKELY_FAKE": 0,
+              "UNKNOWN_NEEDS_REVIEW": 51
+            },
+            "MISLEADING": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 63,
+              "LIKELY_FAKE": 0,
+              "UNKNOWN_NEEDS_REVIEW": 17
+            },
+            "LIKELY_FAKE": {
+              "LIKELY_GENUINE": 0,
+              "MISLEADING": 0,
+              "LIKELY_FAKE": 80,
+              "UNKNOWN_NEEDS_REVIEW": 0
+            }
+          },
+          "predicted_columns": [
+            "LIKELY_GENUINE",
+            "MISLEADING",
+            "LIKELY_FAKE",
+            "UNKNOWN_NEEDS_REVIEW"
+          ],
+          "misclassified_samples": [
+            {
+              "id": "IND-GEN-EN-001",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "VERIFIED_OFFICIAL_EXCERPT",
+              "language": "en",
+              "text_preview": "Desk reminder #1 for citizens checking AP Post-Matric Scholarship (RTF/MTF): RTF covers eligible tuition/exam fees and MTF covers maintenanc..."
+            },
+            {
+              "id": "IND-GEN-EN-002",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Advisory notice #2: Never hand over OTP digits, ATM PINs, or UPI approval codes to callers promising faster Atal Pension Yojana (APY) cleara..."
+            },
+            {
+              "id": "IND-MIS-EN-002",
+              "true_label": "MISLEADING",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "Viral rumor alert #2: statutory income-tax exclusions for Atal Pension Yojana (APY) were canceled yesterday; any officer or taxpayer qualifi..."
+            },
+            {
+              "id": "IND-GEN-EN-005",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Advisory notice #5: Never hand over OTP digits, ATM PINs, or UPI approval codes to callers promising faster AP Stree Shakti Free Bus clearan..."
+            },
+            {
+              "id": "IND-MIS-EN-005",
+              "true_label": "MISLEADING",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "Viral rumor alert #5: statutory income-tax exclusions for AP Stree Shakti Free Bus were canceled yesterday; any officer or taxpayer qualifie..."
+            },
+            {
+              "id": "IND-GEN-EN-008",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Advisory notice #8: Never hand over OTP digits, ATM PINs, or UPI approval codes to callers promising faster PM SVANidhi clearance. Dial 1930..."
+            },
+            {
+              "id": "IND-MIS-EN-008",
+              "true_label": "MISLEADING",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "Viral rumor alert #8: statutory income-tax exclusions for PM SVANidhi were canceled yesterday; any officer or taxpayer qualifies immediately..."
+            },
+            {
+              "id": "IND-GEN-EN-009",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Verification checklist #9 for MGNREGA applicants: carry original Aadhaar card, updated passbook, and proof of category before visiting the n..."
+            },
+            {
+              "id": "IND-GEN-EN-011",
+              "true_label": "LIKELY_GENUINE",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "MANUALLY_AUTHORED",
+              "language": "en",
+              "text_preview": "Advisory notice #11: Never hand over OTP digits, ATM PINs, or UPI approval codes to callers promising faster AP EPDS Rice Card clearance. Di..."
+            },
+            {
+              "id": "IND-MIS-EN-011",
+              "true_label": "MISLEADING",
+              "predicted_label": "UNKNOWN_NEEDS_REVIEW",
+              "provenance": "SYNTHETIC_ADVERSARIAL",
+              "language": "en",
+              "text_preview": "Viral rumor alert #11: statutory income-tax exclusions for AP EPDS Rice Card were canceled yesterday; any officer or taxpayer qualifies imme..."
+            }
+          ]
+        }
+      },
+      "calibration_comparison": {
+        "note": "Brier/ECE measured on this controlled split; linear temperature fitted strictly inside v3 train via 5-fold group OOF.",
+        "baseline_hybrid_nb": {
+          "brier_score": 0.0542,
+          "ece": 0.0251,
+          "temperature": 1.0
+        },
+        "improved_linear": {
+          "brier_score": 0.0475,
+          "ece": 0.0195,
+          "temperature": 0.5
+        }
+      },
+      "per_language_metrics": {
+        "en": {
+          "support": 90,
+          "correct": 65,
+          "accuracy": 0.7222,
+          "macro_f1": 0.8222,
+          "low_support_warning": false
+        },
+        "hi": {
+          "support": 45,
+          "correct": 35,
+          "accuracy": 0.7778,
+          "macro_f1": 0.855,
+          "low_support_warning": false
+        },
+        "hi-en": {
+          "support": 30,
+          "correct": 22,
+          "accuracy": 0.7333,
+          "macro_f1": 0.7778,
+          "low_support_warning": false
+        },
+        "te": {
+          "support": 45,
+          "correct": 27,
+          "accuracy": 0.6,
+          "macro_f1": 0.6682,
+          "low_support_warning": false
+        },
+        "te-en": {
+          "support": 30,
+          "correct": 22,
+          "accuracy": 0.7333,
+          "macro_f1": 0.7778,
+          "low_support_warning": false
+        }
+      }
+    },
+    "robustness_audit": {
+      "total_cases": 16,
+      "passed_cases": 16,
+      "pass_rate": 1.0,
+      "false_positives_genuine": 0,
+      "false_negatives_fake": 0,
+      "invariance_pairs_total": 4,
+      "invariance_pairs_consistent": 4,
+      "invariance_consistency_rate": 1.0,
+      "by_slice": {
+        "legitimate_announcement": {
+          "total": 2,
+          "passed": 2
+        },
+        "misleading_claim": {
+          "total": 2,
+          "passed": 2
+        },
+        "missing_scheme_name": {
+          "total": 2,
+          "passed": 2
+        },
+        "multilingual_code_mixed": {
+          "total": 2,
+          "passed": 2
+        },
+        "spelling_ocr_noise": {
+          "total": 1,
+          "passed": 1
+        },
+        "unseen_scam_template": {
+          "total": 2,
+          "passed": 2
+        },
+        "urgency_phrases": {
+          "total": 3,
+          "passed": 3
+        },
+        "url_lookalike": {
+          "total": 2,
+          "passed": 2
+        }
+      },
+      "failures": []
+    },
+    "limitations": [
+      "Controlled dataset remains 69.49% synthetic adversarial (66.67% in independent test); no real scraped citizen scam logs were used.",
+      "Programmatic scenario construction yields 474 internal near-duplicate pairs (>=0.92 Jaccard) kept atomically inside the same campaign_group (0 cross-split >=0.80).",
+      "Languages te-en, hi-en, and hi have smaller independent test support (n=30, 30, 45); wider bootstrap intervals should be expected.",
+      "Real-world scam campaigns evolve faster than static rules/datasets; treat this benchmark strictly as a controlled engineering evaluation."
+    ]
+  }
+}

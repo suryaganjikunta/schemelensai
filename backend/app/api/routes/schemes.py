@@ -1,12 +1,45 @@
-from fastapi import APIRouter, Depends, HTTPException, Path, Query
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.responses import envelope
 from app.models import GovernmentLevel, VerificationStatus
+from app.security.dependencies import enforce_verify_rate_limit
 from app.services import get_scheme_detail, list_schemes
+from app.services.recommendation_service import (
+    SchemeRecommendRequest,
+    recommend_schemes_for_profile,
+)
+from app.services.source_registry_service import get_source_registry
 
 router = APIRouter(tags=["schemes"])
+
+
+@router.get("/sources/registry")
+def get_official_source_registry(
+    response: Response,
+    government_level: GovernmentLevel | None = Query(default=None),
+    verification_status: VerificationStatus | None = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    response.headers["Cache-Control"] = "no-store"
+    data = get_source_registry(
+        db,
+        government_level=government_level,
+        verification_status=verification_status,
+    )
+    return envelope(data)
+
+
+@router.post("/schemes/recommend", dependencies=[Depends(enforce_verify_rate_limit)])
+def recommend_schemes(
+    payload: SchemeRecommendRequest,
+    response: Response,
+    db: Session = Depends(get_db),
+):
+    response.headers["Cache-Control"] = "no-store"
+    data = recommend_schemes_for_profile(db, payload)
+    return envelope(data)
 
 
 @router.get("/schemes")

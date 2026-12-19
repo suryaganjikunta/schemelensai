@@ -24,6 +24,7 @@ export default async function SchemeDetailPage({
 }) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const lang = parseLanguage(query.lang);
+  const copy = UI_COPY[lang];
 
   const result = await getSchemeDetail(slug);
   if (!result.ok) {
@@ -34,18 +35,14 @@ export default async function SchemeDetailPage({
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
         <StateBanner
           tone="warning"
-          title="Unable to load scheme details"
-          description={
-            result.status === 503
-              ? "The scheme database is currently unavailable (HTTP 503). Verify PostgreSQL/DATABASE_URL and retry."
-              : result.message
-          }
+          title={copy.statusUnavailable}
+          description={result.message}
           action={
             <Link
               href={withLang("/schemes", lang)}
-              className="inline-block rounded-md bg-[#0f2744] px-3.5 py-1.5 text-xs font-medium text-white"
+              className="inline-flex min-h-[36px] items-center rounded-md bg-[#0f2744] px-3.5 py-1.5 text-xs font-medium text-white"
             >
-              Back to Schemes
+              {copy.backToSchemes}
             </Link>
           }
         />
@@ -64,25 +61,29 @@ export default async function SchemeDetailPage({
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <nav aria-label="Breadcrumb" className="text-xs text-slate-500">
         <Link href={withLang("/", lang)} className="hover:text-[#0f2744]">
-          Home
+          {copy.navHome}
         </Link>{" "}
         /{" "}
         <Link href={withLang("/schemes", lang)} className="hover:text-[#0f2744]">
-          Schemes
+          {copy.navSchemes}
         </Link>{" "}
         / <span className="text-slate-800">{title.text}</span>
       </nav>
 
-      {lang === "te" ? (
+      {lang !== "en" ? (
         <div className="mt-4">
-          <StateBanner tone="info" title="భాషా గమనిక" description={UI_COPY.te.fallbackNotice} />
+          <StateBanner tone="info" title={copy.langNoteTitle} description={copy.fallbackNotice} />
         </div>
       ) : null}
 
-      <header className="mt-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+      <header className="surface-card mt-4 rounded-2xl border-t-4 border-t-[#0f2744] p-6 sm:p-7">
         <div className="flex flex-wrap items-center gap-2">
-          <GovernmentLevelBadge level={scheme.government_level} stateCode={scheme.state_code} />
-          <VerificationBadge status={scheme.verification_status} />
+          <GovernmentLevelBadge
+            level={scheme.government_level}
+            stateCode={scheme.state_code}
+            lang={lang}
+          />
+          <VerificationBadge status={scheme.verification_status} lang={lang} />
           <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700">
             {categoryName.text}
           </span>
@@ -94,18 +95,22 @@ export default async function SchemeDetailPage({
         <p className="mt-2 text-sm font-medium text-slate-600">{department.text}</p>
         <p className="mt-3 max-w-3xl text-base leading-relaxed text-slate-700">{shortDesc.text}</p>
 
-        <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-slate-100 pt-4 text-xs text-slate-600">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4 text-xs text-slate-600">
           {scheme.last_verified_at ? (
-            <span>Last verified: {scheme.last_verified_at.slice(0, 10)}</span>
-          ) : null}
+            <span className="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-1 font-medium text-slate-700">
+              {copy.lastVerifiedLabel} {scheme.last_verified_at.slice(0, 10)}
+            </span>
+          ) : (
+            <span />
+          )}
           {scheme.official_url ? (
             <a
               href={scheme.official_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-semibold text-[#1d4ed8] hover:underline"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50/70 px-3.5 py-1.5 font-semibold text-[#1d4ed8] transition-colors hover:bg-blue-100"
             >
-              Official Government Portal
+              {copy.officialPortalLabel}
               <ExternalLinkIcon className="h-3.5 w-3.5" />
             </a>
           ) : null}
@@ -116,8 +121,8 @@ export default async function SchemeDetailPage({
         <div className="mt-5">
           <StateBanner
             tone="warning"
-            title={`Scheme verification status: ${scheme.verification_status}`}
-            description="Only individually VERIFIED rules are used in deterministic checks. Rules marked NEEDS_REVIEW require direct official Government Order confirmation before definitive eligibility can be established."
+            title={`${copy.filterVerificationLabel}: ${scheme.verification_status}`}
+            description={copy.pendingRulesNote}
           />
         </div>
       ) : null}
@@ -130,7 +135,7 @@ export default async function SchemeDetailPage({
               className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
             >
               <h2 id="benefit-heading" className="text-base font-semibold text-[#0f2744]">
-                Benefit Summary
+                {copy.benefitSummaryTitle}
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-slate-700">{benefit.text}</p>
             </section>
@@ -161,7 +166,7 @@ export default async function SchemeDetailPage({
         <aside className="space-y-6 lg:col-span-5">
           <DocumentsList documents={scheme.required_documents} lang={lang} />
           <RulesList rules={scheme.eligibility_rules} lang={lang} />
-          <SourcesPanel sources={scheme.sources} />
+          <SourcesPanel sources={scheme.sources} lang={lang} />
         </aside>
       </div>
     </div>

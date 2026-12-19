@@ -33,9 +33,17 @@ ASSISTANT_DISCLAIMER_TE = (
     "AI వ్యక్తిగత అర్హతను నిర్ణయించదు లేదా ప్రభుత్వ ఆమోదానికి హామీ ఇవ్వదు; "
     "దయచేసి నిర్ధారిత అర్హత తనిఖీ సాధనం మరియు అధికారిక పోర్టల్‌ను ఉపయోగించండి."
 )
+ASSISTANT_DISCLAIMER_HI = (
+    "यह केवल संदर्भित आधिकारिक रजिस्ट्री रिकॉर्ड पर आधारित सूचनात्मक व्याख्या है। "
+    "AI सहायक कभी व्यक्तिगत पात्रता तय नहीं करता या सरकारी स्वीकृति की गारंटी नहीं देता; "
+    "कृपया नियम-आधारित पात्रता जांच और आधिकारिक पोर्टल का उपयोग करें।"
+)
 
 TELUGU_FALLBACK_NOTICE = (
     "అధికారిక తెలుగు అనువాదం ఇంకా అందుబాటులో లేని చట్టపరమైన నిబంధనలు ఇంగ్లీష్‌లో చూపబడుతున్నాయి."
+)
+HINDI_FALLBACK_NOTICE = (
+    "आधिकारिक हिन्दी अनुवाद उपलब्ध न होने वाले कानूनी नियम अंग्रेज़ी में दिखाए गए हैं।"
 )
 
 _CONTROL_CHARS_RE = re.compile(r"[\x00-\x1f\x7f]")
@@ -64,6 +72,20 @@ _TE_PERSONAL_ELIGIBILITY_PHRASES = (
     "నన్ను అనర్హుడిగా",
 )
 
+_HI_PERSONAL_ELIGIBILITY_PATTERNS = (
+    re.compile(r"क्या\s+मैं\s+.*(?:पात्र|योग्य|आवेदन)"),
+    re.compile(r"मुझे\s+.*(?:पात्रता|मिलेगा|मिल\s+सकता)"),
+)
+
+_HI_PERSONAL_ELIGIBILITY_PHRASES = (
+    "क्या मैं पात्र",
+    "मेरी पात्रता",
+    "मेरी आय",
+    "मेरी पेंशन",
+    "पात्र हूँ",
+    "पात्र हूं",
+)
+
 _DOCUMENT_KEYWORDS = (
     "document",
     "documents",
@@ -77,6 +99,11 @@ _DOCUMENT_KEYWORDS = (
     "డాక్యుమెంట్",
     "సర్టిఫికెట్",
     "ఆధార్",
+    "दस्तावेज़",
+    "दस्तावेज",
+    "कागजात",
+    "प्रमाण पत्र",
+    "आधार",
 )
 
 _BENEFIT_KEYWORDS = (
@@ -97,6 +124,11 @@ _BENEFIT_KEYWORDS = (
     "సహాయం",
     "డబ్బు",
     "మొత్తం",
+    "लाभ",
+    "फायदा",
+    "राशि",
+    "किस्त",
+    "सहायता",
 )
 
 _RULE_KEYWORDS = (
@@ -116,6 +148,10 @@ _RULE_KEYWORDS = (
     "షరతు",
     "అర్హత నియమాలు",
     "మినహాయింపు",
+    "नियम",
+    "शर्त",
+    "पात्रता",
+    "मानदंड",
 )
 
 _SOURCE_KEYWORDS = (
@@ -132,6 +168,10 @@ _SOURCE_KEYWORDS = (
     "మూలాలు",
     "పోర్టల్",
     "వెబ్‌సైట్",
+    "स्रोत",
+    "पोर्टल",
+    "वेबसाइट",
+    "लिंक",
 )
 
 _FORBIDDEN_VERDICT_PATTERNS = (
@@ -196,6 +236,14 @@ def detect_question_intent(question: str) -> IntentDetectionResult:
         if phrase in lowered:
             signals.append(phrase)
 
+    for pat in _HI_PERSONAL_ELIGIBILITY_PATTERNS:
+        if pat.search(lowered):
+            signals.append(pat.pattern)
+
+    for phrase in _HI_PERSONAL_ELIGIBILITY_PHRASES:
+        if phrase in lowered:
+            signals.append(phrase)
+
     if signals:
         return IntentDetectionResult(
             intent="eligibility",
@@ -214,7 +262,7 @@ def detect_question_intent(question: str) -> IntentDetectionResult:
         matched_intent = "sources"
     elif _matches_keywords(
         lowered,
-        ("overview", "about", "what is", "explain", "ఏమిటి", "వివరించండి"),
+        ("overview", "about", "what is", "explain", "ఏమిటి", "వివరించండి", "क्या है", "समझाएं", "विवरण"),
     ):
         matched_intent = "overview"
 
@@ -235,7 +283,12 @@ def contains_forbidden_eligibility_verdict(text: str) -> bool:
 
 def build_grounded_system_prompt(language: Language) -> str:
     """Construct strict closed-world system instructions for external LLM providers."""
-    lang_label = "Telugu (with English legal terms preserved where no official Telugu exists)" if language == "te" else "English"
+    if language == "te":
+        lang_label = "Telugu (with English legal terms preserved where no official Telugu exists)"
+    elif language == "hi":
+        lang_label = "Hindi (with English legal terms preserved where no official Hindi exists)"
+    else:
+        lang_label = "English"
     return (
         "You are SchemeProof AI, a strictly grounded Indian government scheme information assistant.\n"
         f"Respond in {lang_label} and output VALID JSON ONLY (no markdown fences).\n"
@@ -293,7 +346,11 @@ def build_explain_user_prompt(
 
 
 def _disclaimer_for(language: Language) -> str:
-    return ASSISTANT_DISCLAIMER_TE if language == "te" else ASSISTANT_DISCLAIMER_EN
+    if language == "te":
+        return ASSISTANT_DISCLAIMER_TE
+    if language == "hi":
+        return ASSISTANT_DISCLAIMER_HI
+    return ASSISTANT_DISCLAIMER_EN
 
 
 def _filter_sources(
@@ -339,6 +396,8 @@ def validate_assistant_draft(
         notices.append(draft.fallback_reason)
     if language == "te" and used_english_fallback:
         notices.append(TELUGU_FALLBACK_NOTICE)
+    elif language == "hi":
+        notices.append(HINDI_FALLBACK_NOTICE)
 
     return ValidatedAssistantOutput(
         answer=answer_text,
@@ -385,6 +444,8 @@ def validate_explanation_draft(
         notices.append(draft.fallback_reason)
     if language == "te" and (used_english_fallback or name_fb):
         notices.append(TELUGU_FALLBACK_NOTICE)
+    elif language == "hi":
+        notices.append(HINDI_FALLBACK_NOTICE)
 
     all_docs = scheme.verified_documents + scheme.unverified_documents
     return ValidatedSchemeExplanation(

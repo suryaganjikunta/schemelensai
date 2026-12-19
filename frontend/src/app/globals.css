@@ -3,25 +3,72 @@
 @theme {
   --color-navy-900: #0f2744;
   --color-navy-800: #16365d;
-  --color-canvas: #f6f8fb;
+  --color-canvas: #f4f7fb;
   --color-surface: #ffffff;
   --color-border: #e2e8f0;
   --color-ink: #0f172a;
   --color-ink-muted: #475569;
 }
 
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   background: var(--color-canvas);
   color: var(--color-ink);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Telugu", sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Telugu", "Noto Sans Devanagari", sans-serif;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+.hero-gradient {
+  background-color: #0b1f3a;
+  background-image:
+    radial-gradient(60% 80% at 88% 12%, rgba(37, 99, 235, 0.28) 0%, rgba(15, 39, 68, 0) 70%),
+    linear-gradient(135deg, #0b1f3a 0%, #0f2744 52%, #173a6b 100%);
+}
+
+.surface-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px rgba(15, 39, 68, 0.04), 0 1px 1px rgba(15, 39, 68, 0.02);
+}
+
+.card-hover {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -10px rgba(15, 39, 68, 0.14), 0 2px 6px -1px rgba(15, 39, 68, 0.06);
+}
+
+@keyframes sp-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: sp-fade-in 200ms ease-out both;
 }
 
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
   outline: 2px solid #1d4ed8;
   outline-offset: 2px;
 }

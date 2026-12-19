@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { SchemeCard } from "@/components/schemes/SchemeCard";
+import { PersonalizedDiscovery } from "@/components/schemes/PersonalizedDiscovery";
+import { SchemeCatalogInteractive } from "@/components/schemes/SchemeCatalogInteractive";
 import { SchemeFilters } from "@/components/schemes/SchemeFilters";
 import { StateBanner } from "@/components/ui/StateBanner";
 import { parseLanguage, UI_COPY, withLang } from "@/lib/i18n";
@@ -72,26 +73,36 @@ export default async function SchemesPage({
     if (governmentLevel) qs.set("government_level", governmentLevel);
     if (stateCode) qs.set("state_code", stateCode);
     if (verificationStatus) qs.set("verification_status", verificationStatus);
-    if (lang === "te") qs.set("lang", "te");
+    if (lang !== "en") qs.set("lang", lang);
     if (targetPage > 1) qs.set("page", String(targetPage));
     const query = qs.toString();
     return query ? `/schemes?${query}` : "/schemes";
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <div className="max-w-3xl">
-        <h1 className="text-3xl font-bold tracking-tight text-[#0f2744]">{copy.discoverTitle}</h1>
-        <p className="mt-2 text-base text-slate-600">{copy.discoverSubtitle}</p>
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="max-w-3xl">
+          <h1 className="text-3xl font-bold tracking-tight text-[#0f2744] sm:text-4xl">
+            {copy.discoverTitle}
+          </h1>
+          <p className="mt-2 text-base leading-relaxed text-slate-600">{copy.discoverSubtitle}</p>
+        </div>
+        {schemesResult.ok ? (
+          <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1 text-xs font-semibold text-[#0f2744]">
+            {total} {copy.schemesCountSummary}
+          </span>
+        ) : null}
       </div>
 
-      {lang === "te" ? (
+      {lang !== "en" ? (
         <div className="mt-5">
-          <StateBanner tone="info" title="భాషా గమనిక" description={copy.fallbackNotice} />
+          <StateBanner tone="info" title={copy.langNoteTitle} description={copy.fallbackNotice} />
         </div>
       ) : null}
 
-      <div className="mt-6">
+      <div className="mt-6 space-y-5">
+        <PersonalizedDiscovery />
         <SchemeFilters
           categories={categories}
           lang={lang}
@@ -109,58 +120,49 @@ export default async function SchemesPage({
         {!schemesResult.ok ? (
           <StateBanner
             tone="warning"
-            title="Scheme registry currently unavailable"
-            description={
-              schemesResult.status === 503
-                ? "The scheme database is currently unavailable (HTTP 503). Verify PostgreSQL/DATABASE_URL and try again."
-                : schemesResult.message
-            }
+            title={copy.statusUnavailable}
+            description={schemesResult.message}
             action={
               <Link
                 href={withLang("/schemes", lang)}
-                className="inline-block rounded-md bg-[#0f2744] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#16365d]"
+                className="inline-flex min-h-[36px] items-center rounded-md bg-[#0f2744] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#16365d]"
               >
-                Retry
+                {copy.resetBtn}
               </Link>
             }
           />
         ) : schemesResult.data.items.length === 0 ? (
           <StateBanner
             tone="info"
-            title="No matching schemes found"
-            description="No government schemes matched your current search or filter criteria. Clear filters to view all registered schemes."
+            title={copy.noSchemesTitle}
+            description={copy.noSchemesBody}
             action={
               <Link
                 href={withLang("/schemes", lang)}
-                className="inline-block rounded-md border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="inline-flex min-h-[36px] items-center rounded-md border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
               >
-                Show all schemes
+                {copy.filterClearBtn}
               </Link>
             }
           />
         ) : (
           <>
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 shadow-xs">
               <p>
-                Showing{" "}
-                <span className="font-semibold text-slate-900">
+                <span className="font-semibold text-[#0f2744]">
                   {offset + 1}–{offset + schemesResult.data.items.length}
                 </span>{" "}
-                of <span className="font-semibold text-slate-900">{total}</span> registered scheme
-                {total === 1 ? "" : "s"}
+                / <span className="font-semibold text-[#0f2744]">{total}</span>{" "}
+                {copy.schemesCountSummary}
               </p>
               {totalPages > 1 ? (
-                <p>
-                  Page {pageNum} of {totalPages}
+                <p className="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+                  {pageNum} / {totalPages}
                 </p>
               ) : null}
             </div>
 
-            <div className="grid gap-5 md:grid-cols-2">
-              {schemesResult.data.items.map((scheme) => (
-                <SchemeCard key={scheme.slug} scheme={scheme} lang={lang} />
-              ))}
-            </div>
+            <SchemeCatalogInteractive schemes={schemesResult.data.items} lang={lang} />
 
             {totalPages > 1 ? (
               <nav
@@ -170,26 +172,26 @@ export default async function SchemesPage({
                 {pageNum > 1 ? (
                   <Link
                     href={pageHref(pageNum - 1)}
-                    className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                    className="inline-flex min-h-[40px] items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
                   >
-                    Previous
+                    {copy.paginationPrev}
                   </Link>
                 ) : (
-                  <span className="rounded-md border border-slate-200 bg-slate-100 px-4 py-2 text-sm font-medium text-slate-400">
-                    Previous
+                  <span className="inline-flex min-h-[40px] items-center rounded-md border border-slate-200 bg-slate-100 px-4 py-2 text-sm font-medium text-slate-400">
+                    {copy.paginationPrev}
                   </span>
                 )}
 
                 {pageNum < totalPages ? (
                   <Link
                     href={pageHref(pageNum + 1)}
-                    className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                    className="inline-flex min-h-[40px] items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
                   >
-                    Next
+                    {copy.paginationNext}
                   </Link>
                 ) : (
-                  <span className="rounded-md border border-slate-200 bg-slate-100 px-4 py-2 text-sm font-medium text-slate-400">
-                    Next
+                  <span className="inline-flex min-h-[40px] items-center rounded-md border border-slate-200 bg-slate-100 px-4 py-2 text-sm font-medium text-slate-400">
+                    {copy.paginationNext}
                   </span>
                 )}
               </nav>
