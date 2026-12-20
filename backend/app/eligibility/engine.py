@@ -3,7 +3,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.eligibility.enums import EligibilityOutcome, RuleEvaluationStatus
-from app.eligibility.evaluator import evaluate_rule
+from app.eligibility.evaluator import _extract_clause_fields, evaluate_rule
 from app.eligibility.explanations import (
     NON_GUARANTEE_DISCLAIMER,
     build_rule_explanation,
@@ -133,7 +133,14 @@ class EligibilityEngine:
         loaded_scheme = _normalize_scheme(scheme)
         validated_applicant = validate_applicant(applicant)
         all_conflicts = detect_conflicts(validated_applicant)
-        scheme_fields = {rule.field_name for rule in loaded_scheme.eligibility_rules}
+        scheme_fields: set[str] = set()
+        for r in loaded_scheme.eligibility_rules:
+            if r.operator == "CUSTOM" and isinstance(r.rule_value, dict) and (
+                "all_of" in r.rule_value or "any_of" in r.rule_value
+            ):
+                scheme_fields.update(_extract_clause_fields(r.rule_value))
+            else:
+                scheme_fields.add(r.field_name)
         relevant_conflicts = [c for c in all_conflicts if any(f in scheme_fields for f in c.fields)]
         unrelated_conflicts_count = len(all_conflicts) - len(relevant_conflicts)
         conflicted_fields = {field for conflict in relevant_conflicts for field in conflict.fields}
@@ -158,10 +165,29 @@ class EligibilityEngine:
                 is_rule_verified(rule)
                 and rule.is_mandatory
                 and status == RuleEvaluationStatus.MISSING_DATA
-                and rule.field_name not in missing_seen
             ):
-                missing_seen.add(rule.field_name)
-                missing_fields.append(rule.field_name)
+                candidate_fields = (
+                    [
+                        fn
+                        for fn in _extract_clause_fields(rule.rule_value)
+                        if fn not in validated_applicant.fields
+                        or validated_applicant.fields.get(fn) is None
+                        or (
+                            isinstance(validated_applicant.fields.get(fn), str)
+                            and not str(validated_applicant.fields.get(fn)).strip()
+                        )
+                    ]
+                    if (
+                        rule.operator == "CUSTOM"
+                        and isinstance(rule.rule_value, dict)
+                        and ("all_of" in rule.rule_value or "any_of" in rule.rule_value)
+                    )
+                    else [rule.field_name]
+                )
+                for fn in candidate_fields or [rule.field_name]:
+                    if fn not in missing_seen:
+                        missing_seen.add(fn)
+                        missing_fields.append(fn)
 
             explanation = build_rule_explanation(
                 rule=rule,

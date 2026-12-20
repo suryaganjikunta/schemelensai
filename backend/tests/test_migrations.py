@@ -81,10 +81,12 @@ def test_migration_revision_chain_is_linear_and_reversible():
     roots = [rev for rev, parent in revisions.items() if parent is None]
     heads = [rev for rev in revisions if rev not in referenced_parents]
     assert roots == ["0001_initial_scheme_schema"]
-    assert heads == ["0004_add_fraud_reports"]
+    assert heads == ["0006_admin_dashboard_telemetry"]
     assert revisions["0002_add_users_and_audit_logs"] == "0001_initial_scheme_schema"
     assert revisions["0003_add_revoked_tokens"] == "0002_add_users_and_audit_logs"
     assert revisions["0004_add_fraud_reports"] == "0003_add_revoked_tokens"
+    assert revisions["0005_r3_r4_upgrades"] == "0004_add_fraud_reports"
+    assert revisions["0006_admin_dashboard_telemetry"] == "0005_r3_r4_upgrades"
 
     # Key DDL invariants across the migration chain.
     assert "scheme_categories" in sources["0001_initial_scheme_schema"]
@@ -94,12 +96,19 @@ def test_migration_revision_chain_is_linear_and_reversible():
     assert "admin_audit_logs" in sources["0002_add_users_and_audit_logs"]
     assert "revoked_tokens" in sources["0003_add_revoked_tokens"]
     assert "fraud_reports" in sources["0004_add_fraud_reports"]
+    assert "application_process" in sources["0005_r3_r4_upgrades"]
+    assert "application_url" in sources["0005_r3_r4_upgrades"]
+    assert "citizen_bookmarks" in sources["0005_r3_r4_upgrades"]
+    assert "citizen_eligibility_records" in sources["0005_r3_r4_upgrades"]
+    assert "security_audit_logs" in sources["0005_r3_r4_upgrades"]
+    assert "verification_events" in sources["0006_admin_dashboard_telemetry"]
+    assert "eligibility_events" in sources["0006_admin_dashboard_telemetry"]
 
 
 @pytest.mark.skipif(not _HAS_ALEMBIC, reason="alembic package is not installed in this offline venv.")
 def test_alembic_has_single_head():
     script = ScriptDirectory.from_config(_alembic_config())
-    assert script.get_heads() == ["0004_add_fraud_reports"]
+    assert script.get_heads() == ["0006_admin_dashboard_telemetry"]
 
 
 @pytest.mark.skipif(not _HAS_ALEMBIC, reason="alembic package is not installed in this offline venv.")
@@ -122,6 +131,13 @@ def test_alembic_offline_postgresql_upgrade_and_downgrade_sql():
         "CREATE TABLE admin_audit_logs",
         "CREATE TABLE revoked_tokens",
         "CREATE TABLE fraud_reports",
+        "CREATE TABLE citizen_bookmarks",
+        "CREATE TABLE citizen_eligibility_records",
+        "CREATE TABLE security_audit_logs",
+        "CREATE TABLE verification_events",
+        "CREATE TABLE eligibility_events",
+        "application_process",
+        "application_url",
         "JSONB",
         "ck_schemes_government_level_state_code",
     ):
@@ -130,6 +146,11 @@ def test_alembic_offline_postgresql_upgrade_and_downgrade_sql():
     downgrade_buf = io.StringIO()
     command.downgrade(_alembic_config(downgrade_buf), "head:base", sql=True)
     downgrade_sql = downgrade_buf.getvalue()
+    assert "DROP TABLE eligibility_events" in downgrade_sql
+    assert "DROP TABLE verification_events" in downgrade_sql
+    assert "DROP TABLE security_audit_logs" in downgrade_sql
+    assert "DROP TABLE citizen_eligibility_records" in downgrade_sql
+    assert "DROP TABLE citizen_bookmarks" in downgrade_sql
     assert "DROP TABLE fraud_reports" in downgrade_sql
     assert "DROP TABLE revoked_tokens" in downgrade_sql
     assert "DROP TABLE admin_audit_logs" in downgrade_sql

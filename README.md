@@ -20,23 +20,23 @@ SchemeProof AI is an AI-assisted, deterministically verified Indian Government S
 ## 2. Architecture & Data Flow
 
 ```text
-Browser (Next.js App Router, React 19, Tailwind CSS 4)
-  ├── SSR Pages (/, /schemes, /schemes/[slug], /assistant)
-  │     └── Server-side fetch via API_URL ──────────────────────┐
-  └── Client Components (EligibilityChecker, SchemeAssistant,   │
-      SchemeExplainer)                                          │
-        └── POST /api/schemes/[slug]/eligibility                │
-        └── POST /api/schemes/[slug]/explain                    │
-        └── POST /api/assistant/ask                             │
-              └── Next.js BFF Route Handlers (no-store, hides API_URL & keys)
-                                                                ▼
-FastAPI Backend (/api/v1/*)
-  ├── /health, /categories, /schemes, /schemes/{slug}  ──▶ SchemeService ──▶ SQLAlchemy 2.x (PostgreSQL / dev SQLite)
-  ├── /schemes/{slug}/eligibility                      ──▶ EligibilityService ──▶ Deterministic EligibilityEngine
-  └── /assistant/status, /assistant/ask, /schemes/{slug}/explain
-        └── AssistantService ──▶ DB ContextBuilder + EN/TE Guardrails
-              ├── Personal eligibility intent or fallback mode ──▶ GroundedFallbackProvider (offline)
-              └── Explicit LLM (Ollama / OpenAI-compatible / Gemini REST) ──▶ Post-validation + Auto Fallback
+Browser (Next.js 16 App Router, React 19, Tailwind CSS 4 — EN / తెలుగు / हिन्दी + TTS + 360px Mobile)
+  ├── SSR Pages (/, /schemes, /schemes/[slug], /verify, /alerts, /assistant, /account, /admin)
+  │     └── Server-side fetch via API_URL ───────────────────────────────────────────────┐
+  └── Client Components (MessageVerifier, EligibilityChecker, PersonalizedDiscovery,    │
+      FraudAlertsDashboard, VoiceSpeechControls, OnboardingModal, AdminDashboard)       │
+        └── Next.js BFF Route Handlers (/api/*, no-store, HttpOnly JWT cookie)          │
+                                                                                        ▼
+FastAPI Backend (/api/v1/*)  [SecurityHeaders + BodyLimit + RateLimiter + AuditRedaction]
+  ├── /health, /ready, /categories, /schemes, /schemes/{slug}  ──▶ SchemeService
+  ├── /schemes/{slug}/eligibility, /schemes/recommend          ──▶ Deterministic EligibilityEngine (R3)
+  ├── /verify, /verify/screenshot, /verify/telegram/webhook    ──▶ R1 Rules + R2 v2 Linear + OCR
+  ├── /fraud-alerts/trends, /fraud-alerts/report               ──▶ Redacted Citizen Fraud Alerts
+  ├── /assistant/status, /assistant/ask, /schemes/{slug}/explain ─▶ DB-Grounded AI + Fallback (M6)
+  ├── /auth/*, /citizen/*                                      ──▶ Scrypt Auth + JWT Revocation (R4)
+  └── /admin/* (ADMIN RBAC)                                    ──▶ Governance, Telemetry & Audit Logs
+                                                                                        ▼
+SQLAlchemy 2.x ORM + Alembic Migrations (0001..0006) ──▶ PostgreSQL (prod) / SQLite (dev-only)
 ```
 
 ### Technology Stack
@@ -296,19 +296,23 @@ Whenever any external provider is unconfigured, times out, returns HTTP errors (
 
 ### Multilingual Accessibility, Voice TTS & Onboarding (R5)
 - **Full English / Telugu / Hindi UI (`en` | `te` | `hi`):** Centralized translation dictionary in [i18n.ts](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/frontend/src/lib/i18n.ts) paired with [LanguageProvider.tsx](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/frontend/src/components/i18n/LanguageProvider.tsx) and the `EN | తెలుగు | हिन्दी` switcher in [Navbar.tsx](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/frontend/src/components/layout/Navbar.tsx) translates navigation, Home, Scheme Discovery, Scheme Details, Eligibility Checker, Message Verification (`/verify`), AI Assistant, Auth, Admin Governance Console, forms, badges, and errors without full page reloads (`toApiLanguage()` preserves existing `en`/`te` backend contracts while surfacing a transparent fallback notice for scheme fields stored only in English/Telugu).
-- **Browser-Native Multilingual Voice Accessibility (`$0` / Zero Paid APIs):** [speechTts.ts](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/frontend/src/lib/speechTts.ts) and [VoiceSpeechControls.tsx](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/frontend/src/components/ui/VoiceSpeechControls.tsx) extend Web Speech `window.speechSynthesis` across **English (`en-IN`)**, **Telugu (`te-IN`)**, and **Hindi (`hi-IN`)** on Eligibility Results, Message Verification verdicts, and AI Assistant answers—with **Listen**, **Replay / Restart**, **Stop**, voice-language switching, explicit unavailable-voice notices, and toggleable readable transcripts.
-- **Accessible 5-Step Citizen Onboarding:** [onboarding.ts](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/frontend/src/lib/onboarding.ts) and [OnboardingModal.tsx](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/frontend/src/components/onboarding/OnboardingModal.tsx) guide new citizens across scheme discovery, step-by-step eligibility checking, WhatsApp/Telegram scam verification, grounded AI assistance, and language/voice tools (`Next`, `Back`, `Skip`, `Finish`, keyboard `Escape` close, replayable anytime via `Guide` in the Navbar or Footer, stored locally in `localStorage` with zero backend bloat).
+- **Browser-Native Multilingual Voice Accessibility (`$0` / Zero Paid APIs):** [speechTts.ts](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/frontend/src/lib/speechTts.ts) and [VoiceSpeechControls.tsx](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/frontend/src/components/ui/VoiceSpeechControls.tsx) extend Web Speech `window.speechSynthesis` across **English (`en-IN`)**, **Telugu (`te-IN`)**, and **Hindi (`hi-IN`)** on Eligibility Results, Message Verification verdicts, Fraud Alerts, and AI Assistant answers—with **Listen**, **Pause / Resume**, **Replay / Restart**, **Stop**, voice-language switching, explicit unavailable-voice notices, and toggleable readable transcripts.
+- **Accessible 5-Step Citizen Onboarding:** [onboarding.ts](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/frontend/src/lib/onboarding.ts) and [OnboardingModal.tsx](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/frontend/src/components/onboarding/OnboardingModal.tsx) guide first-time citizens through (1) selecting a language, (2) verifying suspicious messages & screenshots, (3) checking scheme eligibility, (4) understanding results & safety warnings, and (5) using voice output (`Next`, `Back`, `Skip`, `Finish`, keyboard `Escape` close, replayable anytime via `Guide` in the Navbar, persisted in `localStorage`).
 - **Responsive Mobile (360px+) & WCAG Safeguards:** [globals.css](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/frontend/src/app/globals.css) and [layout.tsx](file:///c:/Users/surya/OneDrive/Pictures/Desktop/schemeproofai/frontend/src/app/layout.tsx) provide a multilingual skip-to-main-content link, `overflow-x: clip` zero-overflow protection down to 360px width, high-contrast `:focus-visible` rings, `prefers-reduced-motion` support, accessible ARIA dialog/live/region landmarks, scrollable mobile admin tables, and `>= 40px` touch targets.
 
 ---
 
-## 8. Testing Commands
+## 8. Testing, Coverage & Performance Commands
 
 ```powershell
-# One-command full backend + frontend verification (from repository root)
+# One-command full setup & startup (from repository root)
+.\scripts\setup-dev.cmd
+.\scripts\start-dev.cmd
+
+# One-command full backend + coverage + benchmark + frontend verification
 .\scripts\test-all.cmd
 
-# Backend full suite (includes AST migration-chain checks; skips Alembic SQL DDL generation only if alembic package is absent)
+# Backend full suite (includes AST migration-chain checks and NFR E2E integration flow)
 cd backend
 .\.venv\Scripts\python.exe -m pytest -v
 
@@ -316,9 +320,13 @@ cd backend
 cd backend
 .\.venv\Scripts\python.exe scripts\measure_coverage.py --min-coverage 60
 
-# Frontend R5 i18n/TTS/onboarding/WCAG & Phase 5 verification UI tests (Node.js 24)
+# NFR latency benchmark (min / median / p95 / max ms, asserts p95 < 5000 ms)
+cd backend
+.\.venv\Scripts\python.exe scripts\benchmark_performance.py
+
+# Frontend R5 i18n/TTS/E2E, Phase 5 verification UI, and Admin dashboard tests (Node.js 24)
 cd frontend
-node --test tests/r5_accessibility_i18n.test.ts tests/phase5_verification_ui.test.ts
+node --test tests/r5_accessibility_i18n.test.ts tests/phase5_verification_ui.test.ts tests/admin_dashboard.test.ts
 
 # Frontend static checks and production build
 cd frontend
@@ -327,8 +335,12 @@ npm.cmd run typecheck
 npm.cmd run build
 ```
 
-> **Windows OneDrive note:** If `npm.cmd run build` reports `EPERM: operation not permitted, rmdir '...\.next\...'` due to OneDrive locking `.next`, clear `frontend\.next` first:
-> `attrib -R "frontend\.next\*" /S /D 2>$null; Remove-Item "frontend\.next" -Recurse -Force`
+### Troubleshooting (Windows)
+- **PowerShell blocks `Activate.ps1` / `npm.ps1`:** Always call `.\.venv\Scripts\python.exe` and `npm.cmd` directly.
+- **OneDrive `.next` lock during `npm.cmd run build` (`EPERM`):** Clear `frontend\.next` first:
+  `attrib -R "frontend\.next\*" /S /D 2>$null; Remove-Item "frontend\.next" -Recurse -Force`
+- **No Telugu/Hindi TTS voice heard:** Web Speech API uses OS/browser-installed voices (`te-IN`, `hi-IN`). When absent, SchemeProof AI automatically displays a fallback notice and readable transcript in the selected language.
+- **SQLite database missing tables after pull:** Re-run `cd backend; .\.venv\Scripts\python.exe -m app.db.bootstrap_sqlite` (additive and idempotent).
 
 ---
 

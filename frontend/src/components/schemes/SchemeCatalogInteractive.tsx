@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 import { SchemeCard } from "@/components/schemes/SchemeCard";
 import { pickLocalized, UI_COPY, withLang } from "@/lib/i18n";
-import type { Language, SchemeSummary } from "@/types/api";
+import type { ApiEnvelope, CitizenBookmarkList, Language, SchemeSummary } from "@/types/api";
 
 const BOOKMARKS_KEY = "schemeproof_bookmarked_schemes_v1";
 
@@ -18,12 +18,26 @@ export function SchemeCatalogInteractive({
 }) {
   const copy = UI_COPY[lang];
   const [bookmarks, setBookmarks] = useState<string[]>([]);
+  const [serverSynced, setServerSynced] = useState(false);
   const [savedOnly, setSavedOnly] = useState(false);
   const [compareSlugs, setCompareSlugs] = useState<string[]>([]);
 
   useEffect(() => {
     let active = true;
-    void Promise.resolve().then(() => {
+    const loadBookmarks = async () => {
+      try {
+        const res = await fetch("/api/citizen/bookmarks", { cache: "no-store" });
+        if (res.ok && active) {
+          const body = (await res.json()) as Partial<ApiEnvelope<CitizenBookmarkList>>;
+          if (body.success === true && body.data) {
+            setServerSynced(true);
+            setBookmarks(body.data.items.map((item) => item.scheme_slug));
+            return;
+          }
+        }
+      } catch {
+        // Fallback to localStorage for guest users or offline mode.
+      }
       if (!active) return;
       try {
         const raw = window.localStorage.getItem(BOOKMARKS_KEY);
@@ -36,22 +50,42 @@ export function SchemeCatalogInteractive({
       } catch {
         // Ignore storage failures cleanly.
       }
-    });
+    };
+    void loadBookmarks();
     return () => {
       active = false;
     };
   }, []);
 
   function toggleBookmark(slug: string) {
+    const isRemoving = bookmarks.includes(slug);
     setBookmarks((prev) => {
-      const next = prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug];
-      try {
-        window.localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
-      } catch {
-        // Ignore storage failures.
+      const next = isRemoving ? prev.filter((s) => s !== slug) : [...prev, slug];
+      if (!serverSynced) {
+        try {
+          window.localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
+        } catch {
+          // Ignore storage failures.
+        }
       }
       return next;
     });
+
+    if (serverSynced) {
+      if (isRemoving) {
+        void fetch(`/api/citizen/bookmarks/${encodeURIComponent(slug)}`, {
+          method: "DELETE",
+          cache: "no-store",
+        });
+      } else {
+        void fetch("/api/citizen/bookmarks", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          cache: "no-store",
+          body: JSON.stringify({ scheme_slug: slug }),
+        });
+      }
+    }
   }
 
   function toggleCompare(slug: string) {

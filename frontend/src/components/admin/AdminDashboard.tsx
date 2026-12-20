@@ -1,159 +1,127 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
-import { AdminMonitoringPanels } from "@/components/admin/AdminMonitoringPanels";
+import { AuditLogsSection } from "@/components/admin/sections/AuditLogsSection";
+import { EligibilityMonitoringSection } from "@/components/admin/sections/EligibilityMonitoringSection";
+import { OverviewSection } from "@/components/admin/sections/OverviewSection";
+import { SchemeManagementSection } from "@/components/admin/sections/SchemeManagementSection";
+import { SecurityCenterSection } from "@/components/admin/sections/SecurityCenterSection";
+import { UserManagementSection } from "@/components/admin/sections/UserManagementSection";
+import { VerificationMonitoringSection } from "@/components/admin/sections/VerificationMonitoringSection";
+import { AdminHeader } from "@/components/admin/ui/AdminHeader";
+import {
+  ADMIN_NAV_ITEMS,
+  AdminSidebar,
+  type AdminSectionId,
+} from "@/components/admin/ui/AdminSidebar";
+import { ToastBanner, type ToastNotice } from "@/components/admin/ui/ToastBanner";
 import { StateBanner } from "@/components/ui/StateBanner";
 import { UI_COPY, withLang } from "@/lib/i18n";
 import type {
-  AdminAuditLogItem,
-  AdminAuditLogList,
-  AdminOverview,
-  AdminUserList,
+  AdminDashboardStats,
   ApiEnvelope,
   Language,
+  SessionState,
   UserProfile,
-  VerificationStatus,
 } from "@/types/api";
 
 export function AdminDashboard({ lang }: { lang: Language }) {
   const copy = UI_COPY[lang];
+  const router = useRouter();
+
+  const [activeSection, setActiveSection] = useState<AdminSectionId>("overview");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [authStatus, setAuthStatus] = useState<number | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [overview, setOverview] = useState<AdminOverview | null>(null);
-  const [users, setUsers] = useState<UserProfile[]>([]);
-  const [logs, setLogs] = useState<AdminAuditLogItem[]>([]);
-  const [schemeSlug, setSchemeSlug] = useState("ap-post-matric-scholarship-rtf-mtf");
-  const [nextStatus, setNextStatus] = useState<VerificationStatus>("PARTIALLY_VERIFIED");
-  const [reviewNote, setReviewNote] = useState("");
-  const [actionBanner, setActionBanner] = useState<{ tone: "info" | "error"; text: string } | null>(
-    null,
-  );
+  const [adminUser, setAdminUser] = useState<UserProfile | null>(null);
+  const [stats, setStats] = useState<AdminDashboardStats | null>(null);
+  const [toast, setToast] = useState<ToastNotice | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
 
-  const fetchDashboardData = useCallback(async () => {
-    const overviewRes = await fetch("/api/admin/overview", { cache: "no-store" });
-    if (overviewRes.status === 401 || overviewRes.status === 403) {
-      setAuthStatus(overviewRes.status);
-      setOverview(null);
-      setUsers([]);
-      setLogs([]);
+  const fetchOverview = useCallback(async () => {
+    const [statsRes, meRes] = await Promise.all([
+      fetch("/api/admin/dashboard-stats", { cache: "no-store" }),
+      fetch("/api/auth/me", { cache: "no-store" }),
+    ]);
+
+    if (statsRes.status === 401 || statsRes.status === 403) {
+      setAuthStatus(statsRes.status);
+      setStats(null);
       return;
     }
 
-    const overviewBody = (await overviewRes.json()) as Partial<ApiEnvelope<AdminOverview>>;
-    if (!overviewRes.ok || overviewBody.success !== true || !overviewBody.data) {
+    const statsBody = (await statsRes.json()) as Partial<ApiEnvelope<AdminDashboardStats>>;
+    if (!statsRes.ok || statsBody.success !== true || !statsBody.data) {
       setErrorMsg(
-        overviewBody.success === false && overviewBody.error
-          ? overviewBody.error.message
-          : `Unexpected API status ${overviewRes.status}`,
+        statsBody.success === false && statsBody.error
+          ? statsBody.error.message
+          : `Unexpected API status ${statsRes.status}`,
       );
       return;
     }
 
-    const [usersRes, logsRes] = await Promise.all([
-      fetch("/api/admin/users?limit=25&offset=0", { cache: "no-store" }),
-      fetch("/api/admin/audit-logs?limit=25&offset=0", { cache: "no-store" }),
-    ]);
-
-    const usersBody = (await usersRes.json()) as Partial<ApiEnvelope<AdminUserList>>;
-    const logsBody = (await logsRes.json()) as Partial<ApiEnvelope<AdminAuditLogList>>;
+    if (meRes.ok) {
+      const meBody = (await meRes.json()) as Partial<ApiEnvelope<SessionState>>;
+      if (meBody.success === true && meBody.data?.authenticated && meBody.data.user) {
+        setAdminUser(meBody.data.user);
+      }
+    }
 
     setAuthStatus(200);
-    setOverview(overviewBody.data);
-    setUsers(usersRes.ok && usersBody.success === true && usersBody.data ? usersBody.data.items : []);
-    setLogs(logsRes.ok && logsBody.success === true && logsBody.data ? logsBody.data.items : []);
+    setErrorMsg(null);
+    setStats(statsBody.data);
   }, []);
 
-  const loadDashboard = useCallback(async () => {
-    setLoading(true);
-    setErrorMsg(null);
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
     try {
-      await fetchDashboardData();
+      await fetchOverview();
+      setRefreshKey((k) => k + 1);
     } catch {
       setErrorMsg("Unable to reach the admin governance service.");
     } finally {
-      setLoading(false);
+      setRefreshing(false);
     }
-  }, [fetchDashboardData]);
+  }, [fetchOverview]);
 
   useEffect(() => {
     let active = true;
     const init = async () => {
       try {
-        await fetchDashboardData();
+        await fetchOverview();
       } catch {
-        if (active) {
-          setErrorMsg("Unable to reach the admin governance service.");
-        }
+        if (active) setErrorMsg("Unable to reach the admin governance service.");
       } finally {
-        if (active) {
-          setLoading(false);
-        }
+        if (active) setLoading(false);
       }
     };
     void init();
     return () => {
       active = false;
     };
-  }, [fetchDashboardData]);
+  }, [fetchOverview]);
 
-  async function toggleUserActive(user: UserProfile) {
-    setActionBanner(null);
-    const res = await fetch(`/api/admin/users/${encodeURIComponent(user.id)}/status`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      cache: "no-store",
-      body: JSON.stringify({ is_active: !user.is_active }),
-    });
-    const body = (await res.json()) as Partial<ApiEnvelope<UserProfile>>;
-    if (res.ok && body.success === true) {
-      setActionBanner({
-        tone: "info",
-        text: `Updated '${user.username}' active=${String(!user.is_active)}. Audit log recorded.`,
-      });
-      await loadDashboard();
-      return;
+  async function handleLogout() {
+    try {
+      await fetch("/api/auth/logout", { method: "POST", cache: "no-store" });
+    } finally {
+      setAdminUser(null);
+      setStats(null);
+      window.dispatchEvent(new CustomEvent("schemeproof-auth-changed"));
+      router.push(withLang("/login", lang));
+      router.refresh();
     }
-    setActionBanner({
-      tone: "error",
-      text: body.success === false && body.error ? body.error.message : `Failed (HTTP ${res.status})`,
-    });
-  }
-
-  async function handleSchemeStatusSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setActionBanner(null);
-    const res = await fetch(`/api/admin/schemes/${encodeURIComponent(schemeSlug.trim())}/verification`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      cache: "no-store",
-      body: JSON.stringify({
-        verification_status: nextStatus,
-        review_note: reviewNote.trim() || null,
-      }),
-    });
-    const body = (await res.json()) as Partial<ApiEnvelope<{ slug: string }>>;
-    if (res.ok && body.success === true) {
-      setActionBanner({
-        tone: "info",
-        text: `Scheme '${schemeSlug.trim()}' updated to ${nextStatus} and logged.`,
-      });
-      setReviewNote("");
-      await loadDashboard();
-      return;
-    }
-    setActionBanner({
-      tone: "error",
-      text: body.success === false && body.error ? body.error.message : `Failed (HTTP ${res.status})`,
-    });
   }
 
   if (loading) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
-        Verifying administrator session and loading governance data...
+      <div className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-600 shadow-xs">
+        Verifying administrator session and loading SchemeProof AI Governance Console...
       </div>
     );
   }
@@ -194,221 +162,84 @@ export function AdminDashboard({ lang }: { lang: Language }) {
     );
   }
 
-  if (errorMsg || !overview) {
-    return (
-      <StateBanner
-        tone="error"
-        title={copy.statusUnavailable}
-        description={errorMsg ?? "Unexpected service error."}
-      />
-    );
-  }
+  const currentMeta = ADMIN_NAV_ITEMS.find((item) => item.id === activeSection) ?? ADMIN_NAV_ITEMS[0];
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-[#0f2744] sm:text-3xl">{copy.adminTitle}</h1>
-          <p className="mt-1 text-sm text-slate-600">{copy.adminSubtitle}</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => void loadDashboard()}
-          className="min-h-[40px] rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-        >
-          {copy.adminRefreshBtn}
-        </button>
-      </div>
+    <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
+      <AdminSidebar
+        active={activeSection}
+        onSelect={setActiveSection}
+        mobileOpen={mobileNavOpen}
+        onCloseMobile={() => setMobileNavOpen(false)}
+        pendingFraudCount={stats?.cards.pending_fraud_reports ?? 0}
+      />
 
-      {actionBanner ? (
-        <StateBanner
-          tone={actionBanner.tone}
-          title={actionBanner.tone === "info" ? copy.adminTitle : copy.statusUnavailable}
-          description={actionBanner.text}
+      <div className="min-w-0 flex-1 space-y-5 overflow-x-auto">
+        <AdminHeader
+          title={currentMeta.label === "Overview" ? copy.adminTitle : currentMeta.label}
+          subtitle={currentMeta.description}
+          adminUser={adminUser}
+          pendingFraudReports={stats?.cards.pending_fraud_reports ?? 0}
+          failedLoginsCount={stats?.cards.failed_logins_count ?? 0}
+          onOpenMobileNav={() => setMobileNavOpen(true)}
+          onRefresh={() => void handleRefresh()}
+          onNavigate={(section) => setActiveSection(section)}
+          onLogout={() => void handleLogout()}
+          refreshing={refreshing}
         />
-      ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-          <p className="text-xs font-medium text-slate-500">{copy.adminTotalUsers}</p>
-          <p className="mt-1 text-2xl font-bold text-[#0f2744]">{overview.total_users}</p>
-          <p className="mt-1 text-xs text-slate-600">
-            {overview.admin_users} admin · {overview.citizen_users} citizen
-          </p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-          <p className="text-xs font-medium text-slate-500">{copy.adminActiveAccounts}</p>
-          <p className="mt-1 text-2xl font-bold text-emerald-700">{overview.active_users}</p>
-          <p className="mt-1 text-xs text-slate-600">RBAC</p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-          <p className="text-xs font-medium text-slate-500">{copy.adminCatalogSchemes}</p>
-          <p className="mt-1 text-2xl font-bold text-[#0f2744]">{overview.total_schemes}</p>
-          <p className="mt-1 text-xs text-slate-600">
-            {Object.entries(overview.schemes_by_verification_status)
-              .map(([k, v]) => `${k}: ${v}`)
-              .join(" · ")}
-          </p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-          <p className="text-xs font-medium text-slate-500">{copy.adminAuditEvents}</p>
-          <p className="mt-1 text-2xl font-bold text-[#0f2744]">{overview.total_audit_logs}</p>
-          <p className="mt-1 text-xs text-slate-600">{copy.privacySafeguard}</p>
-        </div>
+        <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
+
+        {activeSection === "overview" ? (
+          <OverviewSection
+            stats={stats}
+            loading={refreshing && !stats}
+            error={errorMsg}
+            onNavigate={(sec) => setActiveSection(sec)}
+          />
+        ) : null}
+
+        {activeSection === "schemes" ? (
+          <SchemeManagementSection
+            key={`schemes-${refreshKey}`}
+            onNotify={setToast}
+            onMutated={() => void fetchOverview()}
+          />
+        ) : null}
+
+        {activeSection === "users" ? (
+          <UserManagementSection
+            key={`users-${refreshKey}`}
+            currentAdminId={adminUser?.id}
+            onNotify={setToast}
+            onMutated={() => void fetchOverview()}
+          />
+        ) : null}
+
+        {activeSection === "verifications" ? (
+          <VerificationMonitoringSection
+            key={`verifications-${refreshKey}`}
+            onNotify={setToast}
+            onMutated={() => void fetchOverview()}
+          />
+        ) : null}
+
+        {activeSection === "eligibility" ? (
+          <EligibilityMonitoringSection
+            key={`eligibility-${refreshKey}`}
+            onNotify={setToast}
+            onMutated={() => void fetchOverview()}
+          />
+        ) : null}
+
+        {activeSection === "audit-logs" ? (
+          <AuditLogsSection key={`audit-${refreshKey}`} />
+        ) : null}
+
+        {activeSection === "security" ? (
+          <SecurityCenterSection key={`security-${refreshKey}`} />
+        ) : null}
       </div>
-
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-        <h2 className="text-lg font-bold text-[#0f2744]">{copy.adminUpdateSchemeTitle}</h2>
-        <form onSubmit={handleSchemeStatusSubmit} className="mt-4 grid gap-4 sm:grid-cols-4">
-          <div className="sm:col-span-2">
-            <label htmlFor="admin-scheme-slug" className="block text-xs font-semibold text-slate-700">
-              Scheme Slug
-            </label>
-            <input
-              id="admin-scheme-slug"
-              type="text"
-              required
-              value={schemeSlug}
-              onChange={(e) => setSchemeSlug(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900"
-            />
-          </div>
-          <div>
-            <label htmlFor="admin-verif-status" className="block text-xs font-semibold text-slate-700">
-              {copy.filterVerificationLabel}
-            </label>
-            <select
-              id="admin-verif-status"
-              value={nextStatus}
-              onChange={(e) => setNextStatus(e.target.value as VerificationStatus)}
-              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-            >
-              <option value="VERIFIED">VERIFIED</option>
-              <option value="PARTIALLY_VERIFIED">PARTIALLY_VERIFIED</option>
-              <option value="UNVERIFIED">UNVERIFIED</option>
-              <option value="OUTDATED">OUTDATED</option>
-            </select>
-          </div>
-          <div>
-            <label htmlFor="admin-review-note" className="block text-xs font-semibold text-slate-700">
-              Audit Note
-            </label>
-            <input
-              id="admin-review-note"
-              type="text"
-              maxLength={250}
-              value={reviewNote}
-              onChange={(e) => setReviewNote(e.target.value)}
-              placeholder="G.O. review ref..."
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900"
-            />
-          </div>
-          <div className="sm:col-span-4">
-            <button
-              type="submit"
-              className="min-h-[40px] rounded-md bg-[#1d4ed8] px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
-            >
-              {copy.adminUpdateSchemeTitle}
-            </button>
-          </div>
-        </form>
-      </section>
-
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-        <h2 className="text-lg font-bold text-[#0f2744]">
-          {copy.adminUsersTitle} ({users.length})
-        </h2>
-        <div
-          tabIndex={0}
-          role="region"
-          aria-label={copy.adminUsersTitle}
-          className="mt-4 overflow-x-auto"
-        >
-          <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600">
-              <tr>
-                <th className="px-3 py-2 font-semibold">Username</th>
-                <th className="px-3 py-2 font-semibold">Email</th>
-                <th className="px-3 py-2 font-semibold">Role</th>
-                <th className="px-3 py-2 font-semibold">Status</th>
-                <th className="px-3 py-2 font-semibold">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {users.map((u) => (
-                <tr key={u.id}>
-                  <td className="px-3 py-2.5 font-medium text-[#0f2744]">{u.username}</td>
-                  <td className="px-3 py-2.5 text-slate-600">{u.email}</td>
-                  <td className="px-3 py-2.5">
-                    <span className="rounded bg-slate-100 px-2 py-0.5 font-semibold text-slate-800">
-                      {u.role}
-                    </span>
-                  </td>
-                  <td className="px-3 py-2.5">
-                    <span
-                      className={`font-medium ${u.is_active ? "text-emerald-700" : "text-red-700"}`}
-                    >
-                      {u.is_active ? "Active" : "Disabled"}
-                    </span>
-                  </td>
-                  <td className="px-3 py-2.5">
-                    <button
-                      type="button"
-                      onClick={() => void toggleUserActive(u)}
-                      className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                    >
-                      {u.is_active ? "Disable" : "Enable"}
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-        <h2 className="text-lg font-bold text-[#0f2744]">
-          {copy.adminAuditLogsTitle} ({logs.length})
-        </h2>
-        <div
-          tabIndex={0}
-          role="region"
-          aria-label={copy.adminAuditLogsTitle}
-          className="mt-4 overflow-x-auto"
-        >
-          <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600">
-              <tr>
-                <th className="px-3 py-2 font-semibold">Timestamp (UTC)</th>
-                <th className="px-3 py-2 font-semibold">Admin</th>
-                <th className="px-3 py-2 font-semibold">Action</th>
-                <th className="px-3 py-2 font-semibold">Target</th>
-                <th className="px-3 py-2 font-semibold">Summary</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {logs.map((log) => (
-                <tr key={log.id}>
-                  <td className="px-3 py-2.5 whitespace-nowrap text-slate-500">
-                    {log.created_at.slice(0, 19).replace("T", " ")}
-                  </td>
-                  <td className="px-3 py-2.5 font-medium text-[#0f2744]">
-                    {log.admin_username ?? log.admin_user_id}
-                  </td>
-                  <td className="px-3 py-2.5 font-mono text-[11px] text-slate-700">{log.action}</td>
-                  <td className="px-3 py-2.5 text-slate-600">
-                    {log.target_type ? `${log.target_type}:${log.target_id ?? "-"}` : "-"}
-                  </td>
-                  <td className="px-3 py-2.5 text-slate-700">{log.summary}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <AdminMonitoringPanels lang={lang} onAfterModeration={() => void loadDashboard()} />
     </div>
   );
 }

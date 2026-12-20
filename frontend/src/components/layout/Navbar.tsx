@@ -164,6 +164,16 @@ export function Navbar() {
                   {currentUser.role}
                 </span>
               </span>
+              <Link
+                href={withLang("/account", lang)}
+                className={`inline-flex min-h-[38px] items-center rounded-lg px-2.5 font-semibold transition-colors ${
+                  pathname.startsWith("/account")
+                    ? "bg-blue-50 text-[#1d4ed8]"
+                    : "text-slate-700 hover:bg-slate-100 hover:text-[#0f2744]"
+                }`}
+              >
+                {copy.navAccount}
+              </Link>
               {currentUser.role === "ADMIN" ? (
                 <Link
                   href={withLang("/admin", lang)}
@@ -268,7 +278,14 @@ export function Navbar() {
                   <span className="font-semibold text-[#0f2744]">
                     {currentUser.username} ({currentUser.role})
                   </span>
-                  {currentUser.role === "ADMIN" ? (
+                  <Link
+                    href={withLang("/account", lang)}
+                    onClick={() => setMobileOpen(false)}
+                    className="inline-flex min-h-[40px] items-center rounded bg-slate-100 px-3 py-1.5 font-semibold text-[#0f2744]"
+                  >
+                    {copy.navAccount}
+                  </Link>
+              {currentUser.role === "ADMIN" ? (
                     <Link
                       href={withLang("/admin", lang)}
                       onClick={() => setMobileOpen(false)}

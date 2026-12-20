@@ -16,6 +16,7 @@ from app.schemas.api import (
     AuthTokenResponse,
     UserLoginRequest,
     UserProfileResponse,
+    UserProfileUpdateRequest,
     UserRegisterRequest,
 )
 from app.security import (
@@ -26,6 +27,7 @@ from app.security import (
     get_app_settings,
     get_current_token_and_user,
     get_current_user,
+    record_security_audit,
     revoke_token,
 )
 from app.services.auth_service import (
@@ -34,6 +36,7 @@ from app.services.auth_service import (
     authenticate_user,
     register_citizen_user,
     to_user_profile,
+    update_user_profile,
 )
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -104,6 +107,20 @@ def get_me(
     return envelope(to_user_profile(current_user).model_dump(mode="json"))
 
 
+@router.patch(
+    "/me",
+    dependencies=[Depends(enforce_protected_rate_limit)],
+)
+def patch_me(
+    payload: UserProfileUpdateRequest,
+    response: Response,
+    session: Annotated[Session, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> dict[str, object]:
+    response.headers["Cache-Control"] = "no-store"
+    return envelope(update_user_profile(session, current_user, payload).model_dump(mode="json"))
+
+
 @router.post(
     "/logout",
     dependencies=[Depends(enforce_protected_rate_limit)],
@@ -114,8 +131,18 @@ def logout(
     auth_context: Annotated[tuple[TokenPayload, User], Depends(get_current_token_and_user)],
 ) -> dict[str, object]:
     response.headers["Cache-Control"] = "no-store"
-    token_payload, _ = auth_context
+    token_payload, user = auth_context
     revoke_token(token_payload.jti, token_payload.exp, session=session)
+    record_security_audit(
+        session,
+        action="AUTH_LOGOUT",
+        target_resource=f"user:{user.id}",
+        success=True,
+        actor_id=user.id,
+        actor_role=user.role.value,
+        metadata={"revoked": True},
+        commit=True,
+    )
     return envelope(
         AuthLogoutResponse(revoked=True, message="Signed out and token revoked cleanly.").model_dump(
             mode="json"

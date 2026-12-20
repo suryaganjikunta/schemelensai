@@ -145,6 +145,35 @@ def list_schemes(
     return SchemeListResponse(items=items, total=total, limit=limit, offset=offset)
 
 
+def get_official_application_process(scheme: Scheme) -> LocalizedTextResponse | None:
+    """Return stored application process or a strictly source-backed portal instruction."""
+    if scheme.application_process:
+        return LocalizedTextResponse.model_validate(scheme.application_process)
+    portal = scheme.application_url or scheme.official_url
+    dept_en = str(scheme.department.get("en", "the administering government authority")).strip()
+    dept_te = str(scheme.department.get("te") or dept_en).strip()
+    if portal:
+        return LocalizedTextResponse(
+            en=(
+                f"Review official guidelines and submit/verify your application through {portal} "
+                f"or an authorized service desk designated by {dept_en}, carrying the listed required documents."
+            ),
+            te=(
+                f"జాబితా చేసిన అవసరమైన పత్రాలతో {portal} అధికారిక పోర్టల్ లేదా {dept_te} "
+                "నిర్దేశించిన అధీకృత సేవా కేంద్రం ద్వారా దరఖాస్తు/ధృవీకరణ పూర్తి చేయండి."
+            ),
+            hi=(
+                f"सूचीबद्ध आवश्यक दस्तावेजों के साथ आधिकारिक पोर्टल {portal} या {dept_en} "
+                "द्वारा नामित अधिकृत सेवा केंद्र के माध्यम से आवेदन/सत्यापन पूरा करें।"
+            ),
+        )
+    return LocalizedTextResponse(
+        en=f"Consult {dept_en} and the cited official source notices for current application procedures.",
+        te=f"ప్రస్తుత దరఖాస్తు విధానాల కోసం {dept_te} మరియు అధికారిక ప్రభుత్వ ప్రకటనలను చూడండి.",
+        hi=f"वर्तमान आवेदन प्रक्रिया के लिए {dept_en} और आधिकारिक सरकारी सूचनाओं को देखें।",
+    )
+
+
 def get_scheme_detail(session: Session, slug: str) -> SchemeDetailResponse | None:
     """Fetch complete scheme details, sources, rules, and required documents by slug."""
     stmt = (
@@ -177,6 +206,8 @@ def get_scheme_detail(session: Session, slug: str) -> SchemeDetailResponse | Non
             if scheme.benefit_summary
             else None
         ),
+        application_process=get_official_application_process(scheme),
+        application_url=scheme.application_url or scheme.official_url,
         department=LocalizedTextResponse.model_validate(scheme.department),
         category=CategorySummaryResponse(
             slug=scheme.category.slug,

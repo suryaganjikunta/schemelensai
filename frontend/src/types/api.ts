@@ -111,11 +111,27 @@ export type SchemeList = {
   offset: number;
 };
 
+export type AlternativeSchemeItem = {
+  slug: string;
+  name: LocalizedText;
+  category_slug: string;
+  government_level: GovernmentLevel;
+  state_code: string | null;
+  verification_status: VerificationStatus;
+  outcome: EligibilityOutcome;
+  benefit_summary: LocalizedText | null;
+  official_url: string | null;
+  reason: string;
+  checker_path: string;
+};
+
 export type SchemeDetail = {
   slug: string;
   name: LocalizedText;
   short_description: LocalizedText;
   benefit_summary: LocalizedText | null;
+  application_process?: LocalizedText | null;
+  application_url?: string | null;
   department: LocalizedText;
   category: CategorySummary;
   government_level: GovernmentLevel;
@@ -165,8 +181,11 @@ export type EligibilityAssessment = {
   scheme_verification_status: VerificationStatus;
   last_verified_at?: string | null;
   official_url?: string | null;
+  application_url?: string | null;
   benefit_summary?: LocalizedText | null;
+  application_process?: LocalizedText | null;
   required_documents?: RequiredDocument[];
+  alternative_schemes?: AlternativeSchemeItem[];
   outcome: EligibilityOutcome;
   is_definitive: boolean;
   summary: string;
@@ -781,7 +800,12 @@ export type SchemeRecommendationItem = {
   summary: string;
   reasons: string[];
   benefit_summary: LocalizedText | null;
+  application_process?: LocalizedText | null;
+  application_url?: string | null;
   missing_fields: string[];
+  passed_rules_count?: number;
+  failed_rules_count?: number;
+  missing_rules_count?: number;
   required_documents_count: number;
   verified_rules_count: number;
   unverified_rules_count: number;
@@ -796,8 +820,306 @@ export type SchemeRecommendResponse = {
   recommended_count: number;
   excluded_count: number;
   profile_fields_mapped: string[];
+  profile_conflicts?: string[];
+  excluded_schemes?: Array<{ slug: string; name: LocalizedText; reason: string }>;
   recommendations: SchemeRecommendationItem[];
   disclaimer: string;
+};
+
+export type CitizenBookmarkItem = {
+  id: string;
+  scheme_slug: string;
+  created_at: string;
+};
+
+export type CitizenBookmarkList = {
+  items: CitizenBookmarkItem[];
+  total: number;
+};
+
+export type CitizenEligibilityRecord = {
+  id: string;
+  scheme_slug: string;
+  outcome: EligibilityOutcome;
+  is_definitive: boolean;
+  summary: string;
+  verified_rules_count: number;
+  unverified_rules_count: number;
+  missing_fields: string[];
+  created_at: string;
+};
+
+export type CitizenEligibilityRecordList = {
+  items: CitizenEligibilityRecord[];
+  total: number;
+};
+
+export type SecurityAuditLogItem = {
+  id: string;
+  timestamp: string;
+  actor_id: string | null;
+  actor_username?: string | null;
+  actor_role: string;
+  action: string;
+  target_resource: string;
+  success: boolean;
+  metadata_json: Record<string, unknown>;
+};
+
+export type SecurityAuditLogList = {
+  items: SecurityAuditLogItem[];
+  total: number;
+  limit: number;
+  offset: number;
+};
+
+export type DailyCountPoint = {
+  date: string;
+  count: number;
+};
+
+export type DistributionPoint = {
+  label: string;
+  count: number;
+};
+
+export type AdminDashboardStats = {
+  generated_at: string;
+  cards: {
+    total_users: number;
+    citizen_users: number;
+    admin_users: number;
+    active_users: number;
+    total_schemes: number;
+    active_schemes: number;
+    total_verifications: number;
+    suspicious_verifications: number;
+    total_eligibility_checks: number;
+    total_admin_activities: number;
+    pending_fraud_reports: number;
+    failed_logins_count: number;
+  };
+  charts: {
+    verification_daily_trend: DailyCountPoint[];
+    verification_verdict_distribution: DistributionPoint[];
+    eligibility_daily_trend: DailyCountPoint[];
+    user_registration_daily_trend: DailyCountPoint[];
+  };
+  recent_activities: Array<{
+    id: string;
+    action: string;
+    actor: string;
+    target: string;
+    summary: string;
+    created_at: string | null;
+  }>;
+  latest_scheme_updates: Array<{
+    slug: string;
+    name: LocalizedText;
+    verification_status: VerificationStatus;
+    is_active: boolean;
+    last_verified_at: string | null;
+    updated_at: string | null;
+  }>;
+  system_status: {
+    api_status: string;
+    database_up: boolean;
+    ocr_ready: boolean;
+    ocr_engine: string;
+    telegram_mode: string;
+    telegram_polling_active: boolean;
+    ai_provider: string;
+    app_env: string;
+  };
+};
+
+export type AdminSchemeListItem = {
+  slug: string;
+  name: LocalizedText;
+  short_description: LocalizedText;
+  department: LocalizedText;
+  benefit_summary: LocalizedText | null;
+  application_process: LocalizedText | null;
+  application_url: string | null;
+  official_url: string | null;
+  category_slug: string;
+  category_name: LocalizedText;
+  government_level: GovernmentLevel;
+  state_code: string | null;
+  verification_status: VerificationStatus;
+  is_active: boolean;
+  last_verified_at: string | null;
+  updated_at: string | null;
+  sources_count: number;
+  documents_count: number;
+  verified_rules_count: number;
+  unverified_rules_count: number;
+};
+
+export type AdminSchemeList = {
+  items: AdminSchemeListItem[];
+  total: number;
+  limit: number;
+  offset: number;
+};
+
+export type AdminUserActivity = {
+  user: UserProfile;
+  bookmarks_count: number;
+  saved_eligibility_records_count: number;
+  recent_events: Array<{
+    id: string;
+    timestamp: string | null;
+    action: string;
+    target_resource: string;
+    success: boolean;
+    metadata_json: Record<string, unknown>;
+  }>;
+};
+
+export type AdminVerificationEventItem = {
+  id: string;
+  created_at: string | null;
+  channel: string;
+  language: string;
+  verdict: VerificationVerdict;
+  risk_score: number;
+  confidence_level: ConfidenceLevel;
+  matched_scheme_slug: string | null;
+  redacted_excerpt: string;
+  explanation_summary: string;
+  risk_categories: string[];
+};
+
+export type AdminVerificationMonitoring = {
+  summary: {
+    total_requests: number;
+    likely_fake_count: number;
+    misleading_count: number;
+    likely_genuine_count: number;
+    unknown_needs_review_count: number;
+  };
+  distribution: DistributionPoint[];
+  daily_trend: DailyCountPoint[];
+  top_risk_categories: Array<{ category: string; count: number }>;
+  classifier_info: {
+    active_model: string;
+    v3_linear_deployed: boolean;
+    unknown_abstention_enforced: boolean;
+    ml_can_grant_genuine: boolean;
+    runtime_metadata: Record<string, unknown> | null;
+  };
+  items: AdminVerificationEventItem[];
+  total: number;
+  limit: number;
+  offset: number;
+};
+
+export type AdminEligibilityMonitoring = {
+  summary: {
+    total_checks: number;
+    eligible_count: number;
+    potentially_eligible_count: number;
+    not_eligible_count: number;
+    missing_info_cases: number;
+    manual_review_count: number;
+    scheme_verification_counts: Record<string, number>;
+  };
+  outcome_distribution: DistributionPoint[];
+  most_checked_schemes: Array<{ scheme_slug: string; count: number }>;
+  daily_trend: DailyCountPoint[];
+  recent_checks: Array<{
+    id: string;
+    created_at: string | null;
+    scheme_slug: string;
+    outcome: EligibilityOutcome;
+    is_definitive: boolean;
+    missing_fields_count: number;
+    conflicts_count: number;
+    language: string;
+  }>;
+  schemes: Array<{
+    slug: string;
+    name: LocalizedText;
+    government_level: GovernmentLevel;
+    state_code: string | null;
+    verification_status: VerificationStatus;
+    is_active: boolean;
+    last_verified_at: string | null;
+    official_url: string | null;
+    sources_count: number;
+    verified_rules_count: number;
+    unverified_rules_count: number;
+    checks_count: number;
+  }>;
+  schemes_total: number;
+  limit: number;
+  offset: number;
+};
+
+export type AdminSecurityCenter = {
+  generated_at: string;
+  authentication: {
+    password_kdf: string;
+    session_transport: string;
+    persistent_token_revocation: boolean;
+    token_ttl_minutes: number;
+    auth_secret_configured: boolean;
+  };
+  rbac: {
+    backend_enforced: boolean;
+    roles: string[];
+    citizen_idor_protection: boolean;
+    audit_logs_read_only: boolean;
+  };
+  infrastructure: {
+    api_status: string;
+    database_up: boolean;
+    database_dialect: string;
+    postgresql_live_tested: boolean;
+    security_headers: string[];
+  };
+  rate_limits: {
+    store: string;
+    window_seconds: number;
+    auth_login_limit: number;
+    protected_api_limit: number;
+    verify_and_eligibility_limit: number;
+    max_request_body_bytes: number;
+  };
+  environment: {
+    app_env: string;
+    database_url_set: boolean;
+    cors_origins_count: number;
+    wildcard_cors: boolean;
+    ai_provider: string;
+    telegram_mode: string;
+    telegram_token_set: boolean;
+  };
+  event_counts: {
+    failed_logins: number;
+    successful_logins: number;
+    rbac_forbidden: number;
+    idor_denied: number;
+    rate_limit_exceeded: number;
+  };
+  evaluation_artifacts: {
+    r2_hybrid_verifier: {
+      dataset_version: string | null;
+      evaluated_at: string | null;
+      accuracy: number | null;
+      macro_f1: number | null;
+    } | null;
+    r3_rule_engine: {
+      evaluated_at: string | null;
+      total_profiles: number | null;
+      passed_profiles: number | null;
+      failed_profiles: number | null;
+      rule_engine_accuracy: number | null;
+      meets_target: boolean | null;
+    } | null;
+  };
+  recent_security_events: SecurityAuditLogItem[];
 };
 
 export type FraudModerationStatus =

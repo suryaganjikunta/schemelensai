@@ -1,5 +1,11 @@
 """Security helpers for hashing, JWT tokens, RBAC dependencies, rate limiting, and middleware."""
 
+from app.security.audit import (
+    SensitiveDataLogFilter,
+    record_security_audit,
+    sanitize_audit_metadata,
+    scrub_log_text,
+)
 from app.security.dependencies import (
     enforce_auth_rate_limit,
     enforce_protected_rate_limit,
@@ -33,6 +39,7 @@ __all__ = [
     "InMemoryRateLimiter",
     "RequestSizeLimitMiddleware",
     "SecurityHeadersMiddleware",
+    "SensitiveDataLogFilter",
     "TokenError",
     "TokenPayload",
     "create_access_token",
@@ -47,9 +54,12 @@ __all__ = [
     "get_rate_limiter",
     "hash_password",
     "is_token_revoked",
+    "record_security_audit",
     "require_admin",
     "require_role",
     "revoke_token",
+    "sanitize_audit_metadata",
+    "scrub_log_text",
     "validate_password_strength",
     "verify_password",
 ]

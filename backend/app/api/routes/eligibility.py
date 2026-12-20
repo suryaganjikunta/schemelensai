@@ -4,12 +4,13 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.responses import envelope
 from app.schemas.api import EligibilityCheckRequest
+from app.security.dependencies import enforce_verify_rate_limit
 from app.services import assess_scheme_eligibility
 
 router = APIRouter(tags=["eligibility"])
 
 
-@router.post("/schemes/{slug}/eligibility")
+@router.post("/schemes/{slug}/eligibility", dependencies=[Depends(enforce_verify_rate_limit)])
 def check_eligibility(
     payload: EligibilityCheckRequest,
     response: Response,

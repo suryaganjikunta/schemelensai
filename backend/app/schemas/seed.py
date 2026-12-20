@@ -106,6 +106,8 @@ class SchemeSeed(BaseModel):
     name: LocalizedTextSchema
     short_description: LocalizedTextSchema
     benefit_summary: LocalizedTextSchema | None = None
+    application_process: LocalizedTextSchema | None = None
+    application_url: str | None = Field(default=None, max_length=500)
     official_url: str | None = Field(default=None, max_length=500)
     verification_status: VerificationStatus = VerificationStatus.UNVERIFIED
     last_verified_at: datetime | None = None
@@ -114,7 +116,7 @@ class SchemeSeed(BaseModel):
     eligibility_rules: list[EligibilityRuleSeed] = Field(default_factory=list)
     required_documents: list[RequiredDocumentSeed] = Field(default_factory=list)
 
-    @field_validator("official_url")
+    @field_validator("official_url", "application_url")
     @classmethod
     def validate_official_url(cls, value: str | None) -> str | None:
         if value is None:

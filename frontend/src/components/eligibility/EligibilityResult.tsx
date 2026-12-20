@@ -1,3 +1,6 @@
+import Link from "next/link";
+
+import { EligibilityResultActions } from "@/components/eligibility/EligibilityResultActions";
 import { TeluguSpeechControls } from "@/components/eligibility/TeluguSpeechControls";
 import {
   OutcomeBadge,
@@ -6,7 +9,7 @@ import {
   VerificationBadge,
 } from "@/components/ui/Badges";
 import { AlertTriangleIcon, ExternalLinkIcon, ShieldCheckIcon } from "@/components/ui/Icons";
-import { pickLocalized, UI_COPY } from "@/lib/i18n";
+import { pickLocalized, UI_COPY, withLang } from "@/lib/i18n";
 import type { EligibilityAssessment, Language } from "@/types/api";
 
 export function EligibilityResult({
@@ -18,7 +21,16 @@ export function EligibilityResult({
 }) {
   const copy = UI_COPY[lang];
   const benefitText = pickLocalized(assessment.benefit_summary, lang);
+  const processText = pickLocalized(assessment.application_process, lang);
   const documents = assessment.required_documents ?? [];
+  const alternatives = assessment.alternative_schemes ?? [];
+  const passedCount = assessment.rule_results.filter((r) => r.status === "PASSED").length;
+  const failedCount = assessment.rule_results.filter((r) => r.status === "FAILED").length;
+  const missingCount = assessment.rule_results.filter((r) => r.status === "MISSING_DATA").length;
+  const reviewCount = assessment.rule_results.filter(
+    (r) => r.status === "UNVERIFIED_RULE" || r.status === "MANUAL_REVIEW" || r.status === "CONFLICTING_DATA",
+  ).length;
+  const applyHref = assessment.application_url || assessment.official_url;
 
   return (
     <section
@@ -73,12 +85,85 @@ export function EligibilityResult({
 
       <p className="text-sm leading-relaxed text-slate-800">{assessment.summary}</p>
 
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-center">
+          <p className="text-lg font-bold text-emerald-900">{passedCount}</p>
+          <p className="text-[11px] font-medium text-emerald-800">{copy.ruleSummaryPassed}</p>
+        </div>
+        <div className="rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-2 text-center">
+          <p className="text-lg font-bold text-rose-900">{failedCount}</p>
+          <p className="text-[11px] font-medium text-rose-800">{copy.ruleSummaryFailed}</p>
+        </div>
+        <div className="rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-2 text-center">
+          <p className="text-lg font-bold text-sky-900">{missingCount}</p>
+          <p className="text-[11px] font-medium text-sky-800">{copy.ruleSummaryMissing}</p>
+        </div>
+        <div className="rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-center">
+          <p className="text-lg font-bold text-amber-950">{reviewCount}</p>
+          <p className="text-[11px] font-medium text-amber-900">{copy.ruleSummaryReview}</p>
+        </div>
+      </div>
+
+      <EligibilityResultActions assessment={assessment} lang={lang} />
+
       <TeluguSpeechControls assessment={assessment} lang={lang} />
 
       {benefitText.text ? (
         <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-4 text-sm text-emerald-950">
           <p className="font-semibold">{copy.schemeBenefitsTitle}</p>
           <p className="mt-1 text-xs leading-relaxed text-emerald-900">{benefitText.text}</p>
+        </div>
+      ) : null}
+
+      {processText.text ? (
+        <div className="rounded-lg border border-blue-200 bg-blue-50/60 p-4 text-sm text-[#0f2744]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-semibold">{copy.applicationProcessTitle}</p>
+            {applyHref ? (
+              <a
+                href={applyHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[32px] items-center gap-1 rounded-md bg-[#1d4ed8] px-3 py-1 text-xs font-semibold text-white hover:bg-blue-800"
+              >
+                {copy.applyOfficialPortalBtn}
+                <ExternalLinkIcon className="h-3 w-3" />
+              </a>
+            ) : null}
+          </div>
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-700">{processText.text}</p>
+        </div>
+      ) : null}
+
+      {alternatives.length > 0 ? (
+        <div className="rounded-lg border border-indigo-200 bg-indigo-50/60 p-4">
+          <h4 className="text-sm font-bold text-[#0f2744]">{copy.alternativesTitle}</h4>
+          <p className="mt-0.5 text-xs text-slate-600">{copy.alternativesSubtitle}</p>
+          <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+            {alternatives.map((alt) => (
+              <article key={alt.slug} className="rounded-lg border border-indigo-100 bg-white p-3 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <Link
+                    href={withLang(alt.checker_path, lang)}
+                    className="font-bold text-[#0f2744] hover:text-[#1d4ed8] hover:underline"
+                  >
+                    {pickLocalized(alt.name, lang).text}
+                  </Link>
+                  <VerificationBadge status={alt.verification_status} lang={lang} />
+                </div>
+                <p className="mt-1 text-slate-600">{alt.reason}</p>
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  <OutcomeBadge outcome={alt.outcome} lang={lang} />
+                  <Link
+                    href={withLang(alt.checker_path, lang)}
+                    className="font-semibold text-[#1d4ed8] hover:underline"
+                  >
+                    {copy.checkEligibility} →
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       ) : null}
 

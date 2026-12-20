@@ -19,6 +19,11 @@
     "en": "RTF covers eligible tuition, special, and examination fees. MTF provides annual maintenance assistance (historically ₹10,000 for ITI, ₹15,000 for Polytechnic, ₹20,000 for Degree/PG/Professional courses). Exact current academic-year G.O. amounts and disbursement mode require direct G.O. confirmation (NEEDS_REVIEW).",
     "te": null
   },
+  "application_process": {
+    "en": "Submit or renew your scholarship application through your enrolled college and the official AP Jnanabhumi portal (https://jnanabhumi.ap.gov.in/) with Aadhaar, income/caste certificates, admission allotment order, and bank passbook. Final verification follows AP Welfare Department G.O. procedures.",
+    "te": "మీ కళాశాల మరియు అధికారిక ఆంధ్రప్రదేశ్ జ్ఞానభూమి పోర్టల్ (https://jnanabhumi.ap.gov.in/) ద్వారా ఆధార్, ఆదాయ/కుల ధృవీకరణ పత్రాలు, ప్రవేశ ఉత్తర్వు మరియు బ్యాంక్ పాస్‌బుక్‌తో దరఖాస్తును సమర్పించండి."
+  },
+  "application_url": "https://jnanabhumi.ap.gov.in/",
   "official_url": "https://jnanabhumi.ap.gov.in/",
   "verification_status": "PARTIALLY_VERIFIED",
   "last_verified_at": "2026-12-14T00:00:00+00:00",

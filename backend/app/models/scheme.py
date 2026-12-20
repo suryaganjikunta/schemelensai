@@ -44,6 +44,8 @@ class Scheme(TimestampMixin, Base):
     name: Mapped[dict[str, Any]] = mapped_column(LocalizedText, nullable=False)
     short_description: Mapped[dict[str, Any]] = mapped_column(LocalizedText, nullable=False)
     benefit_summary: Mapped[dict[str, Any] | None] = mapped_column(LocalizedText, nullable=True)
+    application_process: Mapped[dict[str, Any] | None] = mapped_column(LocalizedText, nullable=True)
+    application_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     official_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     verification_status: Mapped[VerificationStatus] = mapped_column(
         Enum(VerificationStatus, name="verification_status", native_enum=True, create_constraint=True),

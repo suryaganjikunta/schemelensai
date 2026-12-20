@@ -6,6 +6,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.ai import sanitize_user_question
+from app.core.config import is_safe_external_url
 from app.eligibility.enums import EligibilityOutcome, RuleEvaluationStatus
 from app.models.enums import GovernmentLevel, ReviewStatus, UserRole, VerificationStatus
 from app.security.passwords import validate_password_strength
@@ -23,6 +24,7 @@ from app.verification import (
 class LocalizedTextResponse(BaseModel):
     en: str
     te: str | None = None
+    hi: str | None = None
 
 
 class CategorySummaryResponse(BaseModel):
@@ -103,6 +105,8 @@ class SchemeDetailResponse(BaseModel):
     name: LocalizedTextResponse
     short_description: LocalizedTextResponse
     benefit_summary: LocalizedTextResponse | None = None
+    application_process: LocalizedTextResponse | None = None
+    application_url: str | None = None
     department: LocalizedTextResponse
     category: CategorySummaryResponse
     government_level: GovernmentLevel
@@ -148,6 +152,22 @@ class RuleEvaluationResponse(BaseModel):
     source: SourceResponse
 
 
+class AlternativeSchemeResponse(BaseModel):
+    """Alternative government scheme suggested when an applicant is not eligible for a target scheme."""
+
+    slug: str
+    name: LocalizedTextResponse
+    category_slug: str
+    government_level: GovernmentLevel
+    state_code: str | None = None
+    verification_status: VerificationStatus
+    outcome: EligibilityOutcome
+    benefit_summary: LocalizedTextResponse | None = None
+    official_url: str | None = None
+    reason: str
+    checker_path: str
+
+
 class EligibilityAssessmentResponse(BaseModel):
     scheme_slug: str
     scheme_name: str
@@ -156,8 +176,11 @@ class EligibilityAssessmentResponse(BaseModel):
     scheme_verification_status: VerificationStatus
     last_verified_at: datetime | None = None
     official_url: str | None = None
+    application_url: str | None = None
     benefit_summary: LocalizedTextResponse | None = None
+    application_process: LocalizedTextResponse | None = None
     required_documents: list[RequiredDocumentResponse] = Field(default_factory=list)
+    alternative_schemes: list[AlternativeSchemeResponse] = Field(default_factory=list)
     outcome: EligibilityOutcome
     is_definitive: bool
     summary: str
@@ -556,6 +579,12 @@ class AdminUserStatusUpdateRequest(BaseModel):
     is_active: bool
 
 
+class AdminUserRoleUpdateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    role: UserRole
+
+
 class AdminSchemeVerificationUpdateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -585,6 +614,216 @@ class AdminAuditLogItemResponse(BaseModel):
 
 class AdminAuditLogListResponse(BaseModel):
     items: list[AdminAuditLogItemResponse]
+    total: int
+    limit: int
+    offset: int
+
+
+class UserProfileUpdateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    full_name: str | None = Field(default=None, max_length=120)
+
+    @field_validator("full_name", mode="before")
+    @classmethod
+    def clean_update_full_name(cls, value: object) -> object:
+        if isinstance(value, str):
+            cleaned = " ".join(value.split())
+            if any(ord(ch) < 32 or ord(ch) == 127 for ch in cleaned):
+                raise ValueError("Full name contains invalid characters.")
+            return cleaned if cleaned else None
+        return value
+
+
+class CitizenBookmarkCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    scheme_slug: str = Field(..., min_length=1, max_length=150)
+
+    @field_validator("scheme_slug")
+    @classmethod
+    def clean_slug(cls, value: str) -> str:
+        cleaned = value.strip().lower()
+        if not re.fullmatch(r"^[a-z0-9][a-z0-9-]{1,148}$", cleaned):
+            raise ValueError("Invalid scheme slug format.")
+        return cleaned
+
+
+class CitizenBookmarkItemResponse(BaseModel):
+    id: uuid.UUID
+    scheme_slug: str
+    created_at: datetime
+
+
+class CitizenBookmarkListResponse(BaseModel):
+    items: list[CitizenBookmarkItemResponse]
+    total: int
+
+
+class CitizenEligibilityRecordCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    scheme_slug: str = Field(..., min_length=1, max_length=150)
+    outcome: EligibilityOutcome
+    is_definitive: bool
+    summary: str = Field(..., min_length=1, max_length=500)
+    verified_rules_count: int = Field(default=0, ge=0, le=500)
+    unverified_rules_count: int = Field(default=0, ge=0, le=500)
+    missing_fields: list[str] = Field(default_factory=list, max_length=100)
+
+    @field_validator("scheme_slug")
+    @classmethod
+    def clean_record_slug(cls, value: str) -> str:
+        cleaned = value.strip().lower()
+        if not re.fullmatch(r"^[a-z0-9][a-z0-9-]{1,148}$", cleaned):
+            raise ValueError("Invalid scheme slug format.")
+        return cleaned
+
+
+class CitizenEligibilityRecordResponse(BaseModel):
+    id: uuid.UUID
+    scheme_slug: str
+    outcome: str
+    is_definitive: bool
+    summary: str
+    verified_rules_count: int
+    unverified_rules_count: int
+    missing_fields: list[str]
+    created_at: datetime
+
+
+class CitizenEligibilityRecordListResponse(BaseModel):
+    items: list[CitizenEligibilityRecordResponse]
+    total: int
+
+
+class CitizenDataDeletionResponse(BaseModel):
+    deleted_bookmarks: int
+    deleted_eligibility_records: int
+    message: str
+
+
+class LocalizedTextInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    en: str = Field(..., min_length=1, max_length=2000)
+    te: str | None = Field(default=None, max_length=2000)
+    hi: str | None = Field(default=None, max_length=2000)
+
+
+class AdminSchemeSourceInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    source_key: str = Field(..., min_length=2, max_length=100)
+    title: str = Field(..., min_length=3, max_length=300)
+    url: str = Field(..., min_length=8, max_length=1000)
+    authority: str = Field(..., min_length=2, max_length=250)
+    document_type: str = Field(default="PORTAL", min_length=2, max_length=50)
+    published_date: date | None = None
+    accessed_at: date
+    notes: str | None = Field(default=None, max_length=1000)
+
+    @field_validator("url")
+    @classmethod
+    def validate_source_url(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not is_safe_external_url(cleaned, allow_private_hosts=False):
+            raise ValueError("Source URL must be a valid public http(s) URL.")
+        return cleaned
+
+
+class AdminSchemeCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    slug: str = Field(..., min_length=3, max_length=140)
+    category_slug: str = Field(..., min_length=2, max_length=100)
+    government_level: GovernmentLevel
+    state_code: str | None = Field(default=None, min_length=2, max_length=10)
+    department: LocalizedTextInput
+    name: LocalizedTextInput
+    short_description: LocalizedTextInput
+    benefit_summary: LocalizedTextInput | None = None
+    application_process: LocalizedTextInput | None = None
+    official_url: str | None = Field(default=None, max_length=500)
+    application_url: str | None = Field(default=None, max_length=500)
+    verification_status: VerificationStatus = VerificationStatus.UNVERIFIED
+    is_active: bool = True
+    sources: list[AdminSchemeSourceInput] = Field(..., min_length=1, max_length=20)
+
+    @field_validator("slug")
+    @classmethod
+    def validate_scheme_slug(cls, value: str) -> str:
+        cleaned = value.strip().lower()
+        if not re.fullmatch(r"^[a-z0-9][a-z0-9-]{2,140}$", cleaned):
+            raise ValueError("Slug must use lowercase letters, digits, and hyphens only.")
+        return cleaned
+
+    @field_validator("official_url", "application_url")
+    @classmethod
+    def validate_public_url(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if not cleaned:
+            return None
+        if not is_safe_external_url(cleaned, allow_private_hosts=False):
+            raise ValueError("URL must be a valid public http(s) URL.")
+        return cleaned
+
+
+class AdminSchemeUpdateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    category_slug: str | None = Field(default=None, min_length=2, max_length=100)
+    government_level: GovernmentLevel | None = None
+    state_code: str | None = Field(default=None, min_length=2, max_length=10)
+    name: LocalizedTextInput | None = None
+    short_description: LocalizedTextInput | None = None
+    benefit_summary: LocalizedTextInput | None = None
+    department: LocalizedTextInput | None = None
+    application_process: LocalizedTextInput | None = None
+    official_url: str | None = Field(default=None, max_length=500)
+    application_url: str | None = Field(default=None, max_length=500)
+    verification_status: VerificationStatus | None = None
+    is_active: bool | None = None
+    review_note: str | None = Field(default=None, max_length=250)
+    add_source: AdminSchemeSourceInput | None = None
+
+    @field_validator("official_url", "application_url")
+    @classmethod
+    def validate_update_public_url(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if not cleaned:
+            return None
+        if not is_safe_external_url(cleaned, allow_private_hosts=False):
+            raise ValueError("URL must be a valid public http(s) URL.")
+        return cleaned
+
+    @field_validator("review_note", mode="before")
+    @classmethod
+    def clean_update_review_note(cls, value: object) -> object:
+        if isinstance(value, str):
+            cleaned = " ".join(value.split())
+            return cleaned if cleaned else None
+        return value
+
+
+class SecurityAuditLogItemResponse(BaseModel):
+    id: uuid.UUID
+    timestamp: datetime
+    actor_id: uuid.UUID | None = None
+    actor_username: str | None = None
+    actor_role: str
+    action: str
+    target_resource: str
+    success: bool
+    metadata_json: dict[str, Any]
+
+
+class SecurityAuditLogListResponse(BaseModel):
+    items: list[SecurityAuditLogItemResponse]
     total: int
     limit: int
     offset: int

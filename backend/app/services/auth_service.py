@@ -13,8 +13,10 @@ from app.schemas.api import (
     AuthTokenResponse,
     UserLoginRequest,
     UserProfileResponse,
+    UserProfileUpdateRequest,
     UserRegisterRequest,
 )
+from app.security.audit import record_security_audit
 from app.security.passwords import DUMMY_PASSWORD_HASH, hash_password, verify_password
 from app.security.tokens import create_access_token
 
@@ -59,6 +61,37 @@ def register_citizen_user(session: Session, payload: UserRegisterRequest) -> Use
         is_active=True,
     )
     session.add(user)
+    session.flush()
+    record_security_audit(
+        session,
+        action="AUTH_REGISTER",
+        target_resource=f"user:{user.id}",
+        success=True,
+        actor_id=user.id,
+        actor_role=user.role.value,
+        metadata={"role": user.role.value},
+    )
+    session.commit()
+    session.refresh(user)
+    return to_user_profile(user)
+
+
+def update_user_profile(
+    session: Session,
+    user: User,
+    payload: UserProfileUpdateRequest,
+) -> UserProfileResponse:
+    """Allow an authenticated user to update only their own permitted display fields."""
+    user.full_name = payload.full_name
+    record_security_audit(
+        session,
+        action="AUTH_PROFILE_UPDATED",
+        target_resource=f"user:{user.id}",
+        success=True,
+        actor_id=user.id,
+        actor_role=user.role.value,
+        metadata={"updated_fields": ["full_name"]},
+    )
     session.commit()
     session.refresh(user)
     return to_user_profile(user)
@@ -80,9 +113,33 @@ def authenticate_user(
     password_ok = verify_password(payload.password, stored_hash)
 
     if user is None or not password_ok or not user.is_active:
+        reason = (
+            "inactive_account"
+            if (user is not None and password_ok and not user.is_active)
+            else "invalid_credentials"
+        )
+        record_security_audit(
+            session,
+            action="AUTH_LOGIN_FAILURE",
+            target_resource=f"user:{user.id}" if user is not None else "auth:login",
+            success=False,
+            actor_id=user.id if user is not None else None,
+            actor_role=user.role.value if user is not None else "ANONYMOUS",
+            metadata={"reason": reason},
+            commit=True,
+        )
         raise InvalidCredentialsError("Invalid username/email or password.")
 
     user.last_login_at = datetime.now(timezone.utc)
+    record_security_audit(
+        session,
+        action="AUTH_LOGIN_SUCCESS",
+        target_resource=f"user:{user.id}",
+        success=True,
+        actor_id=user.id,
+        actor_role=user.role.value,
+        metadata={"role": user.role.value},
+    )
     session.commit()
     session.refresh(user)
 

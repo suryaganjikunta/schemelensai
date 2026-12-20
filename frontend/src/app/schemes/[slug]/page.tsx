@@ -54,6 +54,8 @@ export default async function SchemeDetailPage({
   const title = pickLocalized(scheme.name, lang);
   const shortDesc = pickLocalized(scheme.short_description, lang);
   const benefit = pickLocalized(scheme.benefit_summary, lang);
+  const applicationProcess = pickLocalized(scheme.application_process, lang);
+  const applyHref = scheme.application_url || scheme.official_url;
   const department = pickLocalized(scheme.department, lang);
   const categoryName = pickLocalized(scheme.category.name, lang);
 
@@ -138,6 +140,31 @@ export default async function SchemeDetailPage({
                 {copy.benefitSummaryTitle}
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-slate-700">{benefit.text}</p>
+            </section>
+          ) : null}
+
+          {applicationProcess.text ? (
+            <section
+              aria-labelledby="apply-heading"
+              className="rounded-xl border border-blue-200/80 bg-blue-50/40 p-5 shadow-xs"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="apply-heading" className="text-base font-semibold text-[#0f2744]">
+                  {copy.applicationProcessTitle}
+                </h2>
+                {applyHref ? (
+                  <a
+                    href={applyHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md bg-[#1d4ed8] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-800"
+                  >
+                    {copy.applyOfficialPortalBtn}
+                    <ExternalLinkIcon className="h-3.5 w-3.5" />
+                  </a>
+                ) : null}
+              </div>
+              <p className="mt-2 text-sm leading-relaxed text-slate-700">{applicationProcess.text}</p>
             </section>
           ) : null}
 

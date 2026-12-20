@@ -3,6 +3,7 @@ import type {
   AssistantAnswer,
   EligibilityAssessment,
   EligibilityOutcome,
+  FraudAlertTrends,
   Language,
   MessageVerifyResult,
   VerificationVerdict,
@@ -180,6 +181,32 @@ export function stopSpeech(): void {
   }
 }
 
+export function pauseSpeech(): boolean {
+  const synth = getSpeechSynthesisSafe();
+  if (!synth || typeof synth.pause !== "function") {
+    return false;
+  }
+  try {
+    synth.pause();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function resumeSpeech(): boolean {
+  const synth = getSpeechSynthesisSafe();
+  if (!synth || typeof synth.resume !== "function") {
+    return false;
+  }
+  try {
+    synth.resume();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function speakText(
   text: string,
   lang: Language,
@@ -354,4 +381,75 @@ export function buildAssistantSpeechScript(
     return `AI सहायक उत्तर (सत्यापित डेटाबेस आधारित): ${answer.answer}`;
   }
   return answer.answer;
+}
+
+export function buildFraudAlertsSpeechScript(
+  trends: FraudAlertTrends,
+  lang: Language,
+): string {
+  const topDomain = trends.top_suspicious_domains[0]?.domain ?? null;
+  const topPattern = trends.top_scam_patterns[0]?.pattern ?? null;
+  const confirmed = trends.confirmed_scam_count;
+  const pending = trends.pending_review_count;
+
+  if (lang === "te") {
+    const parts: string[] = [
+      `మోసం హెచ్చరికల సారాంశం: ఇప్పటివరకు ${confirmed} నిర్ధారిత మోసం హెచ్చరికలు మరియు ${pending} సమీక్షలో ఉన్న నివేదికలు ఉన్నాయి.`,
+    ];
+    if (topDomain) {
+      parts.push(`ఎక్కువగా నివేదించబడిన అనుమానాస్పద డొమైన్: ${topDomain}.`);
+    }
+    if (topPattern) {
+      parts.push(`ప్రధాన మోసపూరిత విధానం: ${topPattern}.`);
+    }
+    if (trends.confirmed_alerts.length > 0) {
+      parts.push(
+        `తాజా నిర్ధారిత హెచ్చరిక రిస్క్ స్కోర్ ${trends.confirmed_alerts[0].risk_score}/100.`,
+      );
+    }
+    parts.push(
+      "భద్రతా సూచన: అధికారిక .gov.in పోర్టల్‌లో మాత్రమే వివరాలు తనిఖీ చేయండి. ఎప్పుడూ ఫీజు చెల్లించవద్దు లేదా ఓటీపీ పంచుకోవద్దు.",
+    );
+    return parts.join(" ");
+  }
+
+  if (lang === "hi") {
+    const parts: string[] = [
+      `धोखाधड़ी अलर्ट सारांश: अब तक ${confirmed} पुष्ट धोखाधड़ी अलर्ट और ${pending} समीक्षाधीन रिपोर्ट दर्ज हैं।`,
+    ];
+    if (topDomain) {
+      parts.push(`सबसे अधिक रिपोर्ट किया गया संदिग्ध डोमेन: ${topDomain}।`);
+    }
+    if (topPattern) {
+      parts.push(`प्रमुख धोखाधड़ी तरीका: ${topPattern}।`);
+    }
+    if (trends.confirmed_alerts.length > 0) {
+      parts.push(
+        `नवीनतम पुष्ट अलर्ट का जोखिम स्कोर ${trends.confirmed_alerts[0].risk_score}/100 है।`,
+      );
+    }
+    parts.push(
+      "सुरक्षा सलाह: हमेशा आधिकारिक .gov.in पोर्टल पर जांच करें। कभी भी किसी फ़ॉरवर्ड लिंक पर शुल्क न दें और OTP साझा न करें।",
+    );
+    return parts.join(" ");
+  }
+
+  const parts: string[] = [
+    `Fraud alert summary: ${confirmed} admin-confirmed scam alert(s) and ${pending} pending review report(s).`,
+  ];
+  if (topDomain) {
+    parts.push(`Most reported suspicious domain: ${topDomain}.`);
+  }
+  if (topPattern) {
+    parts.push(`Most detected scam tactic: ${topPattern}.`);
+  }
+  if (trends.confirmed_alerts.length > 0) {
+    parts.push(
+      `Latest confirmed alert risk score: ${trends.confirmed_alerts[0].risk_score} out of 100.`,
+    );
+  }
+  parts.push(
+    "Safety advice: Always verify schemes on official .gov.in portals. Never pay fees or share OTPs through forwarded links.",
+  );
+  return parts.join(" ");
 }

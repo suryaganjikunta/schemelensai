@@ -97,6 +97,8 @@ def _upsert_scheme(session: Session, data: SchemeSeed, category: SchemeCategory)
         "name": data.name.model_dump(),
         "short_description": data.short_description.model_dump(),
         "benefit_summary": data.benefit_summary.model_dump() if data.benefit_summary else None,
+        "application_process": data.application_process.model_dump() if data.application_process else None,
+        "application_url": data.application_url,
         "official_url": data.official_url,
         "verification_status": data.verification_status,
         "last_verified_at": data.last_verified_at,

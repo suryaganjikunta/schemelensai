@@ -58,7 +58,7 @@ export function getBearerHeaders(request: NextRequest): Record<string, string> |
 export async function proxyAuthenticatedJson(
   request: NextRequest,
   backendPath: string,
-  options: { method: "GET" | "POST" | "PATCH"; body?: unknown } = { method: "GET" },
+  options: { method: "GET" | "POST" | "PATCH" | "DELETE"; body?: unknown } = { method: "GET" },
 ): Promise<NextResponse> {
   const authHeaders = getBearerHeaders(request);
   if (!authHeaders) {

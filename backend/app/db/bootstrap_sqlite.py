@@ -11,6 +11,7 @@ import logging
 from dataclasses import dataclass
 from pathlib import Path
 
+from sqlalchemy import text
 from sqlalchemy.orm import sessionmaker
 
 from app.core.config import settings
@@ -22,6 +23,21 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_SQLITE_PATH = Path(__file__).resolve().parents[2] / ".local_dev.db"
 SQLITE_HEADER = b"SQLite format 3\x00"
+
+
+def _ensure_sqlite_additive_columns(engine) -> None:
+    """Safely add nullable R3 columns on pre-existing dev SQLite databases."""
+    with engine.begin() as conn:
+        table_exists = conn.execute(
+            text("SELECT name FROM sqlite_master WHERE type='table' AND name='schemes'")
+        ).fetchone()
+        if table_exists is None:
+            return
+        cols = {row[1] for row in conn.execute(text("PRAGMA table_info(schemes)")).fetchall()}
+        if "application_process" not in cols:
+            conn.execute(text("ALTER TABLE schemes ADD COLUMN application_process JSON"))
+        if "application_url" not in cols:
+            conn.execute(text("ALTER TABLE schemes ADD COLUMN application_url VARCHAR(500)"))
 
 
 @dataclass(frozen=True)
@@ -71,6 +87,7 @@ def bootstrap_sqlite_database(
     db_url = sqlite_url_for_path(resolved)
     engine = create_configured_engine(db_url, app_env="development")
     try:
+        _ensure_sqlite_additive_columns(engine)
         Base.metadata.create_all(engine, checkfirst=True)
         factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
         with factory() as session:

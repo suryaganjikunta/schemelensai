@@ -200,6 +200,221 @@ def _evaluate_collection(
     return "INVALID_DATA", None, f"Expected a string or list for '{op.value}', got {type(raw_val).__name__}."
 
 
+_MAX_COMPOUND_DEPTH = 3
+
+
+def _extract_clause_fields(rule_value: dict[str, Any], *, depth: int = 0) -> list[str]:
+    """Return ordered unique field names referenced inside compound all_of/any_of clauses."""
+    if depth > _MAX_COMPOUND_DEPTH or not isinstance(rule_value, dict):
+        return []
+    found: list[str] = []
+    seen: set[str] = set()
+    for key in ("all_of", "any_of"):
+        clauses = rule_value.get(key)
+        if not isinstance(clauses, list):
+            continue
+        for clause in clauses:
+            if not isinstance(clause, dict):
+                continue
+            sub_val = clause.get("rule_value")
+            if isinstance(sub_val, dict) and ("all_of" in sub_val or "any_of" in sub_val):
+                for nested in _extract_clause_fields(sub_val, depth=depth + 1):
+                    if nested not in seen:
+                        seen.add(nested)
+                        found.append(nested)
+            else:
+                fname = clause.get("field_name")
+                if isinstance(fname, str) and fname.strip() and fname not in seen:
+                    seen.add(fname)
+                    found.append(fname)
+    return found
+
+
+def _evaluate_compound_rule(
+    rule: LoadedRule,
+    applicant: ApplicantData,
+    conflicted_fields: set[str],
+    *,
+    depth: int = 0,
+) -> tuple[RuleEvaluationStatus, Any | None, str | None]:
+    """Deterministically evaluate bounded recursive all_of (AND) / any_of (OR) rule clauses."""
+    if depth > _MAX_COMPOUND_DEPTH:
+        return (
+            RuleEvaluationStatus.MANUAL_REVIEW,
+            None,
+            f"Rule '{rule.rule_key}' exceeds maximum compound nesting depth.",
+        )
+
+    rv = rule.rule_value
+    has_all = "all_of" in rv
+    has_any = "any_of" in rv
+    if has_all == has_any:
+        return (
+            RuleEvaluationStatus.MANUAL_REVIEW,
+            None,
+            f"Rule '{rule.rule_key}' must specify exactly one of 'all_of' or 'any_of'.",
+        )
+
+    combiner = "all_of" if has_all else "any_of"
+    allowed_keys = {combiner} | _METADATA_KEYS
+    unknown_keys = sorted(k for k in rv if k not in allowed_keys)
+    if unknown_keys:
+        return (
+            RuleEvaluationStatus.MANUAL_REVIEW,
+            None,
+            f"Rule '{rule.rule_key}' has unsupported compound key(s): {', '.join(unknown_keys)}.",
+        )
+
+    raw_clauses = rv.get(combiner)
+    if not isinstance(raw_clauses, list) or len(raw_clauses) == 0:
+        return (
+            RuleEvaluationStatus.MANUAL_REVIEW,
+            None,
+            f"Rule '{rule.rule_key}' '{combiner}' clause list must be non-empty.",
+        )
+
+    sub_statuses: list[RuleEvaluationStatus] = []
+    sub_notes: list[str] = []
+    missing_clause_fields: list[str] = []
+
+    for idx, raw_clause in enumerate(raw_clauses):
+        if not isinstance(raw_clause, dict):
+            return (
+                RuleEvaluationStatus.MANUAL_REVIEW,
+                None,
+                f"Rule '{rule.rule_key}' clause #{idx + 1} must be an object.",
+            )
+        sub_op = raw_clause.get("operator")
+        sub_rule_val = raw_clause.get("rule_value")
+        sub_field = raw_clause.get("field_name") or f"{rule.field_name}_{idx + 1}"
+        sub_excl = bool(raw_clause.get("is_exclusion", False))
+        if not isinstance(sub_op, str) or not isinstance(sub_rule_val, dict):
+            return (
+                RuleEvaluationStatus.MANUAL_REVIEW,
+                None,
+                f"Rule '{rule.rule_key}' clause #{idx + 1} is missing 'operator' or 'rule_value'.",
+            )
+        if not isinstance(sub_field, str) or not sub_field.strip():
+            return (
+                RuleEvaluationStatus.MANUAL_REVIEW,
+                None,
+                f"Rule '{rule.rule_key}' clause #{idx + 1} has an invalid 'field_name'.",
+            )
+
+        sub_rule = LoadedRule(
+            rule_key=f"{rule.rule_key}[{idx}]",
+            field_name=sub_field,
+            operator=sub_op,
+            rule_value=sub_rule_val,
+            description=rule.description,
+            is_mandatory=rule.is_mandatory,
+            is_exclusion=sub_excl,
+            review_status=rule.review_status,
+            source_excerpt=rule.source_excerpt,
+            source=rule.source,
+        )
+        if sub_op == RuleOperator.CUSTOM.value and (
+            "all_of" in sub_rule_val or "any_of" in sub_rule_val
+        ):
+            st, _, note = _evaluate_compound_rule(
+                sub_rule, applicant, conflicted_fields, depth=depth + 1
+            )
+        else:
+            st, _, note = evaluate_rule(sub_rule, applicant, conflicted_fields)
+        sub_statuses.append(st)
+        sub_notes.append(f"{sub_field}: {st.value}")
+        if st == RuleEvaluationStatus.MISSING_DATA and sub_field not in missing_clause_fields:
+            missing_clause_fields.append(sub_field)
+
+    def _priority_unresolved(statuses: list[RuleEvaluationStatus]) -> RuleEvaluationStatus:
+        for candidate in (
+            RuleEvaluationStatus.CONFLICTING_DATA,
+            RuleEvaluationStatus.INVALID_DATA,
+            RuleEvaluationStatus.MANUAL_REVIEW,
+            RuleEvaluationStatus.MISSING_DATA,
+        ):
+            if candidate in statuses:
+                return candidate
+        return RuleEvaluationStatus.MANUAL_REVIEW
+
+    matched: bool | None = None
+    unresolved_status: RuleEvaluationStatus | None = None
+
+    if combiner == "all_of":
+        if all(st == RuleEvaluationStatus.PASSED for st in sub_statuses):
+            matched = True
+        elif any(st == RuleEvaluationStatus.FAILED for st in sub_statuses):
+            matched = False
+        else:
+            unresolved_status = _priority_unresolved(sub_statuses)
+    else:
+        if any(st == RuleEvaluationStatus.PASSED for st in sub_statuses):
+            matched = True
+        elif all(st == RuleEvaluationStatus.FAILED for st in sub_statuses):
+            matched = False
+        else:
+            unresolved_status = _priority_unresolved(sub_statuses)
+
+    clause_summary = "; ".join(sub_notes)
+    if matched is None:
+        assert unresolved_status is not None
+        if unresolved_status == RuleEvaluationStatus.MISSING_DATA and missing_clause_fields:
+            return (
+                unresolved_status,
+                None,
+                f"Compound {combiner.upper()} missing field(s): {', '.join(missing_clause_fields)} ({clause_summary}).",
+            )
+        return (
+            unresolved_status,
+            None,
+            f"Compound {combiner.upper()} requires resolution ({clause_summary}).",
+        )
+
+    if not rule.is_exclusion:
+        if matched:
+            return (
+                RuleEvaluationStatus.PASSED,
+                None,
+                f"Compound {combiner.upper()} condition satisfied ({clause_summary}).",
+            )
+        return (
+            RuleEvaluationStatus.FAILED,
+            None,
+            f"Compound {combiner.upper()} condition not met ({clause_summary}).",
+        )
+
+    if not matched:
+        return (
+            RuleEvaluationStatus.PASSED,
+            None,
+            f"Compound {combiner.upper()} exclusion not triggered ({clause_summary}).",
+        )
+
+    verified_exemption = _matches_exemption(rule.rule_value, _verified_exemption_candidates(applicant))
+    if verified_exemption is not None:
+        return (
+            RuleEvaluationStatus.PASSED,
+            None,
+            f"Compound exclusion matched, and verified statutory exemption '{verified_exemption}' applies.",
+        )
+
+    declared_exemption = _matches_exemption(rule.rule_value, applicant.exemptions)
+    if declared_exemption is not None:
+        return (
+            RuleEvaluationStatus.MANUAL_REVIEW,
+            None,
+            f"Compound exclusion matched; self-declared statutory exemption '{declared_exemption}' "
+            "requires official document verification before overriding a verified exclusion.",
+        )
+
+    hint = _format_exemptions_hint(rule.rule_value)
+    return (
+        RuleEvaluationStatus.FAILED,
+        None,
+        f"Compound {combiner.upper()} exclusion triggered ({clause_summary}){hint}.",
+    )
+
+
 def evaluate_rule(
     rule: LoadedRule,
     applicant: ApplicantData,
@@ -215,13 +430,6 @@ def evaluate_rule(
             f"Rule is marked {rule.review_status.value} and cannot be used for a definitive decision.",
         )
 
-    if rule.field_name in conflicted_fields:
-        return (
-            RuleEvaluationStatus.CONFLICTING_DATA,
-            raw_val,
-            f"Conflicting applicant values detected for '{rule.field_name}'.",
-        )
-
     try:
         op = RuleOperator(rule.operator)
     except ValueError:
@@ -232,10 +440,21 @@ def evaluate_rule(
         )
 
     if op == RuleOperator.CUSTOM:
+        if isinstance(rule.rule_value, dict) and (
+            "all_of" in rule.rule_value or "any_of" in rule.rule_value
+        ):
+            return _evaluate_compound_rule(rule, applicant, conflicted_fields)
         return (
             RuleEvaluationStatus.MANUAL_REVIEW,
             raw_val,
             "Rule uses CUSTOM logic and requires manual policy verification.",
+        )
+
+    if rule.field_name in conflicted_fields:
+        return (
+            RuleEvaluationStatus.CONFLICTING_DATA,
+            raw_val,
+            f"Conflicting applicant values detected for '{rule.field_name}'.",
         )
 
     if _is_missing_value(raw_val):

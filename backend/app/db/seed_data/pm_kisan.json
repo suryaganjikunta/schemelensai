@@ -19,6 +19,11 @@
     "en": "₹6,000 per year disbursed in three equal installments of ₹2,000 every four months (April–July, August–November, December–March) directly into Aadhaar-seeded bank accounts.",
     "te": null
   },
+  "application_process": {
+    "en": "Register or complete e-KYC on the official PM-KISAN portal (https://pmkisan.gov.in/) or through an authorized Common Service Centre (CSC) / State nodal agriculture office using Aadhaar and landholding records. Keep your bank account Aadhaar-seeded for DBT credit.",
+    "te": "అధికారిక PM-KISAN పోర్టల్ (https://pmkisan.gov.in/) లేదా అధీకృత కామన్ సర్వీస్ సెంటర్ (CSC) / రాష్ట్ర వ్యవసాయ కార్యాలయం ద్వారా ఆధార్ మరియు భూమి రికార్డులతో నమోదు మరియు e-KYC పూర్తి చేయండి. డీబీటీ కోసం ఆధార్ అనుసంధాన బ్యాంక్ ఖాతాను ఉంచండి."
+  },
+  "application_url": "https://pmkisan.gov.in/",
   "official_url": "https://pmkisan.gov.in/",
   "verification_status": "VERIFIED",
   "last_verified_at": "2026-12-14T00:00:00+00:00",

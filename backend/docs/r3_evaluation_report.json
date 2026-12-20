@@ -1,0 +1,611 @@
+{
+  "evaluated_at": "2026-12-20T05:02:17+00:00",
+  "total_profiles": 24,
+  "passed_profiles": 24,
+  "failed_profiles": 0,
+  "rule_engine_accuracy": 1.0,
+  "target_accuracy": 0.9,
+  "meets_target": true,
+  "by_category": {
+    "eligible": {
+      "total": 5,
+      "passed": 5
+    },
+    "boundary_eligible": {
+      "total": 8,
+      "passed": 8
+    },
+    "eligible_exemption": {
+      "total": 1,
+      "passed": 1
+    },
+    "boundary_ineligible": {
+      "total": 4,
+      "passed": 4
+    },
+    "ineligible": {
+      "total": 2,
+      "passed": 2
+    },
+    "incomplete": {
+      "total": 1,
+      "passed": 1
+    },
+    "needs_official_verification": {
+      "total": 2,
+      "passed": 2
+    },
+    "conflicting": {
+      "total": 1,
+      "passed": 1
+    }
+  },
+  "outcome_distribution": {
+    "ELIGIBLE": 14,
+    "INSUFFICIENT_INFORMATION": 1,
+    "MANUAL_REVIEW": 1,
+    "NOT_ELIGIBLE": 6,
+    "POTENTIALLY_ELIGIBLE": 2
+  },
+  "honesty_disclosure": "This score measures deterministic rule-engine conformance against the documented, source-cited scheme rules stored in SchemeProof AI's database (including boundary, conflict, missing-data, and NEEDS_REVIEW checks). It does NOT represent real-world government application approval accuracy, which depends on official field verification, active Government Orders, and departmental authority decisions.",
+  "profiles": [
+    {
+      "profile_id": "R3-01",
+      "category": "eligible",
+      "scheme_slug": "pm-kisan",
+      "description": "Small landholding farmer in AP with e-KYC and seeded bank, no exclusions",
+      "fields": {
+        "landholding_farmer_family": true,
+        "aadhaar_ekyc_completed": true,
+        "aadhaar_seeded_bank_account": true,
+        "is_institutional_landholder": false,
+        "holds_constitutional_or_elected_post": false,
+        "is_government_or_psu_employee": false,
+        "monthly_pension_inr": 0,
+        "paid_income_tax_last_ay": false,
+        "is_registered_practicing_professional": false,
+        "is_nri": false,
+        "domicile_state": "AP"
+      },
+      "document_fields": {},
+      "exemptions": [],
+      "verified_exemptions": [],
+      "expected_outcome": "ELIGIBLE",
+      "actual_outcome": "ELIGIBLE",
+      "passed": true,
+      "is_definitive": true,
+      "verified_rules_count": 10,
+      "unverified_rules_count": 0,
+      "missing_fields": []
+    },
+    {
+      "profile_id": "R3-02",
+      "category": "boundary_eligible",
+      "scheme_slug": "pm-kisan",
+      "description": "Retired farmer with monthly pension ₹9,999 (just below ₹10,000 exclusion)",
+      "fields": {
+        "landholding_farmer_family": true,
+        "aadhaar_ekyc_completed": true,
+        "aadhaar_seeded_bank_account": true,
+        "is_institutional_landholder": false,
+        "holds_constitutional_or_elected_post": false,
+        "is_government_or_psu_employee": false,
+        "monthly_pension_inr": 9999,
+        "paid_income_tax_last_ay": false,
+        "is_registered_practicing_professional": false,
+        "is_nri": false
+      },
+      "document_fields": {},
+      "exemptions": [],
+      "verified_exemptions": [],
+      "expected_outcome": "ELIGIBLE",
+      "actual_outcome": "ELIGIBLE",
+      "passed": true,
+      "is_definitive": true,
+      "verified_rules_count": 10,
+      "unverified_rules_count": 0,
+      "missing_fields": []
+    },
+    {
+      "profile_id": "R3-03",
+      "category": "eligible_exemption",
+      "scheme_slug": "pm-kisan",
+      "description": "Retired Group D employee with verified statutory exemption",
+      "fields": {
+        "landholding_farmer_family": true,
+        "aadhaar_ekyc_completed": true,
+        "aadhaar_seeded_bank_account": true,
+        "is_institutional_landholder": false,
+        "holds_constitutional_or_elected_post": false,
+        "is_government_or_psu_employee": true,
+        "monthly_pension_inr": 12000,
+        "paid_income_tax_last_ay": false,
+        "is_registered_practicing_professional": false,
+        "is_nri": false
+      },
+      "document_fields": {
+        "exempt_category": "Group D"
+      },
+      "exemptions": [],
+      "verified_exemptions": [
+        "Group D"
+      ],
+      "expected_outcome": "ELIGIBLE",
+      "actual_outcome": "ELIGIBLE",
+      "passed": true,
+      "is_definitive": true,
+      "verified_rules_count": 10,
+      "unverified_rules_count": 0,
+      "missing_fields": []
+    },
+    {
+      "profile_id": "R3-04",
+      "category": "boundary_eligible",
+      "scheme_slug": "pmjdy",
+      "description": "Minor aged exactly 10 with valid KYC opening PMJDY BSBD account",
+      "fields": {
+        "is_indian_resident": true,
+        "age": 10,
+        "has_valid_kyc_document": true
+      },
+      "document_fields": {},
+      "exemptions": [],
+      "verified_exemptions": [],
+      "expected_outcome": "ELIGIBLE",
+      "actual_outcome": "ELIGIBLE",
+      "passed": true,
+      "is_definitive": true,
+      "verified_rules_count": 3,
+      "unverified_rules_count": 0,
+      "missing_fields": []
+    },
+    {
+      "profile_id": "R3-05",
+      "category": "boundary_eligible",
+      "scheme_slug": "pmjjby",
+      "description": "Adult aged exactly 50 enrolling in PMJJBY life cover",
+      "fields": {
+        "age": 50,
+        "has_savings_bank_or_post_office_account": true,
+        "aadhaar_linked_bank_account": true,
+        "consent_for_auto_debit": true
+      },
+      "document_fields": {},
+      "exemptions": [],
+      "verified_exemptions": [],
+      "expected_outcome": "ELIGIBLE",
+      "actual_outcome": "ELIGIBLE",
+      "passed": true,
+      "is_definitive": true,
+      "verified_rules_count": 4,
+      "unverified_rules_count": 0,
+      "missing_fields": []
+    },
+    {
+      "profile_id": "R3-06",
+      "category": "boundary_eligible",
+      "scheme_slug": "pmsby",
+      "description": "Senior aged exactly 70 enrolling in PMSBY accidental cover",
+      "fields": {
+        "age": 70,
+        "has_savings_bank_or_post_office_account": true,
+        "consent_for_auto_debit": true
+      },
+      "document_fields": {},
+      "exemptions": [],
+      "verified_exemptions": [],
+      "expected_outcome": "ELIGIBLE",
+      "actual_outcome": "ELIGIBLE",
+      "passed": true,
+      "is_definitive": true,
+      "verified_rules_count": 3,
+      "unverified_rules_count": 0,
+      "missing_fields": []
+    },
+    {
+      "profile_id": "R3-07",
+      "category": "boundary_eligible",
+      "scheme_slug": "atal-pension-yojana",
+      "description": "Unorganized worker aged 40 (upper inclusive limit), non-taxpayer",
+      "fields": {
+        "is_indian_citizen": true,
+        "age": 40,
+        "has_savings_bank_or_post_office_account": true,
+        "is_income_tax_payer": false
+      },
+      "document_fields": {},
+      "exemptions": [],
+      "verified_exemptions": [],
+      "expected_outcome": "ELIGIBLE",
+      "actual_outcome": "ELIGIBLE",
+      "passed": true,
+      "is_definitive": true,
+      "verified_rules_count": 4,
+      "unverified_rules_count": 0,
+      "missing_fields": []
+    },
+    {
+      "profile_id": "R3-08",
+      "category": "boundary_eligible",
+      "scheme_slug": "sukanya-samriddhi-yojana",
+      "description": "Resident family with 9-year-old girl child and 1 existing SSY account",
+      "fields": {
+        "is_indian_resident": true,
+        "beneficiary_is_girl_child": true,
+        "girl_child_age_years": 9,
+        "existing_ssy_accounts_in_family": 1
+      },
+      "document_fields": {},
+      "exemptions": [],
+      "verified_exemptions": [],
+      "expected_outcome": "ELIGIBLE",
+      "actual_outcome": "ELIGIBLE",
+      "passed": true,
+      "is_definitive": true,
+      "verified_rules_count": 4,
+      "unverified_rules_count": 0,
+      "missing_fields": []
+    },
+    {
+      "profile_id": "R3-09",
+      "category": "eligible",
+      "scheme_slug": "pm-svanidhi",
+      "description": "Urban street vendor holding CoV/LoR and Aadhaar-linked bank account",
+      "fields": {
+        "is_urban_street_vendor": true,
+        "has_vending_certificate_or_lor": true,
+        "has_aadhaar_linked_bank_account": true
+      },
+      "document_fields": {},
+      "exemptions": [],
+      "verified_exemptions": [],
+      "expected_outcome": "ELIGIBLE",
+      "actual_outcome": "ELIGIBLE",
+      "passed": true,
+      "is_definitive": true,
+      "verified_rules_count": 3,
+      "unverified_rules_count": 0,
+      "missing_fields": []
+    },
+    {
+      "profile_id": "R3-10",
+      "category": "eligible",
+      "scheme_slug": "pm-vishwakarma",
+      "description": "Traditional artisan aged 34, non-govt, no similar credit in past 5 years",
+      "fields": {
+        "is_traditional_artisan_or_craftsperson": true,
+        "age": 34,
+        "is_government_employee": false,
+        "availed_similar_central_credit_scheme_last_5_years": false
+      },
+      "document_fields": {},
+      "exemptions": [],
+      "verified_exemptions": [],
+      "expected_outcome": "ELIGIBLE",
+      "actual_outcome": "ELIGIBLE",
+      "passed": true,
+      "is_definitive": true,
+      "verified_rules_count": 4,
+      "unverified_rules_count": 0,
+      "missing_fields": []
+    },
+    {
+      "profile_id": "R3-11",
+      "category": "boundary_eligible",
+      "scheme_slug": "pm-mudra-yojana",
+      "description": "Non-farm micro enterprise requesting exactly ₹20,00,000, clean credit",
+      "fields": {
+        "is_indian_citizen": true,
+        "is_non_farm_micro_or_small_enterprise": true,
+        "credit_requirement_inr": 2000000,
+        "is_bank_loan_defaulter": false
+      },
+      "document_fields": {},
+      "exemptions": [],
+      "verified_exemptions": [],
+      "expected_outcome": "ELIGIBLE",
+      "actual_outcome": "ELIGIBLE",
+      "passed": true,
+      "is_definitive": true,
+      "verified_rules_count": 4,
+      "unverified_rules_count": 0,
+      "missing_fields": []
+    },
+    {
+      "profile_id": "R3-12",
+      "category": "eligible",
+      "scheme_slug": "mgnrega",
+      "description": "Rural adult household member willing to do unskilled manual work",
+      "fields": {
+        "is_indian_citizen": true,
+        "is_rural_household_member": true,
+        "age": 29,
+        "willing_to_do_unskilled_manual_work": true
+      },
+      "document_fields": {},
+      "exemptions": [],
+      "verified_exemptions": [],
+      "expected_outcome": "ELIGIBLE",
+      "actual_outcome": "ELIGIBLE",
+      "passed": true,
+      "is_definitive": true,
+      "verified_rules_count": 4,
+      "unverified_rules_count": 0,
+      "missing_fields": []
+    },
+    {
+      "profile_id": "R3-13",
+      "category": "boundary_eligible",
+      "scheme_slug": "senior-citizen-savings-scheme",
+      "description": "Resident senior aged exactly 60, non-NRI/HUF",
+      "fields": {
+        "is_indian_resident": true,
+        "age": 60,
+        "is_nri_or_huf": false
+      },
+      "document_fields": {},
+      "exemptions": [],
+      "verified_exemptions": [],
+      "expected_outcome": "ELIGIBLE",
+      "actual_outcome": "ELIGIBLE",
+      "passed": true,
+      "is_definitive": true,
+      "verified_rules_count": 3,
+      "unverified_rules_count": 0,
+      "missing_fields": []
+    },
+    {
+      "profile_id": "R3-14",
+      "category": "eligible",
+      "scheme_slug": "pm-surya-ghar",
+      "description": "Resident homeowner with valid DISCOM connection and no prior solar subsidy",
+      "fields": {
+        "is_indian_resident": true,
+        "owns_residential_house_with_suitable_roof": true,
+        "has_valid_residential_electricity_connection": true,
+        "previously_availed_solar_rooftop_subsidy": false
+      },
+      "document_fields": {},
+      "exemptions": [],
+      "verified_exemptions": [],
+      "expected_outcome": "ELIGIBLE",
+      "actual_outcome": "ELIGIBLE",
+      "passed": true,
+      "is_definitive": true,
+      "verified_rules_count": 4,
+      "unverified_rules_count": 0,
+      "missing_fields": []
+    },
+    {
+      "profile_id": "R3-15",
+      "category": "boundary_ineligible",
+      "scheme_slug": "pm-kisan",
+      "description": "Retired farmer with monthly pension exactly ₹10,000 (excluded threshold)",
+      "fields": {
+        "landholding_farmer_family": true,
+        "aadhaar_ekyc_completed": true,
+        "aadhaar_seeded_bank_account": true,
+        "is_institutional_landholder": false,
+        "holds_constitutional_or_elected_post": false,
+        "is_government_or_psu_employee": false,
+        "monthly_pension_inr": 10000,
+        "paid_income_tax_last_ay": false,
+        "is_registered_practicing_professional": false,
+        "is_nri": false
+      },
+      "document_fields": {},
+      "exemptions": [],
+      "verified_exemptions": [],
+      "expected_outcome": "NOT_ELIGIBLE",
+      "actual_outcome": "NOT_ELIGIBLE",
+      "passed": true,
+      "is_definitive": true,
+      "verified_rules_count": 10,
+      "unverified_rules_count": 0,
+      "missing_fields": []
+    },
+    {
+      "profile_id": "R3-16",
+      "category": "ineligible",
+      "scheme_slug": "pm-kisan",
+      "description": "Practicing doctor owning farmland (excluded registered professional)",
+      "fields": {
+        "landholding_farmer_family": true,
+        "aadhaar_ekyc_completed": true,
+        "aadhaar_seeded_bank_account": true,
+        "is_institutional_landholder": false,
+        "holds_constitutional_or_elected_post": false,
+        "is_government_or_psu_employee": false,
+        "monthly_pension_inr": 0,
+        "paid_income_tax_last_ay": false,
+        "is_registered_practicing_professional": "Doctor",
+        "is_nri": false
+      },
+      "document_fields": {},
+      "exemptions": [],
+      "verified_exemptions": [],
+      "expected_outcome": "NOT_ELIGIBLE",
+      "actual_outcome": "NOT_ELIGIBLE",
+      "passed": true,
+      "is_definitive": true,
+      "verified_rules_count": 10,
+      "unverified_rules_count": 0,
+      "missing_fields": []
+    },
+    {
+      "profile_id": "R3-17",
+      "category": "boundary_ineligible",
+      "scheme_slug": "pmjjby",
+      "description": "Applicant aged 51 (above PMJJBY entry limit of 50)",
+      "fields": {
+        "age": 51,
+        "has_savings_bank_or_post_office_account": true,
+        "aadhaar_linked_bank_account": true,
+        "consent_for_auto_debit": true
+      },
+      "document_fields": {},
+      "exemptions": [],
+      "verified_exemptions": [],
+      "expected_outcome": "NOT_ELIGIBLE",
+      "actual_outcome": "NOT_ELIGIBLE",
+      "passed": true,
+      "is_definitive": true,
+      "verified_rules_count": 4,
+      "unverified_rules_count": 0,
+      "missing_fields": []
+    },
+    {
+      "profile_id": "R3-18",
+      "category": "boundary_ineligible",
+      "scheme_slug": "atal-pension-yojana",
+      "description": "Income-tax payer aged 32 (excluded since Oct 2022)",
+      "fields": {
+        "is_indian_citizen": true,
+        "age": 32,
+        "has_savings_bank_or_post_office_account": true,
+        "is_income_tax_payer": true
+      },
+      "document_fields": {},
+      "exemptions": [],
+      "verified_exemptions": [],
+      "expected_outcome": "NOT_ELIGIBLE",
+      "actual_outcome": "NOT_ELIGIBLE",
+      "passed": true,
+      "is_definitive": true,
+      "verified_rules_count": 4,
+      "unverified_rules_count": 0,
+      "missing_fields": []
+    },
+    {
+      "profile_id": "R3-19",
+      "category": "boundary_ineligible",
+      "scheme_slug": "sukanya-samriddhi-yojana",
+      "description": "Girl child aged exactly 10 (must be strictly below 10)",
+      "fields": {
+        "is_indian_resident": true,
+        "beneficiary_is_girl_child": true,
+        "girl_child_age_years": 10,
+        "existing_ssy_accounts_in_family": 0
+      },
+      "document_fields": {},
+      "exemptions": [],
+      "verified_exemptions": [],
+      "expected_outcome": "NOT_ELIGIBLE",
+      "actual_outcome": "NOT_ELIGIBLE",
+      "passed": true,
+      "is_definitive": true,
+      "verified_rules_count": 4,
+      "unverified_rules_count": 0,
+      "missing_fields": []
+    },
+    {
+      "profile_id": "R3-20",
+      "category": "ineligible",
+      "scheme_slug": "ap-post-matric-scholarship-rtf-mtf",
+      "description": "Telangana resident applying to AP-only state scholarship",
+      "fields": {
+        "domicile_state": "TS"
+      },
+      "document_fields": {},
+      "exemptions": [],
+      "verified_exemptions": [],
+      "expected_outcome": "NOT_ELIGIBLE",
+      "actual_outcome": "NOT_ELIGIBLE",
+      "passed": true,
+      "is_definitive": true,
+      "verified_rules_count": 1,
+      "unverified_rules_count": 8,
+      "missing_fields": []
+    },
+    {
+      "profile_id": "R3-21",
+      "category": "incomplete",
+      "scheme_slug": "pm-kisan",
+      "description": "Farmer missing Aadhaar e-KYC and seeded bank answers (must not assume false)",
+      "fields": {
+        "landholding_farmer_family": true,
+        "is_institutional_landholder": false
+      },
+      "document_fields": {},
+      "exemptions": [],
+      "verified_exemptions": [],
+      "expected_outcome": "INSUFFICIENT_INFORMATION",
+      "actual_outcome": "INSUFFICIENT_INFORMATION",
+      "passed": true,
+      "is_definitive": false,
+      "verified_rules_count": 10,
+      "unverified_rules_count": 0,
+      "missing_fields": [
+        "aadhaar_ekyc_completed",
+        "aadhaar_seeded_bank_account",
+        "holds_constitutional_or_elected_post",
+        "is_government_or_psu_employee",
+        "monthly_pension_inr",
+        "paid_income_tax_last_ay",
+        "is_nri",
+        "is_registered_practicing_professional"
+      ]
+    },
+    {
+      "profile_id": "R3-22",
+      "category": "needs_official_verification",
+      "scheme_slug": "ap-post-matric-scholarship-rtf-mtf",
+      "description": "AP student passes verified domicile rule; G.O. income/attendance rules NEEDS_REVIEW",
+      "fields": {
+        "domicile_state": "AP"
+      },
+      "document_fields": {},
+      "exemptions": [],
+      "verified_exemptions": [],
+      "expected_outcome": "POTENTIALLY_ELIGIBLE",
+      "actual_outcome": "POTENTIALLY_ELIGIBLE",
+      "passed": true,
+      "is_definitive": false,
+      "verified_rules_count": 1,
+      "unverified_rules_count": 8,
+      "missing_fields": []
+    },
+    {
+      "profile_id": "R3-23",
+      "category": "needs_official_verification",
+      "scheme_slug": "pm-ujjwala-yojana",
+      "description": "Adult woman age 28 without existing LPG; BPL/SECC category NEEDS_REVIEW",
+      "fields": {
+        "is_adult_woman": true,
+        "age": 28,
+        "household_has_existing_lpg_connection": false
+      },
+      "document_fields": {},
+      "exemptions": [],
+      "verified_exemptions": [],
+      "expected_outcome": "POTENTIALLY_ELIGIBLE",
+      "actual_outcome": "POTENTIALLY_ELIGIBLE",
+      "passed": true,
+      "is_definitive": false,
+      "verified_rules_count": 3,
+      "unverified_rules_count": 1,
+      "missing_fields": []
+    },
+    {
+      "profile_id": "R3-24",
+      "category": "conflicting",
+      "scheme_slug": "ap-deepam-2-free-lpg",
+      "description": "Conflicting state_code ('TS') vs domicile_state ('AP')",
+      "fields": {
+        "state_code": "TS",
+        "domicile_state": "AP",
+        "has_active_domestic_lpg_connection": true
+      },
+      "document_fields": {},
+      "exemptions": [],
+      "verified_exemptions": [],
+      "expected_outcome": "MANUAL_REVIEW",
+      "actual_outcome": "MANUAL_REVIEW",
+      "passed": true,
+      "is_definitive": false,
+      "verified_rules_count": 2,
+      "unverified_rules_count": 1,
+      "missing_fields": []
+    }
+  ]
+}

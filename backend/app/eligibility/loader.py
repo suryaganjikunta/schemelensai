@@ -209,6 +209,18 @@ def load_scheme_by_slug(session: Session, slug: str) -> LoadedScheme:
     return load_scheme_from_orm(scheme)
 
 
+def _rule_field_names(rule: LoadedRule) -> list[str]:
+    if rule.operator == "CUSTOM" and isinstance(rule.rule_value, dict) and (
+        "all_of" in rule.rule_value or "any_of" in rule.rule_value
+    ):
+        from app.eligibility.evaluator import _extract_clause_fields
+
+        nested = _extract_clause_fields(rule.rule_value)
+        if nested:
+            return nested
+    return [rule.field_name]
+
+
 def get_required_fields(scheme: LoadedScheme, verified_only: bool = True) -> list[str]:
     """Return ordered, deduplicated field names required by mandatory rules."""
     seen: set[str] = set()
@@ -218,7 +230,8 @@ def get_required_fields(scheme: LoadedScheme, verified_only: bool = True) -> lis
             continue
         if verified_only and rule.review_status != ReviewStatus.VERIFIED:
             continue
-        if rule.field_name not in seen:
-            seen.add(rule.field_name)
-            ordered.append(rule.field_name)
+        for fname in _rule_field_names(rule):
+            if fname not in seen:
+                seen.add(fname)
+                ordered.append(fname)
     return ordered

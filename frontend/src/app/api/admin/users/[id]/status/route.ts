@@ -4,9 +4,9 @@ import { NO_STORE_HEADERS, proxyAuthenticatedJson } from "@/lib/authCookie";
 
 export async function PATCH(
   request: NextRequest,
-  context: { params: Promise<{ userId: string }> },
+  context: { params: Promise<{ id: string }> },
 ) {
-  const { userId } = await context.params;
+  const { id } = await context.params;
   let payload: unknown;
   try {
     payload = await request.json();
@@ -21,7 +21,7 @@ export async function PATCH(
   }
   return proxyAuthenticatedJson(
     request,
-    `/api/v1/admin/users/${encodeURIComponent(userId)}/status`,
+    `/api/v1/admin/users/${encodeURIComponent(id)}/status`,
     { method: "PATCH", body: payload },
   );
 }

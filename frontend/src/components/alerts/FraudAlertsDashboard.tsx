@@ -5,7 +5,9 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { AlertTriangleIcon, ShieldCheckIcon } from "@/components/ui/Icons";
 import { StateBanner } from "@/components/ui/StateBanner";
+import { VoiceSpeechControls } from "@/components/ui/VoiceSpeechControls";
 import { toVerifyApiLanguage, UI_COPY } from "@/lib/i18n";
+import { buildFraudAlertsSpeechScript } from "@/lib/speechTts";
 import type { ApiEnvelope, FraudAlertTrends, MessageChannel } from "@/types/api";
 
 export function FraudAlertsDashboard() {
@@ -31,17 +33,17 @@ export function FraudAlertsDashboard() {
         setErrorMsg(
           body.success === false && body.error?.message
             ? body.error.message
-            : "Unable to load fraud alert trends.",
+            : copy.alertsLoadError,
         );
       } else {
         setTrends(body.data);
       }
     } catch {
-      setErrorMsg("Unable to reach fraud alert service.");
+      setErrorMsg(copy.alertsNetworkErrorBody);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [copy.alertsLoadError, copy.alertsNetworkErrorBody]);
 
   useEffect(() => {
     let active = true;
@@ -54,13 +56,13 @@ export function FraudAlertsDashboard() {
           setErrorMsg(
             body.success === false && body.error?.message
               ? body.error.message
-              : "Unable to load fraud alert trends.",
+              : copy.alertsLoadError,
           );
         } else {
           setTrends(body.data);
         }
       } catch {
-        if (active) setErrorMsg("Unable to reach fraud alert service.");
+        if (active) setErrorMsg(copy.alertsNetworkErrorBody);
       } finally {
         if (active) setLoading(false);
       }
@@ -69,15 +71,15 @@ export function FraudAlertsDashboard() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [copy.alertsLoadError, copy.alertsNetworkErrorBody]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (message.trim().length < 10) {
       setSubmitNotice({
         tone: "error",
-        title: "Message too short",
-        body: "Please enter at least 10 characters to analyze and report.",
+        title: copy.alertsTooShortTitle,
+        body: copy.alertsTooShortBody,
       });
       return;
     }
@@ -103,13 +105,13 @@ export function FraudAlertsDashboard() {
       if (!res.ok || body.success !== true || !body.data) {
         setSubmitNotice({
           tone: "error",
-          title: "Submission failed",
-          body: body.success === false && body.error?.message ? body.error.message : "Could not submit report.",
+          title: copy.alertsSubmitFailedTitle,
+          body: body.success === false && body.error?.message ? body.error.message : copy.alertsSubmitFailedTitle,
         });
       } else {
         setSubmitNotice({
           tone: "info",
-          title: `Report recorded (Auto-verdict: ${body.data.verification_summary.verdict}, Risk: ${body.data.verification_summary.risk_score}/100)`,
+          title: `${body.data.verification_summary.verdict} · ${body.data.verification_summary.risk_score}/100`,
           body: body.data.privacy_notice,
         });
         setMessage("");
@@ -118,8 +120,8 @@ export function FraudAlertsDashboard() {
     } catch {
       setSubmitNotice({
         tone: "error",
-        title: "Network error",
-        body: "Could not reach the fraud reporting endpoint.",
+        title: copy.alertsNetworkErrorTitle,
+        body: copy.alertsNetworkErrorBody,
       });
     } finally {
       setSubmitting(false);
@@ -135,38 +137,45 @@ export function FraudAlertsDashboard() {
           ))}
         </div>
       ) : errorMsg ? (
-        <StateBanner tone="error" title="Unavailable" description={errorMsg} />
+        <StateBanner tone="error" title={copy.statusUnavailable} description={errorMsg} />
       ) : trends ? (
         <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-4">
-              <p className="text-xs font-medium text-rose-900">{copy.alertsConfirmedLabel}</p>
+            <div className="min-w-0 rounded-xl border border-rose-200 bg-rose-50/70 p-4">
+              <p className="break-words text-xs font-medium text-rose-900">{copy.alertsConfirmedLabel}</p>
               <p className="mt-1 text-2xl font-bold text-rose-950">{trends.confirmed_scam_count}</p>
             </div>
-            <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4">
-              <p className="text-xs font-medium text-amber-900">{copy.alertsPendingLabel}</p>
+            <div className="min-w-0 rounded-xl border border-amber-200 bg-amber-50/70 p-4">
+              <p className="break-words text-xs font-medium text-amber-900">{copy.alertsPendingLabel}</p>
               <p className="mt-1 text-2xl font-bold text-amber-950">{trends.pending_review_count}</p>
             </div>
-            <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-4">
-              <p className="text-xs font-medium text-sky-900">{copy.alertsNeedsInfoLabel}</p>
+            <div className="min-w-0 rounded-xl border border-sky-200 bg-sky-50/70 p-4">
+              <p className="break-words text-xs font-medium text-sky-900">{copy.alertsNeedsInfoLabel}</p>
               <p className="mt-1 text-2xl font-bold text-sky-950">{trends.needs_info_count}</p>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <p className="text-xs font-medium text-slate-600">{copy.alertsDismissedLabel}</p>
+            <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <p className="break-words text-xs font-medium text-slate-600">{copy.alertsDismissedLabel}</p>
               <p className="mt-1 text-2xl font-bold text-slate-900">{trends.dismissed_count}</p>
             </div>
           </div>
+
+          <section aria-label={copy.alertsSpeakTitle}>
+            <VoiceSpeechControls
+              lang={lang}
+              buildScript={(voiceLang) => buildFraudAlertsSpeechScript(trends, voiceLang)}
+            />
+          </section>
 
           <StateBanner tone="warning" title={copy.r2EvalHonestyTitle} description={trends.honesty_note} />
 
           <div className="grid gap-5 md:grid-cols-2">
             <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
               <h2 className="flex items-center gap-2 text-sm font-bold text-[#0f2744]">
-                <AlertTriangleIcon className="h-4 w-4 text-rose-600" />
+                <AlertTriangleIcon className="h-4 w-4 shrink-0 text-rose-600" />
                 {copy.alertsDomainsTitle}
               </h2>
               {trends.top_suspicious_domains.length === 0 ? (
-                <p className="mt-3 text-xs text-slate-500">No suspicious domains reported yet.</p>
+                <p className="mt-3 text-xs text-slate-500">{copy.alertsNoDomainsText}</p>
               ) : (
                 <ul className="mt-3 space-y-2 text-xs">
                   {trends.top_suspicious_domains.map((item) => (
@@ -190,7 +199,7 @@ export function FraudAlertsDashboard() {
                 {copy.alertsPatternsTitle}
               </h2>
               {trends.top_scam_patterns.length === 0 ? (
-                <p className="mt-3 text-xs text-slate-500">No scam tactic reports recorded yet.</p>
+                <p className="mt-3 text-xs text-slate-500">{copy.alertsNoPatternsText}</p>
               ) : (
                 <ul className="mt-3 space-y-2 text-xs">
                   {trends.top_scam_patterns.map((item) => (
@@ -238,16 +247,16 @@ export function FraudAlertsDashboard() {
         <form onSubmit={handleSubmit} className="mt-3 space-y-3">
           <div className="max-w-xs">
             <label className="block text-xs font-medium text-slate-700">
-              Channel
+              {copy.alertsChannelLabel}
               <select
                 value={channel}
                 onChange={(e) => setChannel(e.target.value as MessageChannel)}
-                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                className="mt-1 block min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
               >
-                <option value="WHATSAPP">WhatsApp</option>
-                <option value="TELEGRAM">Telegram</option>
-                <option value="WEB_PASTE">SMS / Web Forward</option>
-                <option value="OTHER">Other</option>
+                <option value="WHATSAPP">{copy.verifyChannelWhatsapp}</option>
+                <option value="TELEGRAM">{copy.verifyChannelTelegram}</option>
+                <option value="WEB_PASTE">{copy.verifyChannelWebPaste}</option>
+                <option value="OTHER">{copy.verifyChannelOther}</option>
               </select>
             </label>
           </div>

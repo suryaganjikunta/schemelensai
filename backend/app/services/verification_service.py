@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.ai import GroundedSource
+from app.models import VerificationEvent
 from app.models.enums import VerificationStatus
+from app.security.audit import scrub_log_text
 from app.schemas.api import (
     ClaimCheckResponse,
     ClassifierAssessmentResponse,
@@ -173,6 +176,32 @@ def _to_verify_response(result: MessageVerificationResult) -> MessageVerifyRespo
     )
 
 
+def _record_verification_event(session: Session, result: MessageVerificationResult) -> None:
+    """Persist an anonymized, PII-redacted verification telemetry record safely."""
+    try:
+        safe_excerpt = scrub_log_text(redact_sensitive_text(result.analyzed_text or ""))[:280]
+        safe_summary = scrub_log_text(redact_sensitive_text(result.summary or ""))[:400]
+        categories = sorted({p.category for p in result.suspicious_phrases if p.category})
+        if result.suspicious_urls and "SUSPICIOUS_URL" not in categories:
+            categories.append("SUSPICIOUS_URL")
+            categories.sort()
+        event_row = VerificationEvent(
+            channel=result.channel.value,
+            language=result.language,
+            verdict=result.verdict.value,
+            risk_score=int(result.risk_score),
+            confidence_level=result.confidence_level.value,
+            matched_scheme_slug=result.matched_schemes[0].slug if result.matched_schemes else None,
+            redacted_excerpt=safe_excerpt or "[redacted]",
+            explanation_summary=safe_summary,
+            risk_categories_json=categories[:20],
+        )
+        session.add(event_row)
+        session.commit()
+    except SQLAlchemyError:
+        session.rollback()
+
+
 def verify_message(
     session: Session,
     payload: MessageVerifyRequest,
@@ -185,6 +214,7 @@ def verify_message(
         language=payload.language,
         scheme_slug=payload.scheme_slug,
     )
+    _record_verification_event(session, result)
     return _to_verify_response(result)
 
 
@@ -216,6 +246,7 @@ def verify_screenshot_bytes(
         language=language,
         scheme_slug=scheme_slug,
     )
+    _record_verification_event(session, result)
 
     return ScreenshotVerifyResponse(
         ocr=OcrExtractionMetadataResponse(

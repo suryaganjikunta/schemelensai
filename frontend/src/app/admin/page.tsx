@@ -12,8 +12,10 @@ export default async function AdminPage({
   const lang = parseLanguage(params.lang);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <AdminDashboard lang={lang} />
+    <div className="min-h-[calc(100vh-140px)] bg-slate-50/70">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+        <AdminDashboard lang={lang} />
+      </div>
     </div>
   );
 }

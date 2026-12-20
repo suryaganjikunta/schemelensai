@@ -26,6 +26,8 @@ class SecurityHeadersMiddleware:
                     (b"x-content-type-options", b"nosniff"),
                     (b"x-frame-options", b"DENY"),
                     (b"referrer-policy", b"no-referrer"),
+                    (b"permissions-policy", b"camera=(), microphone=(), geolocation=()"),
+                    (b"x-permitted-cross-domain-policies", b"none"),
                 )
                 for key, val in additions:
                     if key not in existing_names:

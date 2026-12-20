@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import type {
   AssistantAnswer,
   EligibilityAssessment,
+  FraudAlertTrends,
   MessageVerifyResult,
 } from "../src/types/api.ts";
 
@@ -33,6 +34,7 @@ const {
   pickLocalized,
   SUPPORTED_LANGUAGES,
   toApiLanguage,
+  toVerifyApiLanguage,
   UI_COPY,
   withLang,
 } = i18n;
@@ -40,9 +42,12 @@ const { nextOnboardingStep, ONBOARDING_STEPS, prevOnboardingStep } = onboarding;
 const {
   buildAssistantSpeechScript,
   buildEligibilitySpeechScript,
+  buildFraudAlertsSpeechScript,
   buildVerificationSpeechScript,
   detectSpeechSupport,
   findPreferredVoice,
+  pauseSpeech,
+  resumeSpeech,
 } = speechTts;
 
 const TESTS_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -130,6 +135,10 @@ test("speechTts supports EN, TE, HI voice detection, graceful fallback, and scri
   const missingTe = detectSpeechSupport("te", [mockVoices[0]]);
   assert.equal(missingTe.status, "fallback_generic_voice");
   assert.ok(missingTe.notice.includes("తెలుగు"));
+  assert.equal(typeof pauseSpeech, "function");
+  assert.equal(typeof resumeSpeech, "function");
+  assert.equal(pauseSpeech(), false);
+  assert.equal(resumeSpeech(), false);
 
   const sampleAssessment: EligibilityAssessment = {
     scheme_slug: "pm-kisan",
@@ -259,4 +268,105 @@ test("WCAG, responsive overflow protection, and backend-safe language calls hold
       `${rel} must send native en/te/hi via toVerifyApiLanguage(lang)`,
     );
   }
+
+  const alertsSrc = readFrontendFile("src/components/alerts/FraudAlertsDashboard.tsx");
+  assert.ok(
+    alertsSrc.includes("VoiceSpeechControls") && alertsSrc.includes("buildFraudAlertsSpeechScript"),
+    "FraudAlertsDashboard.tsx must integrate multilingual VoiceSpeechControls TTS",
+  );
+  const voiceSrc = readFrontendFile("src/components/ui/VoiceSpeechControls.tsx");
+  assert.ok(
+    voiceSrc.includes("copy.voiceNativeBadge") && voiceSrc.includes("copy.voiceFallbackBadge"),
+    "VoiceSpeechControls.tsx must use localized UI_COPY voice status badges",
+  );
+  const navbarSrc = readFrontendFile("src/components/layout/Navbar.tsx");
+  assert.ok(
+    navbarSrc.includes("openOnboarding") && navbarSrc.includes("navGuide"),
+    "Navbar.tsx must expose the replay onboarding button",
+  );
+});
+
+test("E2E citizen flow: select language -> verify result -> speak result & fraud alerts", () => {
+  const sampleTrends: FraudAlertTrends = {
+    confirmed_scam_count: 2,
+    pending_review_count: 3,
+    needs_info_count: 1,
+    dismissed_count: 0,
+    top_suspicious_domains: [{ domain: "pmkisan-free.xyz", count: 4 }],
+    top_scam_patterns: [{ pattern: "FEE_DEMAND", count: 3 }],
+    confirmed_alerts: [
+      {
+        id: "alert-1",
+        channel: "WHATSAPP",
+        verdict: "LIKELY_FAKE",
+        risk_score: 92,
+        redacted_excerpt: "Fake registration fee link warning.",
+        suspicious_domains: ["pmkisan-free.xyz"],
+        scam_patterns: ["FEE_DEMAND"],
+        created_at: "2026-01-10T00:00:00Z",
+        reviewed_at: "2026-01-10T01:00:00Z",
+      },
+    ],
+    honesty_note: "Admin-confirmed only.",
+  };
+
+  for (const selectedLang of ["en", "te", "hi"] as const) {
+    // 1. Select language & persist target URL
+    const lang = parseLanguage(selectedLang);
+    assert.equal(lang, selectedLang);
+    assert.equal(toVerifyApiLanguage(lang), selectedLang);
+    if (lang !== "en") {
+      assert.equal(withLang("/verify", lang), `/verify?lang=${lang}`);
+    }
+
+    // 2. Simulated verification result
+    const result: MessageVerifyResult = {
+      verdict: "LIKELY_FAKE",
+      risk_score: 88,
+      confidence_level: "HIGH",
+      basis_note: "Rule match",
+      summary: "Scam fee demand detected.",
+      channel: "WHATSAPP",
+      language: toVerifyApiLanguage(lang),
+      matched_schemes: [],
+      indicators: [],
+      suspicious_phrases: [],
+      urls: [],
+      suspicious_urls: [
+        {
+          url: "http://pmkisan-free.xyz",
+          host: "pmkisan-free.xyz",
+          status: "SUSPICIOUS_DOMAIN",
+          matched_scheme_slug: null,
+          official_url: null,
+          reason: "Lookalike domain",
+          is_suspicious: true,
+        },
+      ],
+      claim_checks: [],
+      official_sources: [],
+      recommended_actions: ["Do not pay fees."],
+      disclaimer: "Informational only.",
+      highlighted_terms: ["fee", "OTP"],
+      classifier_assessment: null,
+    };
+
+    // 3. Speak result + graceful fallback
+    const speech = buildVerificationSpeechScript(result, lang);
+    assert.ok(speech.includes("88/100"), `Expected risk score in ${lang} speech script`);
+    const fallback = detectSpeechSupport(lang, []);
+    assert.equal(fallback.status, "fallback_generic_voice");
+    assert.ok(fallback.notice.length > 0);
+
+    // 4. Fraud alert TTS script
+    const alertSpeech = buildFraudAlertsSpeechScript(sampleTrends, lang);
+    assert.ok(alertSpeech.includes("pmkisan-free.xyz"), `Alert TTS missing domain for ${lang}`);
+  }
+
+  // 5. Onboarding starts with language selection and ends with voice output
+  assert.equal(ONBOARDING_STEPS[0].id, "select-language");
+  assert.equal(ONBOARDING_STEPS[1].id, "verify-messages");
+  assert.equal(ONBOARDING_STEPS[2].id, "check-eligibility");
+  assert.equal(ONBOARDING_STEPS[3].id, "results-safety");
+  assert.equal(ONBOARDING_STEPS[4].id, "voice-output");
 });

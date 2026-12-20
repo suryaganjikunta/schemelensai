@@ -4,11 +4,16 @@ import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import admin, assistant, auth, categories, eligibility, fraud_alerts, health, schemes, verify
+from app.api.routes import admin, assistant, auth, categories, citizen, eligibility, fraud_alerts, health, schemes, verify
 from app.core.config import Settings, settings
 from app.core.database import get_session_factory
 from app.core.errors import register_error_handlers
-from app.security import InMemoryRateLimiter, RequestSizeLimitMiddleware, SecurityHeadersMiddleware
+from app.security import (
+    InMemoryRateLimiter,
+    RequestSizeLimitMiddleware,
+    SecurityHeadersMiddleware,
+    SensitiveDataLogFilter,
+)
 from app.verification import (
     TelegramPollingRunner,
     TelegramUpdateDeduplicator,
@@ -21,6 +26,10 @@ logger = logging.getLogger(__name__)
 
 
 def create_app(app_settings: Settings = settings) -> FastAPI:
+    app_logger = logging.getLogger("app")
+    if not any(isinstance(flt, SensitiveDataLogFilter) for flt in app_logger.filters):
+        app_logger.addFilter(SensitiveDataLogFilter())
+
     @asynccontextmanager
     async def lifespan(app_instance: FastAPI):
         app_instance.state.ocr_prewarm = None
@@ -97,6 +106,7 @@ def create_app(app_settings: Settings = settings) -> FastAPI:
     register_error_handlers(app)
     app.include_router(health.router, prefix="/api/v1")
     app.include_router(auth.router, prefix="/api/v1")
+    app.include_router(citizen.router, prefix="/api/v1")
     app.include_router(admin.router, prefix="/api/v1")
     app.include_router(categories.router, prefix="/api/v1")
     app.include_router(schemes.router, prefix="/api/v1")

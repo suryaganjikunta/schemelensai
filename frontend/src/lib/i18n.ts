@@ -403,6 +403,71 @@ export type UiCopy = {
   adminExportBtn: string;
   adminFraudQueueTitle: string;
   adminSourceFreshnessTitle: string;
+  // R3 & R4 Upgrades
+  navAccount: string;
+  voicePauseBtn: string;
+  voiceResumeBtn: string;
+  applicationProcessTitle: string;
+  applyOfficialPortalBtn: string;
+  alternativesTitle: string;
+  alternativesSubtitle: string;
+  printSummaryBtn: string;
+  downloadSummaryBtn: string;
+  saveResultBtn: string;
+  resultSavedMsg: string;
+  ruleSummaryPassed: string;
+  ruleSummaryFailed: string;
+  ruleSummaryMissing: string;
+  ruleSummaryReview: string;
+  accountTitle: string;
+  accountSubtitle: string;
+  accountDeleteAllBtn: string;
+  adminCreateSchemeTitle: string;
+  adminSecurityLogsTitle: string;
+  adminDeactivateSchemeBtn: string;
+  // R5 Voice, Alerts, Discovery & Account Polish
+  voiceNativeBadge: string;
+  voiceFallbackBadge: string;
+  voiceTranscriptBadge: string;
+  voiceLangGroupLabel: string;
+  voiceDefaultHint: string;
+  alertsChannelLabel: string;
+  alertsNoDomainsText: string;
+  alertsNoPatternsText: string;
+  alertsTooShortTitle: string;
+  alertsTooShortBody: string;
+  alertsSubmitFailedTitle: string;
+  alertsNetworkErrorTitle: string;
+  alertsNetworkErrorBody: string;
+  alertsLoadError: string;
+  alertsSpeakTitle: string;
+  recHideFormBtn: string;
+  recSkipStepBtn: string;
+  recOptionalHint: string;
+  recPrivacyNote: string;
+  recStep1Title: string;
+  recStep2Title: string;
+  recStep3Title: string;
+  recStep4Title: string;
+  recReviewTitle: string;
+  recReviewEmpty: string;
+  recEditBtn: string;
+  recErrorTitle: string;
+  recExcludedSummary: string;
+  resultSavedShort: string;
+  resultSignInToSave: string;
+  resultSaveError: string;
+  accountProfileTitle: string;
+  accountSaveProfileBtn: string;
+  accountBookmarksTitle: string;
+  accountHistoryTitle: string;
+  accountHistoryNote: string;
+  accountRemoveBtn: string;
+  accountDeleteBtn: string;
+  accountLoadingText: string;
+  accountSignInPrompt: string;
+  accountEmptyBookmarks: string;
+  accountEmptyHistory: string;
 };
 
 export const UI_COPY: Record<Language, UiCopy> = {
@@ -780,6 +845,77 @@ export const UI_COPY: Record<Language, UiCopy> = {
     adminExportBtn: "Export Governance Report (JSON)",
     adminFraudQueueTitle: "Reported Scam Moderation Queue",
     adminSourceFreshnessTitle: "Official Source Registry & Freshness",
+    navAccount: "My Account",
+    voicePauseBtn: "Pause",
+    voiceResumeBtn: "Resume",
+    applicationProcessTitle: "How to Apply (Official Process)",
+    applyOfficialPortalBtn: "Open Official Application Portal",
+    alternativesTitle: "Alternative Schemes to Consider",
+    alternativesSubtitle:
+      "Based on the details you entered, these active schemes may be worth checking instead.",
+    printSummaryBtn: "Print Summary",
+    downloadSummaryBtn: "Download Summary (.txt)",
+    saveResultBtn: "Save to My Account",
+    resultSavedMsg: "Sanitized summary saved to your account history.",
+    ruleSummaryPassed: "Passed",
+    ruleSummaryFailed: "Failed",
+    ruleSummaryMissing: "Missing",
+    ruleSummaryReview: "Needs Review",
+    accountTitle: "Citizen Account & Privacy",
+    accountSubtitle:
+      "Manage your display name, saved schemes, and sanitized eligibility history. You can delete all saved data at any time.",
+    accountDeleteAllBtn: "Delete All Saved Data",
+    adminCreateSchemeTitle: "Create New Scheme",
+    adminSecurityLogsTitle: "Security & Authentication Audit Logs",
+    adminDeactivateSchemeBtn: "Deactivate",
+    voiceNativeBadge: "Native Voice",
+    voiceFallbackBadge: "Fallback Voice + Transcript",
+    voiceTranscriptBadge: "Transcript Mode",
+    voiceLangGroupLabel: "Audio voice language",
+    voiceDefaultHint: "Browser-native speech synthesis (no paid external APIs).",
+    alertsChannelLabel: "Channel",
+    alertsNoDomainsText: "No suspicious domains reported yet.",
+    alertsNoPatternsText: "No scam tactic reports recorded yet.",
+    alertsTooShortTitle: "Message too short",
+    alertsTooShortBody: "Please enter at least 10 characters to analyze and report.",
+    alertsSubmitFailedTitle: "Submission failed",
+    alertsNetworkErrorTitle: "Network error",
+    alertsNetworkErrorBody: "Could not reach the fraud reporting endpoint.",
+    alertsLoadError: "Unable to load fraud alert trends.",
+    alertsSpeakTitle: "Listen to Fraud Alert Summary",
+    recHideFormBtn: "Hide Profile Form",
+    recSkipStepBtn: "Skip step",
+    recOptionalHint: "All fields are optional and skippable",
+    recPrivacyNote:
+      "Income, category, disability, and housing are optional and used only in-memory to filter relevant welfare rules. We never ask for Aadhaar, PAN, phone numbers, or bank details here.",
+    recStep1Title: "Location & Basics",
+    recStep2Title: "Work, Study & Family",
+    recStep3Title: "Economic Details (Optional)",
+    recStep4Title: "Review & Evaluate",
+    recReviewTitle: "Review your answers before evaluation",
+    recReviewEmpty:
+      "No optional details entered — evaluating all schemes neutrally without assumptions.",
+    recEditBtn: "Edit",
+    recErrorTitle: "Recommendation Error",
+    recExcludedSummary: "excluded scheme(s)",
+    resultSavedShort: "Saved",
+    resultSignInToSave: "Sign in to save sanitized eligibility summaries to your account.",
+    resultSaveError: "Unable to save this summary right now.",
+    accountProfileTitle: "Profile Information",
+    accountSaveProfileBtn: "Save Profile",
+    accountBookmarksTitle: "Saved Bookmarks",
+    accountHistoryTitle: "Saved Eligibility Summaries",
+    accountHistoryNote:
+      "Only outcomes, summaries, and missing field names are stored — never raw personal inputs.",
+    accountRemoveBtn: "Remove",
+    accountDeleteBtn: "Delete",
+    accountLoadingText: "Loading your account and privacy controls...",
+    accountSignInPrompt:
+      "Please sign in to manage your saved schemes and sanitized eligibility history.",
+    accountEmptyBookmarks:
+      "No schemes bookmarked yet. Visit Schemes to bookmark schemes to your account.",
+    accountEmptyHistory:
+      "No saved eligibility assessments yet. Run any scheme eligibility checker and click Save.",
   },
   te: {
     navHome: "హోమ్",
@@ -1152,6 +1288,77 @@ export const UI_COPY: Record<Language, UiCopy> = {
     adminExportBtn: "రిపోర్ట్ ఎగుమతి (JSON)",
     adminFraudQueueTitle: "మోసపు నివేదికల సమీక్ష క్యూ",
     adminSourceFreshnessTitle: "అధికారిక మూలాల రిజిస్ట్రీ & తాజాదనం",
+    navAccount: "నా ఖాతా",
+    voicePauseBtn: "ఆపండి (Pause)",
+    voiceResumeBtn: "కొనసాగించండి",
+    applicationProcessTitle: "దరఖాస్తు విధానం (అధికారిక)",
+    applyOfficialPortalBtn: "అధికారిక దరఖాస్తు పోర్టల్ తెరవండి",
+    alternativesTitle: "పరిశీలించదగిన ప్రత్యామ్నాయ పథకాలు",
+    alternativesSubtitle:
+      "మీరు ఇచ్చిన వివరాల ఆధారంగా ఈ పథకాలకు మీరు అర్హులు కావచ్చు — పరిశీలించండి.",
+    printSummaryBtn: "ప్రింట్ చేయండి",
+    downloadSummaryBtn: "సారాంశం డౌన్‌లోడ్ (.txt)",
+    saveResultBtn: "నా ఖాతాలో సేవ్ చేయండి",
+    resultSavedMsg: "సారాంశం మీ ఖాతా చరిత్రలో సురక్షితంగా సేవ్ చేయబడింది.",
+    ruleSummaryPassed: "అర్హత",
+    ruleSummaryFailed: "అనర్హత",
+    ruleSummaryMissing: "తెలియదు",
+    ruleSummaryReview: "సమీక్ష అవసరం",
+    accountTitle: "పౌర ఖాతా & గోప్యత",
+    accountSubtitle:
+      "మీ పేరు, సేవ్ చేసిన పథకాలు మరియు అర్హత చరిత్రను నిర్వహించండి. ఎప్పుడైనా డేటాను తొలగించవచ్చు.",
+    accountDeleteAllBtn: "సేవ్ చేసిన డేటా అంతా తొలగించండి",
+    adminCreateSchemeTitle: "కొత్త పథకాన్ని సృష్టించండి",
+    adminSecurityLogsTitle: "భద్రత & ప్రామాణీకరణ ఆడిట్ లాగ్‌లు",
+    adminDeactivateSchemeBtn: "నిష్క్రియం చేయండి",
+    voiceNativeBadge: "స్థానిక వాయిస్",
+    voiceFallbackBadge: "ఫాల్‌బ్యాక్ వాయిస్ + వచనం",
+    voiceTranscriptBadge: "వచన మోడ్",
+    voiceLangGroupLabel: "వాయిస్ భాష",
+    voiceDefaultHint: "బ్రౌజర్-నేటివ్ స్పీచ్ (ఎలాంటి చెల్లింపు API లేదు).",
+    alertsChannelLabel: "ఛానెల్",
+    alertsNoDomainsText: "ఇప్పటివరకు అనుమానాస్పద డొమైన్లు నివేదించబడలేదు.",
+    alertsNoPatternsText: "ఇప్పటివరకు మోసపూరిత విధానాలు నమోదు కాలేదు.",
+    alertsTooShortTitle: "సందేశం చాలా చిన్నది",
+    alertsTooShortBody: "విశ్లేషించడానికి కనీసం 10 అక్షరాలను నమోదు చేయండి.",
+    alertsSubmitFailedTitle: "సమర్పణ విఫలమైంది",
+    alertsNetworkErrorTitle: "నెట్‌వర్క్ లోపం",
+    alertsNetworkErrorBody: "మోసం నివేదన సేవను సంప్రదించలేకపోయాము.",
+    alertsLoadError: "మోసం హెచ్చరికల వివరాలను లోడ్ చేయలేకపోయాము.",
+    alertsSpeakTitle: "మోసం హెచ్చరికల సారాంశాన్ని వినండి",
+    recHideFormBtn: "ఫారమ్ దాచండి",
+    recSkipStepBtn: "ఈ దశను దాటవేయండి",
+    recOptionalHint: "అన్ని వివరాలు ఐచ్ఛికం — దాటవేయవచ్చు",
+    recPrivacyNote:
+      "ఆదాయం, వర్గం, వైకల్యం మరియు గృహ వివరాలు ఐచ్ఛికం మాత్రమే. ఇక్కడ ఎప్పుడూ ఆధార్, PAN, ఫోన్ నంబర్ లేదా బ్యాంక్ వివరాలు అడగము.",
+    recStep1Title: "స్థానం & ప్రాథమిక వివరాలు",
+    recStep2Title: "పని, చదువు & కుటుంబం",
+    recStep3Title: "ఆర్థిక వివరాలు (ఐచ్ఛికం)",
+    recStep4Title: "సమీక్ష & పరిశీలన",
+    recReviewTitle: "పరిశీలనకు ముందు మీ సమాధానాలను సమీక్షించండి",
+    recReviewEmpty:
+      "ఐచ్ఛిక వివరాలు ఇవ్వలేదు — ఎలాంటి అంచనాలు లేకుండా అన్ని పథకాలను పరిశీలిస్తున్నాము.",
+    recEditBtn: "మార్చండి",
+    recErrorTitle: "సిఫార్సు లోపం",
+    recExcludedSummary: "తొలగించిన పథకాలు",
+    resultSavedShort: "సేవ్ అయింది",
+    resultSignInToSave: "మీ ఖాతాలో అర్హత సారాంశాన్ని సేవ్ చేయడానికి సైన్ ఇన్ చేయండి.",
+    resultSaveError: "ప్రస్తుతం ఈ సారాంశాన్ని సేవ్ చేయలేకపోయాము.",
+    accountProfileTitle: "ప్రొఫైల్ సమాచారం",
+    accountSaveProfileBtn: "ప్రొఫైల్ సేవ్ చేయండి",
+    accountBookmarksTitle: "సేవ్ చేసిన పథకాలు",
+    accountHistoryTitle: "సేవ్ చేసిన అర్హత సారాంశాలు",
+    accountHistoryNote:
+      "ఫలితాలు, సారాంశాలు మరియు లోపించిన ఫీల్డ్ పేర్లు మాత్రమే సేవ్ అవుతాయి — వ్యక్తిగత సమాచారం కాదు.",
+    accountRemoveBtn: "తొలగించండి",
+    accountDeleteBtn: "డిలీట్",
+    accountLoadingText: "మీ ఖాతా మరియు గోప్యతా వివరాలు లోడ్ అవుతున్నాయి...",
+    accountSignInPrompt:
+      "సేవ్ చేసిన పథకాలు మరియు అర్హత చరిత్రను నిర్వహించడానికి సైన్ ఇన్ చేయండి.",
+    accountEmptyBookmarks:
+      "ఇప్పటివరకు ఏ పథకమూ సేవ్ చేయలేదు. పథకాల పేజీలో సేవ్ చేయవచ్చు.",
+    accountEmptyHistory:
+      "ఇప్పటివరకు ఏ అర్హత ఫలితమూ సేవ్ చేయలేదు. అర్హత తనిఖీ చేసి సేవ్ నొక్కండి.",
   },
   hi: {
     navHome: "होम",
@@ -1523,5 +1730,76 @@ export const UI_COPY: Record<Language, UiCopy> = {
     adminExportBtn: "गवर्नेंस रिपोर्ट डाउनलोड (JSON)",
     adminFraudQueueTitle: "रिपोर्ट किए गए संदेशों की समीक्षा कतार",
     adminSourceFreshnessTitle: "आधिकारिक स्रोत रजिस्ट्री एवं ताज़गी",
+    navAccount: "मेरा खाता",
+    voicePauseBtn: "रोकें (Pause)",
+    voiceResumeBtn: "जारी रखें",
+    applicationProcessTitle: "आवेदन कैसे करें (आधिकारिक प्रक्रिया)",
+    applyOfficialPortalBtn: "आधिकारिक आवेदन पोर्टल खोलें",
+    alternativesTitle: "विचार करने योग्य वैकल्पिक योजनाएँ",
+    alternativesSubtitle:
+      "आपके द्वारा दिए गए विवरण के आधार पर इन सक्रिय योजनाओं की जांच उपयोगी हो सकती है।",
+    printSummaryBtn: "सारांश प्रिंट करें",
+    downloadSummaryBtn: "सारांश डाउनलोड (.txt)",
+    saveResultBtn: "मेरे खाते में सहेजें",
+    resultSavedMsg: "सारांश आपके खाता इतिहास में सुरक्षित रूप से सहेजा गया।",
+    ruleSummaryPassed: "उत्तीर्ण",
+    ruleSummaryFailed: "असफल",
+    ruleSummaryMissing: "अधूरी",
+    ruleSummaryReview: "समीक्षा आवश्यक",
+    accountTitle: "नागरिक खाता और गोपनीयता",
+    accountSubtitle:
+      "अपना नाम, सहेजी गई योजनाएँ और पात्रता इतिहास प्रबंधित करें। आप कभी भी डेटा हटा सकते हैं।",
+    accountDeleteAllBtn: "सभी सहेजा गया डेटा हटाएँ",
+    adminCreateSchemeTitle: "नई योजना बनाएँ",
+    adminSecurityLogsTitle: "सुरक्षा और प्रमाणीकरण ऑडिट लॉग",
+    adminDeactivateSchemeBtn: "निष्क्रिय करें",
+    voiceNativeBadge: "मूल वॉइस",
+    voiceFallbackBadge: "फ़ॉलबैक वॉइस + पाठ",
+    voiceTranscriptBadge: "पाठ मोड",
+    voiceLangGroupLabel: "ऑडियो वॉइस भाषा",
+    voiceDefaultHint: "ब्राउज़र-नेटिव स्पीच सिंथेसिस (कोई सशुल्क API नहीं)।",
+    alertsChannelLabel: "चैनल",
+    alertsNoDomainsText: "अभी तक कोई संदिग्ध डोमेन रिपोर्ट नहीं किया गया है।",
+    alertsNoPatternsText: "अभी तक कोई धोखाधड़ी पैटर्न दर्ज नहीं हुआ है।",
+    alertsTooShortTitle: "संदेश बहुत छोटा है",
+    alertsTooShortBody: "विश्लेषण और रिपोर्ट के लिए कम से कम 10 अक्षर दर्ज करें।",
+    alertsSubmitFailedTitle: "सबमिट विफल",
+    alertsNetworkErrorTitle: "नेटवर्क त्रुटि",
+    alertsNetworkErrorBody: "धोखाधड़ी रिपोर्ट सेवा से संपर्क नहीं हो सका।",
+    alertsLoadError: "धोखाधड़ी अलर्ट रुझान लोड नहीं हो सके।",
+    alertsSpeakTitle: "धोखाधड़ी अलर्ट सारांश सुनें",
+    recHideFormBtn: "फ़ॉर्म छिपाएँ",
+    recSkipStepBtn: "यह चरण छोड़ें",
+    recOptionalHint: "सभी फ़ील्ड वैकल्पिक हैं और छोड़े जा सकते हैं",
+    recPrivacyNote:
+      "आय, वर्ग, दिव्यांगता और आवास वैकल्पिक हैं और केवल नियमों की जांच के लिए उपयोग होते हैं। हम कभी आधार, PAN, फ़ोन या बैंक विवरण नहीं मांगते।",
+    recStep1Title: "स्थान और बुनियादी विवरण",
+    recStep2Title: "कार्य, शिक्षा और परिवार",
+    recStep3Title: "आर्थिक विवरण (वैकल्पिक)",
+    recStep4Title: "समीक्षा और जांच",
+    recReviewTitle: "मूल्यांकन से पहले अपने उत्तर देखें",
+    recReviewEmpty:
+      "कोई वैकल्पिक विवरण दर्ज नहीं — बिना किसी अनुमान के सभी योजनाओं की जांच हो रही है।",
+    recEditBtn: "बदलें",
+    recErrorTitle: "सिफ़ारिश त्रुटि",
+    recExcludedSummary: "बाहर रखी गई योजनाएँ",
+    resultSavedShort: "सहेजा गया",
+    resultSignInToSave: "अपने खाते में पात्रता सारांश सहेजने के लिए साइन इन करें।",
+    resultSaveError: "अभी यह सारांश सहेजा नहीं जा सका।",
+    accountProfileTitle: "प्रोफ़ाइल जानकारी",
+    accountSaveProfileBtn: "प्रोफ़ाइल सहेजें",
+    accountBookmarksTitle: "सहेजे गए बुकमार्क",
+    accountHistoryTitle: "सहेजे गए पात्रता सारांश",
+    accountHistoryNote:
+      "केवल परिणाम, सारांश और छूटे फ़ील्ड नाम सहेजे जाते हैं — कच्ची व्यक्तिगत जानकारी कभी नहीं।",
+    accountRemoveBtn: "हटाएँ",
+    accountDeleteBtn: "डिलीट",
+    accountLoadingText: "आपका खाता और गोपनीयता नियंत्रण लोड हो रहे हैं...",
+    accountSignInPrompt:
+      "सहेजी गई योजनाओं और पात्रता इतिहास के प्रबंधन के लिए साइन इन करें।",
+    accountEmptyBookmarks:
+      "अभी तक कोई योजना बुकमार्क नहीं की गई है। योजनाओं के पृष्ठ से सहेजें।",
+    accountEmptyHistory:
+      "अभी तक कोई पात्रता परिणाम सहेजा नहीं गया है। किसी योजना की पात्रता जांचकर सहेजें।",
   },
 };

@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings, settings as default_settings
 from app.core.database import get_db
 from app.models import User, UserRole
+from app.security.audit import record_security_audit
 from app.security.rate_limit import InMemoryRateLimiter, extract_client_ip
 from app.security.tokens import TokenError, TokenPayload, decode_access_token
 
@@ -42,6 +43,23 @@ def enforce_rate_limit(
     full_key = f"{bucket}:{ip}:{subject_key}" if subject_key else f"{bucket}:{ip}"
     allowed, retry_after = limiter.check(full_key, limit=limit, window_seconds=window_seconds)
     if not allowed:
+        try:
+            from app.core.database import get_session_factory
+
+            factory = get_session_factory()
+            if factory is not None:
+                with factory() as audit_session:
+                    record_security_audit(
+                        audit_session,
+                        action="RATE_LIMIT_EXCEEDED",
+                        target_resource=f"{request.method} {request.url.path}",
+                        success=False,
+                        actor_role="ANONYMOUS",
+                        metadata={"bucket": bucket[:64], "retry_after": retry_after},
+                        commit=True,
+                    )
+        except Exception:
+            pass
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail="Rate limit exceeded. Please wait before retrying.",
@@ -138,9 +156,24 @@ def get_current_user(
 
 def require_role(*allowed_roles: UserRole):
     def _role_guard(
+        request: Request,
+        session: Annotated[Session, Depends(get_db)],
         current_user: Annotated[User, Depends(get_current_user)],
     ) -> User:
         if current_user.role not in allowed_roles:
+            record_security_audit(
+                session,
+                action="AUTHZ_FORBIDDEN",
+                target_resource=f"{request.method} {request.url.path}",
+                success=False,
+                actor_id=current_user.id,
+                actor_role=current_user.role.value,
+                metadata={
+                    "required_roles": [r.value for r in allowed_roles],
+                    "reason": "insufficient_role",
+                },
+                commit=True,
+            )
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="You do not have permission to access this resource",

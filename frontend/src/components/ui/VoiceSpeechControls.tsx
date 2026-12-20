@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { LANGUAGE_LABELS, SUPPORTED_LANGUAGES, UI_COPY } from "@/lib/i18n";
 import {
   detectSpeechSupport,
+  pauseSpeech,
+  resumeSpeech,
   speakText,
   stopSpeech,
   type MultilingualSpeechSupport,
@@ -21,6 +23,7 @@ export function VoiceSpeechControls({
   const [voiceLang, setVoiceLang] = useState<Language>(lang);
   const [support, setSupport] = useState<MultilingualSpeechSupport | null>(null);
   const [speaking, setSpeaking] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [hasPlayed, setHasPlayed] = useState(false);
   const [playbackError, setPlaybackError] = useState<string | null>(null);
   const [showTranscript, setShowTranscript] = useState(lang !== "en");
@@ -49,6 +52,7 @@ export function VoiceSpeechControls({
   function handleVoiceLangSelect(nextLang: Language) {
     stopSpeech();
     setSpeaking(false);
+    setPaused(false);
     setPlaybackError(null);
     setVoiceLang(nextLang);
     setSupport(detectSpeechSupport(nextLang));
@@ -57,11 +61,19 @@ export function VoiceSpeechControls({
   function handleSpeak() {
     setPlaybackError(null);
     setHasPlayed(true);
+    setPaused(false);
     const current = speakText(script, activeVoiceLang, {
-      onStart: () => setSpeaking(true),
-      onEnd: () => setSpeaking(false),
+      onStart: () => {
+        setSpeaking(true);
+        setPaused(false);
+      },
+      onEnd: () => {
+        setSpeaking(false);
+        setPaused(false);
+      },
       onError: (reason) => {
         setSpeaking(false);
+        setPaused(false);
         setPlaybackError(reason);
         setShowTranscript(true);
       },
@@ -69,27 +81,67 @@ export function VoiceSpeechControls({
     setSupport(current);
   }
 
+  function handlePauseToggle() {
+    if (paused) {
+      if (resumeSpeech()) {
+        setPaused(false);
+      } else {
+        handleSpeak();
+      }
+      return;
+    }
+    if (pauseSpeech()) {
+      setPaused(true);
+    } else {
+      handleStop();
+    }
+  }
+
   function handleStop() {
     stopSpeech();
     setSpeaking(false);
+    setPaused(false);
   }
 
+  const supportBadge =
+    support?.status === "supported_native_voice"
+      ? {
+          label: `${LANGUAGE_LABELS[activeVoiceLang].short} ${copy.voiceNativeBadge}`,
+          classes: "border-emerald-200 bg-emerald-50 text-emerald-800",
+        }
+      : support?.status === "fallback_generic_voice"
+        ? {
+            label: copy.voiceFallbackBadge,
+            classes: "border-amber-200 bg-amber-50 text-amber-900",
+          }
+        : {
+            label: copy.voiceTranscriptBadge,
+            classes: "border-slate-200 bg-white text-slate-700",
+          };
+
   return (
-    <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+    <div className="min-w-0 rounded-lg border border-slate-200 bg-slate-50 p-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <p className="text-sm font-semibold text-[#0f2744]">{copy.voiceHeading}</p>
-          <p className="mt-0.5 text-xs text-slate-600">
-            {support
-              ? support.notice
-              : "Browser-native speech synthesis (no paid external APIs)."}
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-sm font-semibold text-[#0f2744]">{copy.voiceHeading}</p>
+            {support ? (
+              <span
+                className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${supportBadge.classes}`}
+              >
+                {supportBadge.label}
+              </span>
+            ) : null}
+          </div>
+          <p className="mt-0.5 break-words text-xs text-slate-600">
+            {support ? support.notice : copy.voiceDefaultHint}
           </p>
         </div>
 
         <div
           role="group"
-          aria-label="Audio voice language"
-          className="inline-flex self-start rounded-md border border-slate-200 bg-white p-0.5 text-xs"
+          aria-label={copy.voiceLangGroupLabel}
+          className="inline-flex flex-wrap self-start rounded-md border border-slate-200 bg-white p-0.5 text-xs"
         >
           {SUPPORTED_LANGUAGES.map((code) => (
             <button
@@ -121,6 +173,16 @@ export function VoiceSpeechControls({
               ? copy.voiceReplayBtn
               : copy.voiceListenBtn}
         </button>
+
+        {speaking ? (
+          <button
+            type="button"
+            onClick={handlePauseToggle}
+            className="min-h-[40px] rounded-md border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+          >
+            {paused ? copy.voiceResumeBtn : copy.voicePauseBtn}
+          </button>
+        ) : null}
 
         {speaking ? (
           <button
